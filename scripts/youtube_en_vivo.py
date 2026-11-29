@@ -47,6 +47,11 @@ def revisar(handle):
         if e.code == 404:
             return None
         raise
+    if os.environ.get("YT_DEBUG"):
+        marcas = ["canonical", "watch?v=", "isLiveNow", "isLive\":true", "confirm you", "consent", "hqdefault_live", '"videoId"']
+        print(f"DEBUG @{handle}: {len(html)} bytes", {m: html.count(m) for m in marcas})
+        m = re.search(r'<link rel="canonical"[^>]*>', html)
+        print("   canonical:", m.group(0) if m else None)
     video = re.search(r'<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([\w-]{11})"', html)
     en_vivo = bool(video) and '"isLiveNow":true' in html
     return en_vivo, video.group(1) if video else None

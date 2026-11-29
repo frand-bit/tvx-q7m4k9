@@ -9,32 +9,72 @@ data class Fuente(val url: String, val userAgent: String?, val referer: String?)
 
 data class Canal(val nombre: String, val fuentes: List<Fuente>)
 
+/** Canal oficial de YouTube. [video] es el ultimo vivo conocido (puede estar viejo). */
+data class CanalYoutube(val nombre: String, val handle: String, val enVivo: Boolean, val video: String?)
+
 /** Carga y guarda en memoria la lista de canales. */
 object Canales {
     /** Lista verificada a diario por GitHub Actions (rama por defecto del repo). */
-    const val URL_LISTA = "https://raw.githubusercontent.com/frand-bit/prueba/HEAD/playlist/canales.m3u"
+    private const val BASE = "https://raw.githubusercontent.com/frand-bit/prueba/HEAD/playlist/"
 
     var lista: List<Canal> = emptyList()
+        private set
+    var youtube: List<CanalYoutube> = emptyList()
         private set
 
     /** Devuelve un texto que describe de donde salio la lista. Llamar fuera del hilo principal. */
     fun cargar(ctx: Context): String {
-        val cache = File(ctx.filesDir, "canales.m3u")
-        val (texto, origen) = try {
-            val t = descargar(URL_LISTA)
-            require(t.contains("#EXTINF")) { "lista vacia" }
+        val (m3u, origen) = archivo(ctx, "canales.m3u") { it.contains("#EXTINF") }
+        lista = parsear(m3u)
+        youtube = try {
+            parsearYoutube(archivo(ctx, "youtube.json") { it.trimStart().startsWith("[") }.first)
+        } catch (e: Exception) {
+            emptyList()
+        }
+        return origen
+    }
+
+    /** Baja el archivo de GitHub; si falla usa la copia guardada o la incluida en el APK. */
+    private fun archivo(ctx: Context, nombre: String, valido: (String) -> Boolean): Pair<String, String> {
+        val cache = File(ctx.filesDir, nombre)
+        return try {
+            val t = descargar(BASE + nombre)
+            require(valido(t)) { "archivo invalido" }
             cache.writeText(t)
             t to "actualizada desde internet"
         } catch (e: Exception) {
             if (cache.exists()) cache.readText() to "sin conexion: usando la ultima lista guardada"
-            else ctx.assets.open("canales.m3u").bufferedReader().readText() to "sin conexion: usando la lista incluida"
+            else ctx.assets.open(nombre).bufferedReader().readText() to "sin conexion: usando la lista incluida"
         }
-        lista = parsear(texto)
-        return origen
     }
+
+    private fun parsearYoutube(texto: String): List<CanalYoutube> {
+        val arr = org.json.JSONArray(texto)
+        return (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            CanalYoutube(
+                nombre = o.getString("nombre"),
+                handle = o.getString("handle"),
+                enVivo = o.optBoolean("en_vivo"),
+                video = o.optString("video").takeIf { it.length == 11 },
+            )
+        }
+    }
+
+    private val CANONICAL = Regex("""<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([\w-]{11})"""")
+
+    /** Busca el video en vivo actual del canal. Llamar fuera del hilo principal. */
+    fun videoEnVivo(c: CanalYoutube): String? = try {
+        val html = descargar("https://www.youtube.com/@${c.handle}/live")
+        CANONICAL.find(html)?.groupValues?.get(1)
+    } catch (e: Exception) {
+        null
+    } ?: c.video
 
     private fun descargar(url: String): String {
         val c = URL(url).openConnection() as HttpURLConnection
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0 Safari/537.36")
+        c.setRequestProperty("Cookie", "SOCS=CAI; CONSENT=YES+1")
         c.connectTimeout = 8000
         c.readTimeout = 8000
         return try {
