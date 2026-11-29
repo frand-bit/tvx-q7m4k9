@@ -20,6 +20,8 @@ import urllib.request
 FUENTES = [
     # iptv-org: la lista publica mas mantenida de GitHub (solo streams de acceso libre).
     "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ar.m3u",
+    # Free-TV/IPTV: lista curada que solo acepta canales gratuitos y oficiales.
+    "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_argentina.m3u8",
 ]
 
 # Canales de cable / pago: se excluyen para quedarnos con TV abierta,
@@ -104,6 +106,11 @@ def main():
                     vistos.add(e["url"])
                     entradas.append(e)
 
+    # Los links de YouTube los maneja scripts/youtube_en_vivo.py
+    entradas = [e for e in entradas if "youtube.com" not in e["url"]]
+    for e in entradas:  # Free-TV marca con simbolos (Ⓨ Ⓖ) que no queremos en el nombre
+        e["nombre"] = re.sub(r"\s*[\u24b6-\u24e9]", "", e["nombre"]).strip()
+        e["extinf"] = e["extinf"].rsplit(",", 1)[0] + "," + e["nombre"]
     excluidas = [e for e in entradas if es_ip(e["url"]) or PAGO.search(e["nombre"])]
     candidatas = [e for e in entradas if e not in excluidas]
 

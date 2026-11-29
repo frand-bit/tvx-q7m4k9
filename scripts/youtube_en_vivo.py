@@ -15,14 +15,15 @@ CANALES = [
     ("El Trece", ["eltrece", "eltrecetv"]),
     ("TN - Todo Noticias", ["todonoticias", "TN"]),
     ("C5N", ["c5n", "C5Ntv"]),
-    ("LN+", ["LNmas", "lanacionmas", "LNMasTV", "lanacion"]),
+    ("LN+", ["LaNacionMas", "LNmas", "lanacion"]),
     ("A24", ["A24com", "a24"]),
-    ("TV Pública", ["TVPublicaArgentina", "tvpublica", "TelevisionPublica"]),
+    ("TV Pública", ["TVPublicaArgentina", "TelevisionPublica"]),
     ("El Nueve", ["ElNueveOficial", "elnueve", "CanalNueve"]),
     ("Canal 26", ["canal26", "Canal26noticias"]),
     ("Crónica TV", ["cronicatv", "CronicaTVOficial"]),
     ("América TV", ["americatv", "AmericaTVoficial"]),
-    ("IP Noticias", ["IPnoticias", "ipnoticiasok", "IPNoticiasTV", "ipnoticiasar"]),
+    ("Argentina 12 / IP", ["IPNoticiasEnVivo", "IPnoticias"]),
+    ("El Destape", ["eldestapetv"]),
     ("Encuentro", ["canalencuentro", "encuentro", "CanalEncuentroArg"]),
     ("Pakapaka", ["pakapaka", "CanalPakapaka"]),
     ("DeporTV", ["deportv", "DeporTVArgentina", "DeporTVoficial", "canaldeportv"]),
@@ -69,9 +70,25 @@ def revisar(handle):
             video = m.group(1)
             break
     en_vivo = bool(video) and ('"isLiveNow":true' in html or '"isLive":true' in html)
+    hls = probar_hls(video) if video else False
     if os.environ.get("YT_DEBUG"):
-        print(f"   -> video={video} en_vivo={en_vivo}")
-    return en_vivo, video
+        print(f"   -> video={video} en_vivo={en_vivo} hls={hls}")
+    return en_vivo, video, hls
+
+
+def probar_hls(video):
+    """La pagina del vivo trae una playlist HLS: la app la reproduce adentro (sin abrir YouTube)."""
+    try:
+        html = pagina(f"https://www.youtube.com/watch?v={video}")
+        m = re.search(r'"hlsManifestUrl":"([^"]+)"', html)
+        if not m:
+            return False
+        url = m.group(1).replace("\\u0026", "&").replace("\\/", "/")
+        return "#EXTM3U" in pagina(url)[:2000]
+    except Exception as ex:  # noqa: BLE001
+        if os.environ.get("YT_DEBUG"):
+            print("   hls error:", ex)
+        return False
 
 
 def main():
@@ -90,9 +107,10 @@ def main():
         if not encontrado:
             filas.append(f"| {nombre} | — | no se encontro el canal |")
             continue
-        h, en_vivo, video = encontrado
-        salida.append({"nombre": nombre, "handle": h, "en_vivo": en_vivo, "video": video})
-        filas.append(f"| {nombre} | @{h} | {'EN VIVO' if en_vivo else 'existe, sin vivo ahora'} |")
+        h, en_vivo, video, hls = encontrado
+        salida.append({"nombre": nombre, "handle": h, "en_vivo": en_vivo, "video": video, "hls": hls})
+        estado = "EN VIVO" if en_vivo else "existe, sin vivo ahora"
+        filas.append(f"| {nombre} | @{h} | {estado}{' · HLS OK' if hls else ''} |")
 
     os.makedirs(os.path.join(RAIZ, "playlist"), exist_ok=True)
     with open(os.path.join(RAIZ, "playlist", "youtube.json"), "w", encoding="utf-8") as fh:
