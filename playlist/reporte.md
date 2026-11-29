@@ -1,9 +1,9 @@
-# Reporte de canales (2026-11-29 18:26 UTC)
+# Reporte de canales (2026-11-29 18:35 UTC)
 
 - Streams en las fuentes: 246
 - Excluidos (cable/pago o retransmisiones desde IP): 70
-- **Funcionando: 114**
-- Caidos: 62
+- **Funcionando: 115**
+- Caidos: 61
 
 ## Funcionando
 
@@ -33,6 +33,7 @@
 | Canal 2 Gualeguay (1080p) | `https://stream.arcast.net:4443/gualeguay/gualeguay/playlist.m3u8` |
 | Canal 2 Mar del Plata (720p) | `https://tv.streamcasthd.com:3641/live/canal2mdplive.m3u8` |
 | Canal 2 NexTV Rafaela (720p) | `https://edge.enhdtv.com/nexthd/index.m3u8` |
+| Canal 20 Villa Maria (1080p) | `https://stmvideo3.livecastv.com/canal20/canal20/playlist.m3u8` |
 | Canal 21 TV (1080p) | `https://iptv.ixfo.com.ar:30443/c21tv/hd/c21tv/playlist.m3u8` |
 | Canal 26 (1080p) | `https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8` |
 | Canal 3 Arroyito (1080p) | `https://envivo.cespalarroyito.coop/live/Canal3Arroyito.m3u8` |
@@ -49,7 +50,6 @@
 | Canal 5 Del Pueblo [Not 24/7] | `https://stmv4.voxtvhd.com.br/canal5pueblo/canal5pueblo/playlist.m3u8` |
 | Canal 5 Santa Fe (240p) | `https://stream.arcast.com.ar/c5sf/c5sf/playlist.m3u8` |
 | Canal 50 Morteros | `https://online.coopmorteros.coop/canal50/vivo.m3u8` |
-| Canal 6 Viento Recio | `https://stmvideo6.livecastv.com/vientorecio/vientorecio/playlist.m3u8` |
 | Canal 7 Jujuy (720p) | `https://stream.arcast.live/canal7jujuy/ngrp:canal7jujuy_all/playlist.m3u8` |
 | Canal 7 Neuquén (1080p) | `https://stream.arcast.com.ar/c7nq/ngrp:c7nq_all/playlist.m3u8` |
 | Canal 7 Salta (1080p) | `https://vivo.solumedia.com:19360/cooperativa/cooperativa.m3u8` |
@@ -100,6 +100,7 @@
 | NG Federal (720p) | `http://www.coninfo.net:1935/tvlink/live/playlist.m3u8` |
 | NG Federal (720p) | `https://617c5175c970b.streamlock.net:4444/tvlink/live/playlist.m3u8` |
 | PowerHD (720p) | `https://live2.tensila.com/1-1-1.power-tv/hls/master.m3u8` |
+| Quantica TV | `https://videostream.shockmedia.com.ar:19360/quanticatv/quanticatv.m3u8` |
 | Radio TV Neuquén (720p) [Not 24/7] | `https://media.neuquen.gov.ar/rtn/television/playlist.m3u8` |
 | Radio UP (1080p) | `https://iptv.ixfo.com.ar:30443/live/RadioUpTvStreaming/playlist.m3u8` |
 | Radio Yguazú TV (480p) | `https://live.enhdtv.com:8081/radioiguazutv/index.m3u8` |
@@ -143,12 +144,12 @@
 | Canal 13 San Luis | <urlopen error [Errno 111] Connection refused> |
 | Canal 2 de Ushuaia (1080p) | playlist vacia |
 | Canal 2 Misiones (1080p) | playlist vacia |
-| Canal 20 Villa Maria (1080p) | HTTP Error 404: Not Found |
 | Canal 22 (720p) | <urlopen error timed out> |
 | Canal 26 | HTTP Error 400: Bad Request |
 | Canal 4 Jujuy (1080p) | HTTP Error 404: Not Found |
 | Canal 5 TV Chepes | HTTP Error 404: Not Found |
 | Canal 6 Posadas (1080p) | HTTP Error 404: Not Found |
+| Canal 6 Viento Recio | HTTP Error 404: Not Found |
 | Canal 7 TV (576p) [Not 24/7] | no es HLS |
 | Canal 79 Santa Clara del Mar (240p) | HTTP Error 404: Not Found |
 | Canal 8 San Juan (720p) [Not 24/7] | <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ss |
@@ -164,7 +165,6 @@
 | Neox TV [Not 24/7] | HTTP Error 404: Not Found |
 | Norte TV (720p) [Not 24/7] | no es HLS |
 | Panc TV (720p) [Not 24/7] | HTTP Error 404: Not Found |
-| Quantica TV | HTTP Error 404: Not Found |
 | Radio Conexion Web TV (720p) | HTTP Error 404: Not Found |
 | Radio Maria TV (1080p) | <urlopen error [Errno -2] Name or service not known> |
 | Radio Realpolitik (720p) | HTTP Error 404: Not Found |
@@ -176,7 +176,7 @@
 | Tele Posadas HD (576p) [Not 24/7] | <urlopen error [Errno -2] Name or service not known> |
 | TeleCinco Trelew (240p) | HTTP Error 404: Not Found |
 | Telefe Rosario (720p) [Geo-blocked] | <urlopen error timed out> |
-| Telefe Salta (720p) | HTTP Error 404: Not Found |
+| Telefe Salta (720p) | HTTP Error 429: Too Many Requests |
 | Telenord (720p) [Not 24/7] | HTTP Error 404: Not Found |
 | Telenord Corrientes (1080p) [Not 24/7] | HTTP Error 404: Not Found |
 | Telesol (1080p) | <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unabl |
@@ -190,3 +190,24 @@
 | Villa Mantero TV | HTTP Error 404: Not Found |
 | WOX TV (1080p) | HTTP Error 404: Not Found |
 | Xama TV | <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unabl |
+
+## YouTube en vivo
+
+| Canal | Handle | Estado |
+|---|---|---|
+| Telefe | @telefe | existe, sin vivo ahora |
+| El Trece | @eltrece | existe, sin vivo ahora |
+| TN - Todo Noticias | @todonoticias | existe, sin vivo ahora |
+| C5N | @c5n | existe, sin vivo ahora |
+| LN+ | — | no se encontro el canal |
+| A24 | @A24com | existe, sin vivo ahora |
+| TV Pública | @TelevisionPublica | existe, sin vivo ahora |
+| El Nueve | @elnueve | existe, sin vivo ahora |
+| Canal 26 | @canal26 | existe, sin vivo ahora |
+| Crónica TV | @cronicatv | existe, sin vivo ahora |
+| América TV | @AmericaTVoficial | existe, sin vivo ahora |
+| IP Noticias | — | no se encontro el canal |
+| Encuentro | — | no se encontro el canal |
+| Pakapaka | @CanalPakapaka | existe, sin vivo ahora |
+| DeporTV | — | no se encontro el canal |
+| Net TV | — | no se encontro el canal |

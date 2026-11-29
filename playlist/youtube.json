@@ -1,0 +1,68 @@
+[
+ {
+  "nombre": "Telefe",
+  "handle": "telefe",
+  "en_vivo": false,
+  "video": "sboc6436AsY"
+ },
+ {
+  "nombre": "El Trece",
+  "handle": "eltrece",
+  "en_vivo": false,
+  "video": null
+ },
+ {
+  "nombre": "TN - Todo Noticias",
+  "handle": "todonoticias",
+  "en_vivo": false,
+  "video": null
+ },
+ {
+  "nombre": "C5N",
+  "handle": "c5n",
+  "en_vivo": false,
+  "video": null
+ },
+ {
+  "nombre": "A24",
+  "handle": "A24com",
+  "en_vivo": false,
+  "video": null
+ },
+ {
+  "nombre": "TV Pública",
+  "handle": "TelevisionPublica",
+  "en_vivo": false,
+  "video": null
+ },
+ {
+  "nombre": "El Nueve",
+  "handle": "elnueve",
+  "en_vivo": false,
+  "video": null
+ },
+ {
+  "nombre": "Canal 26",
+  "handle": "canal26",
+  "en_vivo": false,
+  "video": null
+ },
+ {
+  "nombre": "Crónica TV",
+  "handle": "cronicatv",
+  "en_vivo": false,
+  "video": null
+ },
+ {
+  "nombre": "América TV",
+  "handle": "AmericaTVoficial",
+  "en_vivo": false,
+  "video": null
+ },
+ {
+  "nombre": "Pakapaka",
+  "handle": "CanalPakapaka",
+  "en_vivo": false,
+  "video": null
+ }
+]
