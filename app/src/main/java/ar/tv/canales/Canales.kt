@@ -67,10 +67,25 @@ object Canales {
         Regex(""""videoDetails":\{"videoId":"([\w-]{11})""""),
     )
 
+    /** El contador "personas mirando ahora" trae el ID del vivo en base64 dentro de entityKey. */
+    private val ENTITY_KEY = Regex(
+        """"videoViewCountRenderer":\{.{0,800}?"isLive":true.{0,300}?"entityKey":"([A-Za-z0-9_\-+/=%]+)"""",
+        RegexOption.DOT_MATCHES_ALL,
+    )
+
+    private fun videoPorEntityKey(html: String): String? = try {
+        val clave = java.net.URLDecoder.decode(ENTITY_KEY.find(html)!!.groupValues[1], "UTF-8")
+            .replace('+', '-').replace('/', '_').trimEnd('=')
+        val datos = android.util.Base64.decode(clave, android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING)
+        String(datos, 2, 11, Charsets.US_ASCII).takeIf { Regex("""[\w-]{11}""").matches(it) }
+    } catch (e: Exception) {
+        null
+    }
+
     /** Busca el video en vivo actual del canal. Llamar fuera del hilo principal. */
     fun videoEnVivo(c: CanalYoutube): String? = try {
         val html = descargar("https://www.youtube.com/@${c.handle}/live")
-        PATRONES.firstNotNullOfOrNull { it.find(html)?.groupValues?.get(1) }
+        videoPorEntityKey(html) ?: PATRONES.firstNotNullOfOrNull { it.find(html)?.groupValues?.get(1) }
     } catch (e: Exception) {
         null
     } ?: c.video
