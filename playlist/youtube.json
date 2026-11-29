@@ -3,90 +3,112 @@
   "nombre": "Telefe",
   "handle": "telefe",
   "en_vivo": true,
-  "video": "sboc6436AsY"
+  "video": "Ld3IG2-7n-k",
+  "hls": false
  },
  {
   "nombre": "El Trece",
   "handle": "eltrece",
   "en_vivo": false,
-  "video": null
+  "video": null,
+  "hls": false
  },
  {
   "nombre": "TN - Todo Noticias",
   "handle": "todonoticias",
   "en_vivo": false,
-  "video": null
+  "video": null,
+  "hls": false
  },
  {
   "nombre": "C5N",
   "handle": "c5n",
   "en_vivo": false,
-  "video": null
+  "video": null,
+  "hls": false
  },
  {
   "nombre": "LN+",
   "handle": "lanacion",
   "en_vivo": false,
-  "video": null
+  "video": null,
+  "hls": false
  },
  {
   "nombre": "A24",
   "handle": "A24com",
   "en_vivo": false,
-  "video": null
+  "video": null,
+  "hls": false
  },
  {
   "nombre": "TV Pública",
   "handle": "TelevisionPublica",
   "en_vivo": false,
-  "video": null
+  "video": null,
+  "hls": false
  },
  {
   "nombre": "El Nueve",
   "handle": "elnueve",
   "en_vivo": false,
-  "video": null
+  "video": null,
+  "hls": false
  },
  {
   "nombre": "Canal 26",
   "handle": "canal26",
   "en_vivo": false,
-  "video": null
+  "video": null,
+  "hls": false
  },
  {
   "nombre": "Crónica TV",
   "handle": "cronicatv",
   "en_vivo": false,
-  "video": null
+  "video": null,
+  "hls": false
  },
  {
   "nombre": "América TV",
   "handle": "AmericaTVoficial",
   "en_vivo": false,
-  "video": null
+  "video": null,
+  "hls": false
+ },
+ {
+  "nombre": "El Destape",
+  "handle": "eldestapetv",
+  "en_vivo": false,
+  "video": null,
+  "hls": false
  },
  {
   "nombre": "Encuentro",
   "handle": "encuentro",
   "en_vivo": false,
-  "video": null
+  "video": null,
+  "hls": false
  },
  {
   "nombre": "Pakapaka",
   "handle": "CanalPakapaka",
   "en_vivo": false,
-  "video": null
+  "video": null,
+  "hls": false
  },
  {
   "nombre": "DeporTV",
   "handle": "DeporTVoficial",
   "en_vivo": false,
-  "video": null
+  "video": null,
+  "hls": false
  },
  {
   "nombre": "Net TV",
   "handle": "NETTVoficial",
   "en_vivo": false,
-  "video": null
+  "video": null,
+  "hls": false
  }
 ]
