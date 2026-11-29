@@ -24,15 +24,22 @@ canales argentinos de TV abierta, públicos y provinciales que emiten gratis por
 > Para que la app baje la lista actualizada, el repositorio tiene que ser **público**
 > (si es privado usa la lista que viene dentro del APK).
 
-## Controles
+## Pantalla y controles
 
-| Botón | Acción |
-|---|---|
-| ▲ / CH+ | Canal siguiente |
-| ▼ / CH- | Canal anterior |
-| ► | Probar otra señal del mismo canal |
-| OK / Info | Mostrar el nombre del canal |
-| Atrás | Volver a la grilla |
+Lista de canales a la izquierda (con categorías arriba) y **vista previa en vivo** a la derecha:
+al pasar por un canal se empieza a ver solo.
+
+| Botón | En la lista | En pantalla completa |
+|---|---|---|
+| ▲ / ▼ | Mover por la lista | Zapping (canal siguiente / anterior) |
+| CH+ / CH- | Zapping | Zapping |
+| OK | Pantalla completa (o abrir YouTube) | Mostrar el nombre del canal |
+| Mantener OK | Agregar / quitar de ★ Favoritos | — |
+| ► | Probar otra señal del mismo canal | Probar otra señal |
+| Atrás | Salir | Volver a la lista |
+
+Categorías: ★ Favoritos · Todos · YouTube · Aire · Noticias · Provinciales · Música.
+La app recuerda la última categoría y el último canal visto.
 
 ## Usar la lista sin la app
 

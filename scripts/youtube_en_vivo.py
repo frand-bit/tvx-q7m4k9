@@ -59,6 +59,9 @@ def revisar(handle):
         print(f"DEBUG @{handle}: {len(html)} bytes", {m: html.count(m) for m in marcas})
         m = re.search(r'<link rel="canonical"[^>]*>', html)
         print("   canonical:", m.group(0) if m else None)
+        i = html.find('"isLive":true')
+        if i >= 0:
+            print("   cerca de isLive:", html[max(0, i - 700):i + 100].replace("\n", " "))
     video = None
     for patron in PATRONES:
         m = re.search(patron, html)
