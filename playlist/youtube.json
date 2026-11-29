@@ -2,7 +2,7 @@
  {
   "nombre": "Telefe",
   "handle": "telefe",
-  "en_vivo": false,
+  "en_vivo": true,
   "video": "sboc6436AsY"
  },
  {
@@ -20,6 +20,12 @@
  {
   "nombre": "C5N",
   "handle": "c5n",
+  "en_vivo": false,
+  "video": null
+ },
+ {
+  "nombre": "LN+",
+  "handle": "lanacion",
   "en_vivo": false,
   "video": null
  },
@@ -60,8 +66,26 @@
   "video": null
  },
  {
+  "nombre": "Encuentro",
+  "handle": "encuentro",
+  "en_vivo": false,
+  "video": null
+ },
+ {
   "nombre": "Pakapaka",
   "handle": "CanalPakapaka",
+  "en_vivo": false,
+  "video": null
+ },
+ {
+  "nombre": "DeporTV",
+  "handle": "DeporTVoficial",
+  "en_vivo": false,
+  "video": null
+ },
+ {
+  "nombre": "Net TV",
+  "handle": "NETTVoficial",
   "en_vivo": false,
   "video": null
  }

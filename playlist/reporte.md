@@ -1,9 +1,9 @@
-# Reporte de canales (2026-11-29 18:36 UTC)
+# Reporte de canales (2026-11-29 18:38 UTC)
 
 - Streams en las fuentes: 246
 - Excluidos (cable/pago o retransmisiones desde IP): 70
-- **Funcionando: 114**
-- Caidos: 62
+- **Funcionando: 116**
+- Caidos: 60
 
 ## Funcionando
 
@@ -33,6 +33,7 @@
 | Canal 2 Gualeguay (1080p) | `https://stream.arcast.net:4443/gualeguay/gualeguay/playlist.m3u8` |
 | Canal 2 Mar del Plata (720p) | `https://tv.streamcasthd.com:3641/live/canal2mdplive.m3u8` |
 | Canal 2 NexTV Rafaela (720p) | `https://edge.enhdtv.com/nexthd/index.m3u8` |
+| Canal 20 Villa Maria (1080p) | `https://stmvideo3.livecastv.com/canal20/canal20/playlist.m3u8` |
 | Canal 21 TV (1080p) | `https://iptv.ixfo.com.ar:30443/c21tv/hd/c21tv/playlist.m3u8` |
 | Canal 26 (1080p) | `https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8` |
 | Canal 3 Arroyito (1080p) | `https://envivo.cespalarroyito.coop/live/Canal3Arroyito.m3u8` |
@@ -45,6 +46,7 @@
 | Canal 4 Posadas (576p) | `https://iptv.ixfo.com.ar:30443/live/C4POS/playlist.m3u8` |
 | Canal 4 San Juan (576p) | `https://streamlov.alsolnet.com/canal4sanjuan/live/playlist.m3u8` |
 | Canal 4 Teleaire | `https://stmvideo6.livecastv.com/canal4/canal4/playlist.m3u8` |
+| Canal 4 Villa Dolores | `https://stmvideo3.livecastv.com/canal4vd/canal4vd/playlist.m3u8` |
 | Canal 5 Del Pueblo [Not 24/7] | `https://stmv4.voxtvhd.com.br/canal5pueblo/canal5pueblo/playlist.m3u8` |
 | Canal 5 Santa Fe (240p) | `https://stream.arcast.com.ar/c5sf/c5sf/playlist.m3u8` |
 | Canal 50 Morteros | `https://online.coopmorteros.coop/canal50/vivo.m3u8` |
@@ -143,11 +145,9 @@
 | Canal 13 San Luis | <urlopen error [Errno 111] Connection refused> |
 | Canal 2 de Ushuaia (1080p) | playlist vacia |
 | Canal 2 Misiones (1080p) | playlist vacia |
-| Canal 20 Villa Maria (1080p) | HTTP Error 404: Not Found |
 | Canal 22 (720p) | <urlopen error timed out> |
 | Canal 26 | HTTP Error 400: Bad Request |
 | Canal 4 Jujuy (1080p) | HTTP Error 404: Not Found |
-| Canal 4 Villa Dolores | HTTP Error 404: Not Found |
 | Canal 5 TV Chepes | HTTP Error 404: Not Found |
 | Canal 6 Posadas (1080p) | HTTP Error 404: Not Found |
 | Canal 7 TV (576p) [Not 24/7] | no es HLS |
@@ -195,11 +195,11 @@
 
 | Canal | Handle | Estado |
 |---|---|---|
-| Telefe | @telefe | existe, sin vivo ahora |
+| Telefe | @telefe | EN VIVO |
 | El Trece | @eltrece | existe, sin vivo ahora |
 | TN - Todo Noticias | @todonoticias | existe, sin vivo ahora |
 | C5N | @c5n | existe, sin vivo ahora |
-| LN+ | — | no se encontro el canal |
+| LN+ | @lanacion | existe, sin vivo ahora |
 | A24 | @A24com | existe, sin vivo ahora |
 | TV Pública | @TelevisionPublica | existe, sin vivo ahora |
 | El Nueve | @elnueve | existe, sin vivo ahora |
@@ -207,7 +207,7 @@
 | Crónica TV | @cronicatv | existe, sin vivo ahora |
 | América TV | @AmericaTVoficial | existe, sin vivo ahora |
 | IP Noticias | — | no se encontro el canal |
-| Encuentro | — | no se encontro el canal |
+| Encuentro | @encuentro | existe, sin vivo ahora |
 | Pakapaka | @CanalPakapaka | existe, sin vivo ahora |
-| DeporTV | — | no se encontro el canal |
-| Net TV | — | no se encontro el canal |
+| DeporTV | @DeporTVoficial | existe, sin vivo ahora |
+| Net TV | @NETTVoficial | existe, sin vivo ahora |
