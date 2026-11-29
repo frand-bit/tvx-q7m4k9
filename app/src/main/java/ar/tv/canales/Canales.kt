@@ -61,12 +61,16 @@ object Canales {
         }
     }
 
-    private val CANONICAL = Regex("""<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([\w-]{11})"""")
+    private val PATRONES = listOf(
+        Regex("""<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([\w-]{11})""""),
+        Regex("""<meta property="og:url" content="https://www\.youtube\.com/watch\?v=([\w-]{11})""""),
+        Regex(""""videoDetails":\{"videoId":"([\w-]{11})""""),
+    )
 
     /** Busca el video en vivo actual del canal. Llamar fuera del hilo principal. */
     fun videoEnVivo(c: CanalYoutube): String? = try {
         val html = descargar("https://www.youtube.com/@${c.handle}/live")
-        CANONICAL.find(html)?.groupValues?.get(1)
+        PATRONES.firstNotNullOfOrNull { it.find(html)?.groupValues?.get(1) }
     } catch (e: Exception) {
         null
     } ?: c.video

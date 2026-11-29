@@ -15,22 +15,29 @@ CANALES = [
     ("El Trece", ["eltrece", "eltrecetv"]),
     ("TN - Todo Noticias", ["todonoticias", "TN"]),
     ("C5N", ["c5n", "C5Ntv"]),
-    ("LN+", ["LNmas", "lanacionmas"]),
+    ("LN+", ["LNmas", "lanacionmas", "LNMasTV", "lanacion"]),
     ("A24", ["A24com", "a24"]),
     ("TV Pública", ["TVPublicaArgentina", "tvpublica", "TelevisionPublica"]),
     ("El Nueve", ["ElNueveOficial", "elnueve", "CanalNueve"]),
     ("Canal 26", ["canal26", "Canal26noticias"]),
     ("Crónica TV", ["cronicatv", "CronicaTVOficial"]),
     ("América TV", ["americatv", "AmericaTVoficial"]),
-    ("IP Noticias", ["IPnoticias", "ipnoticiasok"]),
-    ("Encuentro", ["canalencuentro", "CanalEncuentro"]),
+    ("IP Noticias", ["IPnoticias", "ipnoticiasok", "IPNoticiasTV", "ipnoticiasar"]),
+    ("Encuentro", ["canalencuentro", "encuentro", "CanalEncuentroArg"]),
     ("Pakapaka", ["pakapaka", "CanalPakapaka"]),
-    ("DeporTV", ["deportv", "DeporTVArgentina"]),
-    ("Net TV", ["NetTVArgentina", "nettv"]),
+    ("DeporTV", ["deportv", "DeporTVArgentina", "DeporTVoficial", "canaldeportv"]),
+    ("Net TV", ["NetTVArgentina", "nettv", "NetTVar", "NETTVoficial"]),
 ]
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 HDR = {"User-Agent": UA, "Accept-Language": "es-AR,es;q=0.9", "Cookie": "SOCS=CAI; CONSENT=YES+1"}
+# Formas en que la pagina /live trae el ID del video en vivo (YouTube cambia el formato).
+PATRONES = [
+    r'<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([\w-]{11})"',
+    r'<meta property="og:url" content="https://www\.youtube\.com/watch\?v=([\w-]{11})"',
+    r'"videoDetails":\{"videoId":"([\w-]{11})"',
+    r'"currentVideoEndpoint":\{[^{]*?"watchEndpoint":\{"videoId":"([\w-]{11})"',
+]
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -52,9 +59,16 @@ def revisar(handle):
         print(f"DEBUG @{handle}: {len(html)} bytes", {m: html.count(m) for m in marcas})
         m = re.search(r'<link rel="canonical"[^>]*>', html)
         print("   canonical:", m.group(0) if m else None)
-    video = re.search(r'<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([\w-]{11})"', html)
-    en_vivo = bool(video) and '"isLiveNow":true' in html
-    return en_vivo, video.group(1) if video else None
+    video = None
+    for patron in PATRONES:
+        m = re.search(patron, html)
+        if m:
+            video = m.group(1)
+            break
+    en_vivo = bool(video) and ('"isLiveNow":true' in html or '"isLive":true' in html)
+    if os.environ.get("YT_DEBUG"):
+        print(f"   -> video={video} en_vivo={en_vivo}")
+    return en_vivo, video
 
 
 def main():
