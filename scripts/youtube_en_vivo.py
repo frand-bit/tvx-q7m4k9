@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Verifica los canales oficiales de YouTube de la TV argentina y si estan en vivo.
+
+Genera playlist/youtube.json, que la app usa para la seccion "YouTube en vivo".
+Para cada canal se prueban varios @handle posibles y se queda con el primero que existe.
+"""
+import json
+import os
+import re
+import urllib.error
+import urllib.request
+
+CANALES = [
+    ("Telefe", ["telefe"]),
+    ("El Trece", ["eltrece", "eltrecetv"]),
+    ("TN - Todo Noticias", ["todonoticias", "TN"]),
+    ("C5N", ["c5n", "C5Ntv"]),
+    ("LN+", ["LNmas", "lanacionmas"]),
+    ("A24", ["A24com", "a24"]),
+    ("TV Pública", ["TVPublicaArgentina", "tvpublica", "TelevisionPublica"]),
+    ("El Nueve", ["ElNueveOficial", "elnueve", "CanalNueve"]),
+    ("Canal 26", ["canal26", "Canal26noticias"]),
+    ("Crónica TV", ["cronicatv", "CronicaTVOficial"]),
+    ("América TV", ["americatv", "AmericaTVoficial"]),
+    ("IP Noticias", ["IPnoticias", "ipnoticiasok"]),
+    ("Encuentro", ["canalencuentro", "CanalEncuentro"]),
+    ("Pakapaka", ["pakapaka", "CanalPakapaka"]),
+    ("DeporTV", ["deportv", "DeporTVArgentina"]),
+    ("Net TV", ["NetTVArgentina", "nettv"]),
+]
+
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+HDR = {"User-Agent": UA, "Accept-Language": "es-AR,es;q=0.9", "Cookie": "SOCS=CAI; CONSENT=YES+1"}
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def pagina(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=HDR), timeout=20) as r:
+        return r.read().decode("utf-8", "ignore")
+
+
+def revisar(handle):
+    """None si el handle no existe; si existe, (en_vivo, video_id)."""
+    try:
+        html = pagina(f"https://www.youtube.com/@{handle}/live")
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+    video = re.search(r'<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([\w-]{11})"', html)
+    en_vivo = bool(video) and '"isLiveNow":true' in html
+    return en_vivo, video.group(1) if video else None
+
+
+def main():
+    salida, filas = [], []
+    for nombre, handles in CANALES:
+        encontrado = None
+        for h in handles:
+            try:
+                r = revisar(h)
+            except Exception as ex:  # noqa: BLE001
+                filas.append(f"| {nombre} | @{h} | error: {str(ex)[:60]} |")
+                continue
+            if r is not None:
+                encontrado = (h, *r)
+                break
+        if not encontrado:
+            filas.append(f"| {nombre} | — | no se encontro el canal |")
+            continue
+        h, en_vivo, video = encontrado
+        salida.append({"nombre": nombre, "handle": h, "en_vivo": en_vivo, "video": video})
+        filas.append(f"| {nombre} | @{h} | {'EN VIVO' if en_vivo else 'existe, sin vivo ahora'} |")
+
+    os.makedirs(os.path.join(RAIZ, "playlist"), exist_ok=True)
+    with open(os.path.join(RAIZ, "playlist", "youtube.json"), "w", encoding="utf-8") as fh:
+        json.dump(salida, fh, ensure_ascii=False, indent=1)
+    with open(os.path.join(RAIZ, "playlist", "reporte.md"), "a", encoding="utf-8") as fh:
+        fh.write("\n## YouTube en vivo\n\n| Canal | Handle | Estado |\n|---|---|---|\n")
+        fh.write("\n".join(filas) + "\n")
+    print("\n".join(filas))
+
+
+if __name__ == "__main__":
+    main()
