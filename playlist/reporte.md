@@ -1,4 +1,4 @@
-# Reporte de canales (2026-11-29 18:38 UTC)
+# Reporte de canales (2026-11-29 18:43 UTC)
 
 - Streams en las fuentes: 246
 - Excluidos (cable/pago o retransmisiones desde IP): 70
@@ -102,6 +102,7 @@
 | NG Federal (720p) | `https://617c5175c970b.streamlock.net:4444/tvlink/live/playlist.m3u8` |
 | PowerHD (720p) | `https://live2.tensila.com/1-1-1.power-tv/hls/master.m3u8` |
 | Quantica TV | `https://videostream.shockmedia.com.ar:19360/quanticatv/quanticatv.m3u8` |
+| Radio Conexion Web TV (720p) | `https://tuvideoonline.com.ar:3391/live/radioconexionlive.m3u8` |
 | Radio TV Neuquén (720p) [Not 24/7] | `https://media.neuquen.gov.ar/rtn/television/playlist.m3u8` |
 | Radio UP (1080p) | `https://iptv.ixfo.com.ar:30443/live/RadioUpTvStreaming/playlist.m3u8` |
 | Radio Yguazú TV (480p) | `https://live.enhdtv.com:8081/radioiguazutv/index.m3u8` |
@@ -110,7 +111,6 @@
 | Santa Fe Canal (1080p) | `https://canalsantaferts.argtelemax.workers.dev` |
 | Senillosa TV (360p) | `https://player.videohost.click/senillosatv/senillosatv/playlist.m3u8` |
 | Sicardi TV (720p) | `https://vivo.solumedia.com:19360/sicarditv/sicarditv.m3u8` |
-| Solive TV | `https://stmv6.voxtvhd.com.br/solivetv/solivetv/playlist.m3u8` |
 | T5 Satelital | `https://stream.t5satelital.blog/hls/t5satelitalweb.m3u8` |
 | Tele Posadas SD (576p) [Not 24/7] | `https://iptv.ixfo.com.ar:30443/live/TelePosadasTv/playlist.m3u8` |
 | Telefe Tucuman (1080p) | `https://g2.mc-hor.transport.edge-access.net/a05/ngrp:elochotv-100168_all/Playlist.m3u8?sense=true` |
@@ -165,13 +165,13 @@
 | Neox TV [Not 24/7] | HTTP Error 404: Not Found |
 | Norte TV (720p) [Not 24/7] | no es HLS |
 | Panc TV (720p) [Not 24/7] | HTTP Error 404: Not Found |
-| Radio Conexion Web TV (720p) | HTTP Error 404: Not Found |
 | Radio Maria TV (1080p) | <urlopen error [Errno -2] Name or service not known> |
 | Radio Realpolitik (720p) | HTTP Error 404: Not Found |
 | Radio Sublime Gracia TV (720p) | <urlopen error timed out> |
 | San Luis + | <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostn |
 | San Pedro TV (1080p) [Not 24/7] | HTTP Error 404: Not Found |
 | Senal U | <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ss |
+| Solive TV | HTTP Error 404: Not Found |
 | Somos Entre Rios (360p) | <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ss |
 | Tele Posadas HD (576p) [Not 24/7] | <urlopen error [Errno -2] Name or service not known> |
 | TeleCinco Trelew (240p) | HTTP Error 404: Not Found |
