@@ -1,9 +1,9 @@
-# Reporte de canales (2026-11-29 20:30 UTC)
+# Reporte de canales (2026-11-29 20:37 UTC)
 
 - Streams en las fuentes: 252
 - Excluidos (cable/pago o retransmisiones desde IP): 71
-- **Funcionando: 117**
-- Caidos: 64
+- **Funcionando: 118**
+- Caidos: 63
 
 ## Funcionando
 
@@ -34,6 +34,7 @@
 | Canal 2 Gualeguay (1080p) | `https://stream.arcast.net:4443/gualeguay/gualeguay/playlist.m3u8` |
 | Canal 2 Mar del Plata (720p) | `https://tv.streamcasthd.com:3641/live/canal2mdplive.m3u8` |
 | Canal 2 NexTV Rafaela (720p) | `https://edge.enhdtv.com/nexthd/index.m3u8` |
+| Canal 20 Villa Maria (1080p) | `https://stmvideo3.livecastv.com/canal20/canal20/playlist.m3u8` |
 | Canal 21 TV (1080p) | `https://iptv.ixfo.com.ar:30443/c21tv/hd/c21tv/playlist.m3u8` |
 | Canal 26 (1080p) | `https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8` |
 | Canal 3 Arroyito (1080p) | `https://envivo.cespalarroyito.coop/live/Canal3Arroyito.m3u8` |
@@ -67,6 +68,7 @@
 | Canal Luz | `https://g4.vxral-hor.transport.edge-access.net/a11/ngrp:canal_luz01-100009_all/Playlist.m3u8` |
 | Canal Orbe 21 (1080p) | `https://stream.arcast.net:4443/canal21/ngrp:canal21_all/playlist.m3u8` |
 | Canal Provincial (360p) | `https://streaming.telered.com.ar/provincial/streaming/mystream.m3u8` |
+| Canal Pulpo TV | `https://vs20.live.opencaster.com/canalpulpotv_bdeee6e2/index.m3u8` |
 | Canal Santa María (360p) | `https://streaming.telered.com.ar/santa-maria/streaming/mystream.m3u8` |
 | Canal Showsport (720p) | `https://livestream.lumpentv.com.ar/hls/lumpen.m3u8` |
 | Canal TDC | `https://tdcserver.com:19360/tdconlione-2/tdconlione-2.m3u8` |
@@ -109,7 +111,6 @@
 | RTN (Neuquén) (720p) [Not 24/7] | `https://media.neuquen.gov.ar/rtn/television/media.m3u8` |
 | Santa Fe Canal (1080p) | `https://canalsantaferts.argtelemax.workers.dev` |
 | Senillosa TV (360p) | `https://player.videohost.click/senillosatv/senillosatv/playlist.m3u8` |
-| Sicardi TV (720p) | `https://vivo.solumedia.com:19360/sicarditv/sicarditv.m3u8` |
 | Solive TV | `https://stmv6.voxtvhd.com.br/solivetv/solivetv/playlist.m3u8` |
 | T5 Satelital | `https://stream.t5satelital.blog/hls/t5satelitalweb.m3u8` |
 | Tele Posadas SD (576p) [Not 24/7] | `https://iptv.ixfo.com.ar:30443/live/TelePosadasTv/playlist.m3u8` |
@@ -147,7 +148,6 @@
 | Canal 13 San Luis | <urlopen error [Errno 111] Connection refused> |
 | Canal 2 de Ushuaia (1080p) | playlist vacia |
 | Canal 2 Misiones (1080p) | playlist vacia |
-| Canal 20 Villa Maria (1080p) | HTTP Error 404: Not Found |
 | Canal 22 (720p) | <urlopen error timed out> |
 | Canal 26 | HTTP Error 400: Bad Request |
 | Canal 4 Jujuy (1080p) | HTTP Error 404: Not Found |
@@ -158,7 +158,6 @@
 | Canal 8 San Juan (720p) [Not 24/7] | <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ss |
 | Canal 9 Litoral (720p) | HTTP Error 404: Not Found |
 | Canal 9 Rio Cuarto (1080p) | HTTP Error 500: Internal Server Error |
-| Canal Pulpo TV | HTTP Error 403: Forbidden |
 | Chacra TV | <urlopen error timed out> |
 | Cine.AR | <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostn |
 | Ciudad Magica (720p) | <urlopen error [Errno -2] Name or service not known> |
@@ -177,6 +176,7 @@
 | San Luis + | <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostn |
 | San Pedro TV (1080p) [Not 24/7] | HTTP Error 404: Not Found |
 | Senal U | <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ss |
+| Sicardi TV (720p) | HTTP Error 404: Not Found |
 | Somos Entre Rios (360p) | <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ss |
 | Tec TV | <urlopen error [Errno -2] Name or service not known> |
 | Tele Posadas HD (576p) [Not 24/7] | <urlopen error [Errno -2] Name or service not known> |
@@ -202,14 +202,14 @@
 |---|---|---|
 | Telefe | @telefe | EN VIVO |
 | El Trece | @eltrece | existe, sin vivo ahora |
-| TN - Todo Noticias | @todonoticias | existe, sin vivo ahora |
-| C5N | @c5n | existe, sin vivo ahora |
-| LN+ | @lanacion | existe, sin vivo ahora |
-| A24 | @A24com | existe, sin vivo ahora |
+| TN - Todo Noticias | @todonoticias | EN VIVO |
+| C5N | @c5n | EN VIVO |
+| LN+ | @lanacion | EN VIVO |
+| A24 | @A24com | EN VIVO |
 | TV Pública | @TelevisionPublica | existe, sin vivo ahora |
-| El Nueve | @elnueve | existe, sin vivo ahora |
-| Canal 26 | @canal26 | existe, sin vivo ahora |
-| Crónica TV | @cronicatv | existe, sin vivo ahora |
+| El Nueve | @elnueve | EN VIVO |
+| Canal 26 | @canal26 | EN VIVO |
+| Crónica TV | @cronicatv | EN VIVO |
 | América TV | @AmericaTVoficial | existe, sin vivo ahora |
 | Argentina 12 / IP | — | no se encontro el canal |
 | El Destape | @eldestapetv | existe, sin vivo ahora |

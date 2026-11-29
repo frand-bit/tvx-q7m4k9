@@ -3,112 +3,96 @@
   "nombre": "Telefe",
   "handle": "telefe",
   "en_vivo": true,
-  "video": "Ld3IG2-7n-k",
-  "hls": false
+  "video": "Ld3IG2-7n-k"
  },
  {
   "nombre": "El Trece",
   "handle": "eltrece",
   "en_vivo": false,
-  "video": null,
-  "hls": false
+  "video": null
  },
  {
   "nombre": "TN - Todo Noticias",
   "handle": "todonoticias",
-  "en_vivo": false,
-  "video": null,
-  "hls": false
+  "en_vivo": true,
+  "video": "cb12KmMMDJA"
  },
  {
   "nombre": "C5N",
   "handle": "c5n",
-  "en_vivo": false,
-  "video": null,
-  "hls": false
+  "en_vivo": true,
+  "video": "rZtTUCxpPuI"
  },
  {
   "nombre": "LN+",
   "handle": "lanacion",
-  "en_vivo": false,
-  "video": null,
-  "hls": false
+  "en_vivo": true,
+  "video": "ZEcwyJpMBEY"
  },
  {
   "nombre": "A24",
   "handle": "A24com",
-  "en_vivo": false,
-  "video": null,
-  "hls": false
+  "en_vivo": true,
+  "video": "ArKbAx1K-2U"
  },
  {
   "nombre": "TV Pública",
   "handle": "TelevisionPublica",
   "en_vivo": false,
-  "video": null,
-  "hls": false
+  "video": null
  },
  {
   "nombre": "El Nueve",
   "handle": "elnueve",
-  "en_vivo": false,
-  "video": null,
-  "hls": false
+  "en_vivo": true,
+  "video": "yGLVhAklLyM"
  },
  {
   "nombre": "Canal 26",
   "handle": "canal26",
-  "en_vivo": false,
-  "video": null,
-  "hls": false
+  "en_vivo": true,
+  "video": "bBgWne_kn68"
  },
  {
   "nombre": "Crónica TV",
   "handle": "cronicatv",
-  "en_vivo": false,
-  "video": null,
-  "hls": false
+  "en_vivo": true,
+  "video": "hw4uHyct4vg"
  },
  {
   "nombre": "América TV",
   "handle": "AmericaTVoficial",
   "en_vivo": false,
-  "video": null,
-  "hls": false
+  "video": null
  },
  {
   "nombre": "El Destape",
   "handle": "eldestapetv",
   "en_vivo": false,
-  "video": null,
-  "hls": false
+  "video": null
  },
  {
   "nombre": "Encuentro",
   "handle": "encuentro",
   "en_vivo": false,
-  "video": null,
-  "hls": false
+  "video": null
  },
  {
   "nombre": "Pakapaka",
   "handle": "CanalPakapaka",
   "en_vivo": false,
-  "video": null,
-  "hls": false
+  "video": null
  },
  {
   "nombre": "DeporTV",
   "handle": "DeporTVoficial",
   "en_vivo": false,
-  "video": null,
-  "hls": false
+  "video": null
  },
  {
   "nombre": "Net TV",
   "handle": "NETTVoficial",
   "en_vivo": false,
-  "video": null,
-  "hls": false
+  "video": null
  }
 ]
