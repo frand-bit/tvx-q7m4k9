@@ -4,10 +4,12 @@
 Genera playlist/youtube.json, que la app usa para la seccion "YouTube en vivo".
 Para cada canal se prueban varios @handle posibles y se queda con el primero que existe.
 """
+import base64
 import json
 import os
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
 
 CANALES = [
@@ -60,35 +62,33 @@ def revisar(handle):
         print(f"DEBUG @{handle}: {len(html)} bytes", {m: html.count(m) for m in marcas})
         m = re.search(r'<link rel="canonical"[^>]*>', html)
         print("   canonical:", m.group(0) if m else None)
-        i = html.find('"isLive":true')
-        if i >= 0:
-            print("   cerca de isLive:", html[max(0, i - 700):i + 100].replace("\n", " "))
-    video = None
-    for patron in PATRONES:
+    video = video_por_entity_key(html)
+    for patron in ([] if video else PATRONES):
         m = re.search(patron, html)
         if m:
             video = m.group(1)
             break
     en_vivo = bool(video) and ('"isLiveNow":true' in html or '"isLive":true' in html)
-    hls = probar_hls(video) if video else False
+    if video and not en_vivo:
+        en_vivo = False
     if os.environ.get("YT_DEBUG"):
-        print(f"   -> video={video} en_vivo={en_vivo} hls={hls}")
-    return en_vivo, video, hls
+        print(f"   -> video={video} en_vivo={en_vivo}")
+    return en_vivo, video
 
 
-def probar_hls(video):
-    """La pagina del vivo trae una playlist HLS: la app la reproduce adentro (sin abrir YouTube)."""
+def video_por_entity_key(html):
+    """En la pagina /live el contador de "personas mirando ahora" trae el ID del video
+    codificado en base64 dentro de entityKey (bytes 2..13)."""
+    m = re.search(r'"videoViewCountRenderer":\{.{0,800}?"isLive":true.{0,300}?"entityKey":"([A-Za-z0-9_\-+/=%]+)"', html, re.S)
+    if not m:
+        return None
     try:
-        html = pagina(f"https://www.youtube.com/watch?v={video}")
-        m = re.search(r'"hlsManifestUrl":"([^"]+)"', html)
-        if not m:
-            return False
-        url = m.group(1).replace("\\u0026", "&").replace("\\/", "/")
-        return "#EXTM3U" in pagina(url)[:2000]
-    except Exception as ex:  # noqa: BLE001
-        if os.environ.get("YT_DEBUG"):
-            print("   hls error:", ex)
-        return False
+        clave = urllib.parse.unquote(m.group(1))
+        datos = base64.urlsafe_b64decode(clave.replace("+", "-").replace("/", "_") + "=" * (-len(clave) % 4))
+        vid = datos[2:13].decode("ascii")
+        return vid if re.fullmatch(r"[\w-]{11}", vid) else None
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def main():
@@ -107,10 +107,9 @@ def main():
         if not encontrado:
             filas.append(f"| {nombre} | — | no se encontro el canal |")
             continue
-        h, en_vivo, video, hls = encontrado
-        salida.append({"nombre": nombre, "handle": h, "en_vivo": en_vivo, "video": video, "hls": hls})
-        estado = "EN VIVO" if en_vivo else "existe, sin vivo ahora"
-        filas.append(f"| {nombre} | @{h} | {estado}{' · HLS OK' if hls else ''} |")
+        h, en_vivo, video = encontrado
+        salida.append({"nombre": nombre, "handle": h, "en_vivo": en_vivo, "video": video})
+        filas.append(f"| {nombre} | @{h} | {'EN VIVO' if en_vivo else 'existe, sin vivo ahora'} |")
 
     os.makedirs(os.path.join(RAIZ, "playlist"), exist_ok=True)
     with open(os.path.join(RAIZ, "playlist", "youtube.json"), "w", encoding="utf-8") as fh:
