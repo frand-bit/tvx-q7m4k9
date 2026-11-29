@@ -1,0 +1,11 @@
+<resources>
+    <style name="Tema" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/fondo</item>
+        <item name="android:colorAccent">@color/celeste</item>
+    </style>
+    <color name="fondo">#FF0E1621</color>
+    <color name="tarjeta">#FF1C2836</color>
+    <color name="celeste">#FF74ACDF</color>
+    <color name="texto">#FFF2F5F8</color>
+    <color name="tenue">#FF9AA8B8</color>
+</resources>

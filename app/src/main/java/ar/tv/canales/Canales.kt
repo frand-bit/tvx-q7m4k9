@@ -1,0 +1,76 @@
+package ar.tv.canales
+
+import android.content.Context
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+
+data class Fuente(val url: String, val userAgent: String?, val referer: String?)
+
+data class Canal(val nombre: String, val fuentes: List<Fuente>)
+
+/** Carga y guarda en memoria la lista de canales. */
+object Canales {
+    /** Lista verificada a diario por GitHub Actions (rama por defecto del repo). */
+    const val URL_LISTA = "https://raw.githubusercontent.com/frand-bit/prueba/HEAD/playlist/canales.m3u"
+
+    var lista: List<Canal> = emptyList()
+        private set
+
+    /** Devuelve un texto que describe de donde salio la lista. Llamar fuera del hilo principal. */
+    fun cargar(ctx: Context): String {
+        val cache = File(ctx.filesDir, "canales.m3u")
+        val (texto, origen) = try {
+            val t = descargar(URL_LISTA)
+            require(t.contains("#EXTINF")) { "lista vacia" }
+            cache.writeText(t)
+            t to "actualizada desde internet"
+        } catch (e: Exception) {
+            if (cache.exists()) cache.readText() to "sin conexion: usando la ultima lista guardada"
+            else ctx.assets.open("canales.m3u").bufferedReader().readText() to "sin conexion: usando la lista incluida"
+        }
+        lista = parsear(texto)
+        return origen
+    }
+
+    private fun descargar(url: String): String {
+        val c = URL(url).openConnection() as HttpURLConnection
+        c.connectTimeout = 8000
+        c.readTimeout = 8000
+        return try {
+            c.inputStream.bufferedReader().readText()
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    private val SUFIJOS = Regex("""\s*(\([^)]*\)|\[[^]]*])\s*""")
+
+    /** Agrupa varias URLs del mismo canal (ej. "A24 (720p)" y "A24 (1080p)") en un solo Canal. */
+    fun parsear(texto: String): List<Canal> {
+        val grupos = LinkedHashMap<String, Pair<String, MutableList<Fuente>>>()
+        var nombre: String? = null
+        var ua: String? = null
+        var ref: String? = null
+        for (raw in texto.lineSequence()) {
+            val l = raw.trim()
+            when {
+                l.startsWith("#EXTINF") -> {
+                    nombre = l.substringAfter(",", "").trim()
+                    ua = null; ref = null
+                }
+                l.startsWith("#EXTVLCOPT:http-user-agent=") -> ua = l.substringAfter("=")
+                l.startsWith("#EXTVLCOPT:http-referrer=") -> ref = l.substringAfter("=")
+                l.isNotEmpty() && !l.startsWith("#") && nombre != null -> {
+                    val limpio = SUFIJOS.replace(nombre, " ").trim().ifEmpty { nombre }
+                    val clave = limpio.lowercase()
+                    grupos.getOrPut(clave) { limpio to mutableListOf() }.second.add(Fuente(l, ua, ref))
+                    nombre = null
+                }
+            }
+        }
+        return grupos.values
+            .map { (n, f) -> Canal(n, f) }
+            .sortedBy { it.nombre.lowercase() }
+    }
+}
