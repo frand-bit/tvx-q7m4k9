@@ -9,7 +9,7 @@
   "nombre": "El Trece",
   "handle": "eltrece",
   "en_vivo": true,
-  "video": "mJbkU0sNj7c"
+  "video": "V61q_JJnYhI"
  },
  {
   "nombre": "TN - Todo Noticias",
@@ -51,7 +51,7 @@
   "nombre": "Canal 26",
   "handle": "canal26",
   "en_vivo": true,
-  "video": "DtPCPXx7jNA"
+  "video": "bHV94W9Jihc"
  },
  {
   "nombre": "Crónica TV",
@@ -68,8 +68,8 @@
  {
   "nombre": "El Destape",
   "handle": "eldestapetv",
-  "en_vivo": false,
-  "video": null
+  "en_vivo": true,
+  "video": "NQ-zDaamUpA"
  },
  {
   "nombre": "Encuentro",
