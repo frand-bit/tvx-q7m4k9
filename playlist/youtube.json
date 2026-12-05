@@ -2,14 +2,14 @@
  {
   "nombre": "Telefe",
   "handle": "telefe",
-  "en_vivo": true,
-  "video": "JAQR3GBu848"
+  "en_vivo": false,
+  "video": null
  },
  {
   "nombre": "El Trece",
   "handle": "eltrece",
-  "en_vivo": true,
-  "video": "l_RA8P5tXB4"
+  "en_vivo": false,
+  "video": null
  },
  {
   "nombre": "TN - Todo Noticias",
@@ -27,7 +27,7 @@
   "nombre": "LN+",
   "handle": "lanacion",
   "en_vivo": true,
-  "video": "KcoxoViZZk0"
+  "video": "FEWZjXJ7M0c"
  },
  {
   "nombre": "A24",
@@ -44,14 +44,14 @@
  {
   "nombre": "El Nueve",
   "handle": "elnueve",
-  "en_vivo": true,
-  "video": "yGLVhAklLyM"
+  "en_vivo": false,
+  "video": null
  },
  {
   "nombre": "Canal 26",
   "handle": "canal26",
   "en_vivo": true,
-  "video": "npOmI95xHW4"
+  "video": "B-q90S79wl4"
  },
  {
   "nombre": "Crónica TV",
@@ -68,8 +68,8 @@
  {
   "nombre": "El Destape",
   "handle": "eldestapetv",
-  "en_vivo": true,
-  "video": "0CCJAZsvVcA"
+  "en_vivo": false,
+  "video": null
  },
  {
   "nombre": "Encuentro",
