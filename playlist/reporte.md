@@ -1,15 +1,16 @@
-# Reporte de canales (2026-12-05 17:56 UTC)
+# Reporte de canales (2026-12-06 17:50 UTC)
 
 - Streams en las fuentes: 262
 - Excluidos (cable/pago o retransmisiones desde IP): 76
-- **Funcionando: 129**
-- Caidos: 57
+- **Funcionando: 128**
+- Caidos: 58
 
 ## Funcionando
 
 | Canal | URL |
 |---|---|
 | +Perfil | `https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/perfiltv/livestream2/chunks.m3u8` |
+| 24/7 Canal de Noticias (360p) | `https://panel.host-live.com:19360/cn247tv/cn247tv.m3u8` |
 | 5tv (608p) | `https://617c5175c970b.streamlock.net:4444/tvcinco/live1/playlist.m3u8` |
 | 5TV Corrientes (480p) [Not 24/7] | `http://www.coninfo.net:1935/tvcinco/live1/playlist.m3u8` |
 | A24 (720p) | `https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/playlist.m3u8?sense=true` |
@@ -40,15 +41,12 @@
 | Canal 22 (1080p) | `https://media.cdnvid.com/public/7c3g8h159tip.m3u8` |
 | Canal 26 (1080p) | `https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8` |
 | Canal 3 Arroyito (1080p) | `https://envivo.cespalarroyito.coop/live/Canal3Arroyito.m3u8` |
-| Canal 3 Formosa | `https://stmvideo6.livecastv.com/agenfor/agenfor/playlist.m3u8` |
 | Canal 3 La Pampa (1080p) | `https://stream.arcast.com.ar/c3lapampa/ngrp:c3lapampa_all/playlist.m3u8` |
-| Canal 3 Las Heras (720p) | `https://stream.arcast.com.ar/canal3/canal3/playlist.m3u8` |
 | Canal 3 Pinamar | `http://intelincloud01.com.ar/hls/cn3/index.m3u8` |
 | Canal 3 Tacural | `http://vivo.canal3tacural.com.ar:8081/hls/stream.m3u8` |
 | Canal 4 Esquel (720p) | `https://stream.arcast.com.ar/canal4esquel/canal4esquel/playlist.m3u8` |
 | Canal 4 Posadas (576p) | `https://iptv.ixfo.com.ar:30443/live/C4POS/playlist.m3u8` |
 | Canal 4 San Juan (576p) | `https://streamlov.alsolnet.com/canal4sanjuan/live/playlist.m3u8` |
-| Canal 4 Teleaire | `https://stmvideo6.livecastv.com/canal4/canal4/playlist.m3u8` |
 | Canal 4 Villa Dolores | `https://stmvideo3.livecastv.com/canal4vd/canal4vd/playlist.m3u8` |
 | Canal 5 Del Pueblo [Not 24/7] | `https://stmv4.voxtvhd.com.br/canal5pueblo/canal5pueblo/playlist.m3u8` |
 | Canal 5 Santa Fe (240p) | `https://stream.arcast.com.ar/c5sf/c5sf/playlist.m3u8` |
@@ -63,7 +61,6 @@
 | Canal 79 Mar del Plata | `https://streamconex.com:19360/mardelplata/mardelplata.m3u8` |
 | Canal 79 Puan (240p) | `https://streamconex.com:19360/puan/puan.m3u8` |
 | Canal 79 Santa Clara del Mar (240p) | `https://streamconex.com:19360/santaclara-1/santaclara-1.m3u8` |
-| Canal 79 Villa Maza | `https://streamconex.com:19360/villamaza/villamaza.m3u8` |
 | Canal 8 Mar del Plata (720p) [Not 24/7] | `https://canal8mdq.unpocodeawita.workers.dev` |
 | Canal 9 Link (720p) | `https://617c5175c970b.streamlock.net:4444/9linklivert/smil:9linkmultibr.smil/playlist.m3u8` |
 | Canal 9 Resistencia (720p) | `http://coninfo.net:1935/9linklivert/smil:9linkmultibr.smil/playlist.m3u8` |
@@ -86,21 +83,23 @@
 | Corrientes TV (352p) | `https://617c5175c970b.streamlock.net:4444/13max2/live13maxtv2026/playlist.m3u8` |
 | Cosmos Tv | `https://canaletaplus.com:3922/live/cosmoslive.m3u8` |
 | Cosmos Tv | `https://tv.mediacp.eu:19360/cosmos/cosmos.m3u8` |
+| Cumbia Mix (720p) | `https://cloud.tvomix.com/CUMBIAMIX/index.m3u8` |
 | Eco TV (1080p) | `https://stream.arcast.com.ar/ecotv/ngrp:ecotv_all/playlist.m3u8` |
 | El Trece (1080p) | `https://livetrx01.vodgc.net/eltrecetv/index.m3u8` |
 | El Trece Internacional Latin America (1080p) | `https://cdnbarinas.tvzamora.com/eltrece/index.m3u8` |
-| Folcloreando TV | `https://stmvideo6.livecastv.com/radioactivasanjuan/radioactivasanjuan/playlist.m3u8` |
 | Garage TV Latin America | `https://stream1.sersat.com/hls/garagetv.m3u8` |
 | Itel TV Canal 2 | `https://proxystream.iteltv.com.ar/output/iteltv/playlist.m3u8` |
 | Kpop Mix (720p) | `https://cloud.tvomix.com/KPOPMIX/index.m3u8` |
 | La 100 (1080p) | `https://mdstrm.com/live-stream-playlist/68b74fd1d6512526f1f7c75a.m3u8` |
 | LAMIL35 TV (720p) | `https://vtm2.msinteractiva.com/lamil35/lamil35/playlist.m3u8` |
 | Litus TV (720p) [Not 24/7] | `https://edge.enhdtv.com/litustv/index.m3u8` |
+| Mercurio Noticias | `https://videostream.shockmedia.com.ar/hls/mercuriotv/mercuriotv.m3u8` |
 | Metro TV (720p) | `https://streamtv12.ddns.net:5443/LiveApp/streams/193945633734205616732920.m3u8` |
 | Misiones Cuatro | `https://iptv.ixfo.com.ar:30443/live-HD/MISIONES4/playlist.m3u8` |
 | Multivision Federal | `https://videostream.shockmedia.com.ar/hls/multivisionfederal/multivisionfederal.m3u8` |
 | Más FM 95.9 (720p) | `https://vivo.solumedia.com:19360/masfm/masfm.m3u8` |
 | Neo TV | `https://videostream.shockmedia.com.ar:19360/neotvdigital/neotvdigital.m3u8` |
+| Neox TV [Not 24/7] | `https://tv.streamcasthd.com:3031/live/neoxtvlive.m3u8` |
 | NET TV (720p) | `https://unlimited1-us.dps.live/nettv/nettv.smil/playlist.m3u8` |
 | NET TV (720p) | `https://unlimited6-cl.dps.live/nettv/nettv.smil/playlist.m3u8` |
 | NG Federal (720p) | `http://www.coninfo.net:1935/tvlink/live/playlist.m3u8` |
@@ -111,13 +110,13 @@
 | Radio Conexion Web TV (720p) | `https://tuvideoonline.com.ar:3391/live/radioconexionlive.m3u8` |
 | Radio Realpolitik (720p) | `https://vivo.solumedia.com:19360/realpolitik/realpolitik.m3u8` |
 | Radio TV Neuquén (720p) [Not 24/7] | `https://media.neuquen.gov.ar/rtn/television/playlist.m3u8` |
-| Radio UP (1080p) | `https://iptv.ixfo.com.ar:30443/live/RadioUpTvStreaming/playlist.m3u8` |
 | Radio Yguazú TV (480p) | `https://live.enhdtv.com:8081/radioiguazutv/index.m3u8` |
 | Retroclub (720p) | `https://video03.logicahost.com.br/retroclub02/retroclub02/playlist.m3u8` |
 | RTN (Neuquén) (720p) [Not 24/7] | `https://media.neuquen.gov.ar/rtn/television/media.m3u8` |
 | Santa Fe Canal (1080p) | `https://canalsantaferts.argtelemax.workers.dev` |
 | Senillosa TV (360p) | `https://player.videohost.click/senillosatv/senillosatv/playlist.m3u8` |
 | Sicardi TV (720p) | `https://vivo.solumedia.com:19360/sicarditv/sicarditv.m3u8` |
+| Sion TV (1080p) | `https://tv.streamcasthd.com:3536/live/siontvlive.m3u8` |
 | Solive TV | `https://stmv6.voxtvhd.com.br/solivetv/solivetv/playlist.m3u8` |
 | T5 Satelital | `https://stream.t5satelital.blog/hls/t5satelitalweb.m3u8` |
 | Tele Posadas SD (576p) [Not 24/7] | `https://iptv.ixfo.com.ar:30443/live/TelePosadasTv/playlist.m3u8` |
@@ -143,7 +142,6 @@
 
 | Canal | Motivo |
 |---|---|
-| 24/7 Canal de Noticias (360p) | HTTP Error 404: Not Found |
 | A24 (720p) | HTTP Error 404: Not Found |
 | Aire de Santa Fe (1080p) | HTTP Error 404: Not Found |
 | Aunar | <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostn |
@@ -160,10 +158,14 @@
 | Canal 2 de Ushuaia (1080p) | playlist vacia |
 | Canal 22 (720p) | <urlopen error timed out> |
 | Canal 26 | HTTP Error 400: Bad Request |
+| Canal 3 Formosa | The read operation timed out |
+| Canal 3 Las Heras (720p) | HTTP Error 404: Not Found |
 | Canal 4 Jujuy (1080p) | HTTP Error 404: Not Found |
+| Canal 4 Teleaire | The read operation timed out |
 | Canal 5 TV Chepes | HTTP Error 404: Not Found |
 | Canal 6 Viento Recio | HTTP Error 404: Not Found |
 | Canal 7 TV (576p) [Not 24/7] | HTTP Error 404: Not Found |
+| Canal 79 Villa Maza | HTTP Error 404: Not Found |
 | Canal 8 San Juan (720p) [Not 24/7] | <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ss |
 | Canal 9 Litoral (720p) | HTTP Error 404: Not Found |
 | Canal 9 Rio Cuarto (1080p) | HTTP Error 500: Internal Server Error |
@@ -171,20 +173,18 @@
 | Chacra TV | <urlopen error timed out> |
 | Cine.AR | <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostn |
 | Ciudad Magica (720p) | <urlopen error [Errno -2] Name or service not known> |
-| Cumbia Mix (720p) | HTTP Error 404: Not Found |
 | DeporTV | <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostn |
 | El Siete (1080p) | HTTP Error 403: Forbidden |
-| Mercurio Noticias | HTTP Error 404: Not Found |
+| Folcloreando TV | HTTP Error 404: Not Found |
 | MusicTop (1080p) | HTTP Error 400: Bad Request |
-| Neox TV [Not 24/7] | HTTP Error 404: Not Found |
 | Norte TV (720p) [Not 24/7] | HTTP Error 404: Not Found |
 | Panc TV (720p) [Not 24/7] | HTTP Error 404: Not Found |
 | Radio Maria TV (1080p) | <urlopen error [Errno -2] Name or service not known> |
 | Radio Sublime Gracia TV (720p) | <urlopen error timed out> |
+| Radio UP (1080p) | HTTP Error 404: Not Found |
 | San Luis + | <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostn |
 | San Pedro TV (1080p) [Not 24/7] | HTTP Error 404: Not Found |
 | Senal U | <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ss |
-| Sion TV (1080p) | HTTP Error 404: Not Found |
 | Somos Entre Rios (360p) | <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ss |
 | Tec TV | <urlopen error [Errno -2] Name or service not known> |
 | Tele Posadas HD (576p) [Not 24/7] | <urlopen error [Errno -2] Name or service not known> |
