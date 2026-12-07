@@ -77,7 +77,7 @@ GRANDES = re.compile(
 OFICIAL = re.compile(
     r"(\.edge-access\.net|\.vodgc\.net|\.qaotic\.net|mdstrm\.com|\.dps\.live|\.telecentro\.net\.ar|"
     r"telefeviacom1\.akamaized\.net|d1nmqgphjn0y4\.cloudfront\.net|5fb24b460df87\.streamlock\.net|"
-    r"\.clarotelevision\.com\.ar|\.clarotv\.com\.ar)$"
+    r"\.clarotelevision\.com\.ar|\.clarotv\.com\.ar|^telefe\.com|\.cespi\.unlp\.edu\.ar)$"
 )
 # Paneles de IPTV pirata (Xtream Codes y similares): /live/usuario/clave/123.ts, get.php, etc.
 PANEL = re.compile(r"/live/[^/]+/[^/]+/\d+(\.ts|\.m3u8)?$|/(get|player_api|xmltv)\.php|[?&](username|password)=", re.I)
@@ -89,6 +89,44 @@ HOSTS_BLOQ = re.compile(
     re.I,
 )
 ARG_GRUPO = re.compile(r"argent|\barg\b|nacional|provincia|aire|abierta", re.I)
+
+# Solo lo que sirve desde La Plata: nacionales, noticias, locales de La Plata/CABA
+# y las repetidoras de Telefe del interior (pasan la programacion de Telefe).
+GRUPOS = [
+    ("Noticias", re.compile(r"^(tn|c5n|a24|canal 26|cr[oó]nica( tv)?|ln\+|ip noticias|ip tv|\+perfil|canal e)$", re.I)),
+    ("Nacionales", re.compile(
+        r"^(telefe|el trece|am[eé]rica( tv)?|tv p[uú]blica|canal siete|el nueve|net tv|telemax|encuentro|pakapaka|"
+        r"deportv|cine\.?ar|aunar|cont\.?ar|ciudad magazine|incaa tv|argentin[ií]sima satelital|tierram[ií]a tv|"
+        r"bravo tv)$", re.I)),
+    ("La Plata y CABA", re.compile(
+        r"^(tv universidad|canal de la ciudad|canal ciudad|canal 7 caba|ba tv|telecreativa lan[uú]s|el palomar tv|"
+        r"bayres( tv)?|canal legal|de p[uú]blica)\b", re.I)),
+]
+REPETIDORAS_TELEFE = [
+    (r"^telefe tucum[aá]n", "Telefe Tucumán"),
+    (r"^telefe rosario", "Telefe Rosario"),
+    (r"^telefe salta|^canal 11 salta", "Telefe Salta"),
+    (r"^telefe c[oó]rdoba|^canal 8 c[oó]rdoba", "Telefe Córdoba (Canal 8)"),
+    (r"^telefe santa fe|^canal 13 santa fe", "Telefe Santa Fe (Canal 13)"),
+    (r"^telefe bah[ií]a|^canal 7 bah[ií]a", "Telefe Bahía Blanca (Canal 7)"),
+    (r"^canal 8 mar del plata", "Telefe Mar del Plata (Canal 8)"),
+    (r"^canal 7 neuqu[eé]n", "Telefe Neuquén (Canal 7)"),
+    (r"^canal 2 misiones", "Telefe Misiones (Canal 2)"),
+    (r"^canal 9 tele ?vida", "Telefe Mendoza (Canal 9 Televida)"),
+]
+
+
+def clasificar(nombre):
+    """(grupo, nombre_final) o None si el canal no es de la zona."""
+    base = re.sub(r"\s*[\(\[].*?[\)\]]", "", nombre).strip()
+    for patron, final in REPETIDORAS_TELEFE:
+        if re.search(patron, base, re.I):
+            return "Telefe del interior", final
+    for grupo, patron in GRUPOS:
+        if patron.search(base):
+            return grupo, nombre
+    return None
+
 
 UA_DEF = "Mozilla/5.0 (Linux; Android 12; Android TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 
@@ -222,6 +260,7 @@ def main():
             errores.append(f"{fuente}: {ex}")
             continue
         for e in parsear(texto):
+            e["oficial"] = not fuente.startswith("http")  # scripts/fuentes_oficiales.m3u
             if solo_ar and not es_argentino(e):
                 continue
             e["nombre"] = limpiar_nombre(e["nombre"]) or e["nombre"]
@@ -232,7 +271,15 @@ def main():
                 vistos.add(clave)
                 entradas.append(e)
 
-    excluidas = [(e, m) for e in entradas if (m := motivo_exclusion(e))]
+    for e in entradas:
+        c = clasificar(e["nombre"])
+        e["grupo"] = c[0] if c else None
+        if c:
+            e["nombre"] = c[1]
+            attrs = re.sub(r'\s*group-title="[^"]*"', "", e["extinf"].rsplit(",", 1)[0])
+            e["extinf"] = f'{attrs} group-title="{c[0]}",{c[1]}'
+
+    excluidas = [(e, m) for e in entradas if (m := motivo_exclusion(e) or (None if e["grupo"] else "fuera de zona"))]
     ids_excluidas = {id(e) for e, _ in excluidas}
     candidatas = [e for e in entradas if id(e) not in ids_excluidas]
 
@@ -242,6 +289,12 @@ def main():
         with cf.ThreadPoolExecutor(32) as ex:
             resultados = list(ex.map(probar, candidatas))
 
+    # La verificacion corre en EE.UU.: una senal oficial que responde 403/451/timeout
+    # suele estar limitada a Argentina, asi que se incluye igual (la app prueba otra si falla).
+    def geo(r):
+        return r[0].get("oficial") and not r[1] and re.search(r"403|451|timed out|Forbidden", r[2])
+    resultados = [(e, True, "oficial, posible bloqueo fuera de Argentina") if geo((e, ok_, m)) else (e, ok_, m)
+                  for e, ok_, m in resultados]
     ok = sorted([r for r in resultados if r[1]], key=lambda r: r[0]["nombre"].lower())
     mal = sorted([r for r in resultados if not r[1]], key=lambda r: r[0]["nombre"].lower())
     os.makedirs(SALIDA, exist_ok=True)
@@ -263,9 +316,9 @@ def main():
         fh.write(f"- Streams unicos: {len(entradas)}\n")
         fh.write(f"- Excluidos: {len(excluidas)} — " + ", ".join(f"{k}: {v}" for k, v in sorted(motivos.items())) + "\n")
         fh.write(f"- **Funcionando: {len(ok)}**\n- Caidos: {len(mal)}\n\n")
-        fh.write("## Funcionando\n\n| Canal | URL |\n|---|---|\n")
-        for e, _, _ in ok:
-            fh.write(f"| {e['nombre']} | `{e['url']}` |\n")
+        fh.write("## Funcionando\n\n| Canal | Grupo | URL | Nota |\n|---|---|---|---|\n")
+        for e, _, nota in ok:
+            fh.write(f"| {e['nombre']} | {e['grupo']} | `{e['url']}` | {'' if nota == 'OK' else nota} |\n")
         fh.write("\n## Caidos\n\n| Canal | Motivo |\n|---|---|\n")
         for e, _, motivo in mal:
             fh.write(f"| {e['nombre']} | {motivo.replace('|', '/')} |\n")

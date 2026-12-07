@@ -34,26 +34,13 @@ class MainActivity : Activity() {
         private const val TODOS = "Todos"
         private const val NACIONALES = "Nacionales"
         private const val NOTICIAS = "Noticias"
-        private const val PROVINCIALES = "Provinciales"
-        private val CATEGORIAS = listOf(FAVORITOS, TODOS, NACIONALES, NOTICIAS, PROVINCIALES)
+        private const val LOCALES = "La Plata y CABA"
+        private const val INTERIOR = "Telefe del interior"
+        private val GRUPOS = listOf(NACIONALES, NOTICIAS, LOCALES, INTERIOR)
+        private val CATEGORIAS = listOf(FAVORITOS, TODOS) + GRUPOS
 
-        private val RE_NACIONALES = Regex(
-            """^(telefe$|el trece|am[eé]rica|tv p[uú]blica|televisi[oó]n p[uú]blica|canal siete|el nueve|net tv|""" +
-                """canal de la ciudad|canal ciudad|ciudad magazine|encuentro|pakapaka|deportv|cine\.?ar|aunar|""" +
-                """cont\.?ar|incaa|\+perfil|canal e$|bravo|tierram[ií]a|argentin[ií]sima|tec tv|canal 7 caba)""",
-            RegexOption.IGNORE_CASE,
-        )
-        private val RE_NOTICIAS = Regex(
-            """noticias|\ba24\b|c5n|^tn$|canal 26|cr[oó]nica|ln\+|ip noticias|^ip tv|mercurio|realpolitik|""" +
-                """\bnews\b|informante""",
-            RegexOption.IGNORE_CASE,
-        )
-
-        fun categoria(nombre: String) = when {
-            RE_NOTICIAS.containsMatchIn(nombre) -> NOTICIAS
-            RE_NACIONALES.containsMatchIn(nombre) -> NACIONALES
-            else -> PROVINCIALES
-        }
+        /** La categoria viene en group-title de la lista; si falta, va a Nacionales. */
+        fun categoria(grupo: String?) = grupo?.takeIf { it in GRUPOS } ?: NACIONALES
     }
 
     // Vistas
@@ -120,11 +107,10 @@ class MainActivity : Activity() {
     }
 
     private fun alCargar(origen: String) {
-        // Primero los nacionales, despues noticias y al final los provinciales.
-        val orden = listOf(NACIONALES, NOTICIAS, PROVINCIALES)
+        // Nacionales, noticias, locales y al final las repetidoras de Telefe.
         todos = Canales.lista
-            .map { Item(it.nombre, categoria(it.nombre), it) }
-            .sortedBy { orden.indexOf(it.categoria) }
+            .map { Item(it.nombre, categoria(it.grupo), it) }
+            .sortedBy { GRUPOS.indexOf(it.categoria) }
         estado.text = "${todos.size} canales · $origen"
         if (categoria == FAVORITOS && favoritos.isEmpty()) categoria = TODOS
         filtrar(categoria)
