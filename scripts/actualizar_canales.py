@@ -98,7 +98,9 @@ def parsear(texto):
     for linea in texto.splitlines():
         linea = linea.strip()
         if linea.startswith("#EXTINF"):
-            cur = {"extinf": linea, "nombre": linea.split(",", 1)[-1].strip(), "ua": None, "ref": None}
+            # el nombre va despues de la primera coma que no este dentro de un atributo key="..."
+            sin_attrs = re.sub(r'[\w-]+="[^"]*"', "", linea)
+            cur = {"extinf": linea, "nombre": sin_attrs.split(",", 1)[-1].strip(), "ua": None, "ref": None}
             extra = []
         elif cur and linea.startswith("#EXTVLCOPT:"):
             extra.append(linea)
@@ -223,7 +225,8 @@ def main():
             if solo_ar and not es_argentino(e):
                 continue
             e["nombre"] = limpiar_nombre(e["nombre"]) or e["nombre"]
-            e["extinf"] = e["extinf"].rsplit(",", 1)[0] + "," + e["nombre"]
+            attrs = " ".join(re.findall(r'(?:tvg-id|tvg-logo|group-title)="[^"]*"', e["extinf"]))
+            e["extinf"] = f"#EXTINF:-1 {attrs},{e['nombre']}".replace("-1 ,", "-1,")
             clave = e["url"].split("?")[0].rstrip("/")
             if clave not in vistos:
                 vistos.add(clave)
