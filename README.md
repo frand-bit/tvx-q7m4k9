@@ -48,7 +48,7 @@ Al abrir la app pide el PIN (1234); se puede escribir con las flechas y OK o con
 
 Categorías: ★ Favoritos · Todos · Aire · Noticias · Mis canales · ⚙ Admin.
 
-**Modo admin:** en la pestaña ⚙ Admin, con la contraseña 321, se pueden agregar canales (nombre + link + categoría), borrar canales y restaurar los borrados. Los cambios se guardan en la tele.
+**Modo admin:** en la pestaña ⚙ Admin, con la contraseña 321, se pueden agregar canales (nombre + link + categoría), borrar canales y restaurar los borrados. Los canales agregados a mano quedan en esa tele. Para que los mismos canales aparezcan en todas las teles, en "Lista compartida" se pone el mismo link a un archivo .m3u (por ejemplo un Gist de GitHub) en cada tele: al editar ese archivo, todas se actualizan la próxima vez que se abre la app.
 
 La lista tiene solo los canales principales de aire y de noticias. Para cada canal la primera señal es la que respondió más rápido en la verificación, y si una señal tarda más de 9 segundos la app pasa sola a la siguiente. Las señales oficiales que no responden fuera de Argentina (la verificación corre en EE.UU.) se incluyen igual y la app pasa a otra si no anda.
 La app recuerda la última categoría y el último canal visto.

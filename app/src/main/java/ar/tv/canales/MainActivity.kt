@@ -152,7 +152,8 @@ class MainActivity : Activity() {
         // La lista se va cargando mientras se escribe el PIN.
         Thread {
             val origen = Canales.cargar(applicationContext)
-            runOnUiThread { alCargar(origen) }
+            val comp = Canales.cargarCompartida(applicationContext, prefs.getString("lista_compartida", null))
+            runOnUiThread { alCargar(if (comp.isEmpty()) origen else "$origen · $comp") }
         }.start()
     }
 
@@ -230,7 +231,8 @@ class MainActivity : Activity() {
     private fun armarTodos() {
         val borrados = prefs.getStringSet("borrados", emptySet()).orEmpty()
         todos = (Canales.lista.filter { it.nombre !in borrados }.map { Item(it.nombre, categoria(it.grupo), it) } +
-            propios().map { (n, u, g) -> Item(n, categoria(g), Canal(n, g, listOf(Fuente(u, null, null)))) })
+            propios().map { (n, u, g) -> Item(n, categoria(g), Canal(n, g, listOf(Fuente(u, null, null)))) } +
+            Canales.compartidos.filter { it.nombre !in borrados }.map { Item(it.nombre, it.grupo?.takeIf { g -> g in GRUPOS } ?: MIS, it) })
             .sortedBy { GRUPOS.indexOf(it.categoria) }
         estado.text = "${todos.size} canales · $origenLista" + if (esAdmin) " · modo admin" else ""
     }
@@ -283,7 +285,7 @@ class MainActivity : Activity() {
 
     private fun menuAdmin() {
         dialogo().setTitle("Administrador")
-            .setItems(arrayOf("➕  Agregar canal", "🗑  Borrar canal", "↺  Restaurar canales borrados", "Salir del modo admin")) { _, i ->
+            .setItems(arrayOf("➕  Agregar canal", "🗑  Borrar canal", "↺  Restaurar canales borrados", "🔗  Lista compartida (para todas las teles)", "Salir del modo admin")) { _, i ->
                 when (i) {
                     0 -> agregarCanal()
                     1 -> borrarCanal()
@@ -291,7 +293,8 @@ class MainActivity : Activity() {
                         prefs.edit().remove("borrados").apply()
                         actualizarLista("Canales restaurados")
                     }
-                    3 -> { esAdmin = false; armarTodos() }
+                    3 -> listaCompartida()
+                    4 -> { esAdmin = false; armarTodos() }
                 }
             }.show()
     }
@@ -329,6 +332,34 @@ class MainActivity : Activity() {
                 }
                 .setNegativeButton("Cancelar", null).show()
         }.show()
+    }
+
+    /**
+     * Link a un archivo .m3u (por ejemplo un Gist de GitHub o cualquier link directo).
+     * Todas las teles que tengan el mismo link ven los mismos canales: se edita el archivo una vez
+     * y la proxima vez que se abra la app en cada tele aparecen los cambios.
+     */
+    private fun listaCompartida() {
+        val url = campo("Link a una lista .m3u", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+        url.setText(prefs.getString("lista_compartida", ""))
+        dialogo().setTitle("Lista compartida")
+            .setMessage("Poné el mismo link en todas las teles. Los canales de esa lista aparecen en todas y se actualizan cada vez que se abre la app.")
+            .setView(conMargen(url))
+            .setPositiveButton("Guardar") { _, _ -> guardarCompartida(url.text.toString().trim()) }
+            .setNeutralButton("Quitar") { _, _ -> guardarCompartida("") }
+            .setNegativeButton("Cancelar", null).show()
+    }
+
+    private fun guardarCompartida(link: String) {
+        if (link.isNotEmpty() && !(link.startsWith("http://") || link.startsWith("https://"))) {
+            Toast.makeText(this, "El link tiene que empezar con http", Toast.LENGTH_LONG).show()
+            return
+        }
+        prefs.edit().putString("lista_compartida", link).apply()
+        Thread {
+            val r = Canales.cargarCompartida(applicationContext, link)
+            runOnUiThread { actualizarLista(if (link.isEmpty()) "Lista compartida quitada" else r) }
+        }.start()
     }
 
     private fun actualizarLista(aviso: String) {

@@ -19,6 +19,25 @@ object Canales {
     var lista: List<Canal> = emptyList()
         private set
 
+    /** Canales de la "lista compartida" que configura el admin (un link a un .m3u). */
+    var compartidos: List<Canal> = emptyList()
+        private set
+
+    /** Baja la lista compartida (o usa la ultima guardada). Llamar fuera del hilo principal. */
+    fun cargarCompartida(ctx: Context, url: String?): String {
+        val cache = File(ctx.filesDir, "compartida.m3u")
+        if (url.isNullOrBlank()) {
+            cache.delete(); compartidos = emptyList(); return ""
+        }
+        val texto = try {
+            descargar(url).also { require(it.contains("#EXTINF")) { "no es una lista m3u" }; cache.writeText(it) }
+        } catch (e: Exception) {
+            if (cache.exists()) cache.readText() else return "no se pudo bajar la lista compartida"
+        }
+        compartidos = parsear(texto)
+        return "${compartidos.size} de la lista compartida"
+    }
+
     /** Devuelve un texto que describe de donde salio la lista. Llamar fuera del hilo principal. */
     fun cargar(ctx: Context): String {
         val cache = File(ctx.filesDir, ARCHIVO)
