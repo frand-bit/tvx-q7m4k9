@@ -14,6 +14,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
+import android.app.AlertDialog
+import android.text.InputType
+import android.widget.EditText
+import android.widget.LinearLayout
+import org.json.JSONArray
+import org.json.JSONObject
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
@@ -38,8 +44,11 @@ class MainActivity : Activity() {
         private const val TODOS = "Todos"
         private const val AIRE = "Aire"
         private const val NOTICIAS = "Noticias"
-        private val GRUPOS = listOf(AIRE, NOTICIAS)
-        private val CATEGORIAS = listOf(FAVORITOS, TODOS) + GRUPOS
+        private const val MIS = "Mis canales"
+        private const val ADMIN = "⚙ Admin"
+        private val GRUPOS = listOf(AIRE, NOTICIAS, MIS)
+        private val CATEGORIAS = listOf(FAVORITOS, TODOS) + GRUPOS + ADMIN
+        private const val CLAVE_ADMIN = "321"
         private const val PIN = "1234"
 
         /** Si una señal no arranca en este tiempo se prueba la siguiente del canal. */
@@ -206,16 +215,126 @@ class MainActivity : Activity() {
         lista.post { lista.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus() }
     }
 
+    private var origenLista = ""
+
     private fun alCargar(origen: String) {
-        // Nacionales, noticias, locales y al final las repetidoras de Telefe.
-        todos = Canales.lista
-            .map { Item(it.nombre, categoria(it.grupo), it) }
-            .sortedBy { GRUPOS.indexOf(it.categoria) }
-        estado.text = "${todos.size} canales · $origen"
+        origenLista = origen
+        armarTodos()
         if (categoria == FAVORITOS && favoritos.isEmpty()) categoria = TODOS
         filtrar(categoria)
         // Volver al ultimo canal visto (si ya se puso el PIN)
         if (!bloqueado) enfocarUltimo()
+    }
+
+    /** Lista de la app = canales verificados - los borrados por el admin + los agregados por el admin. */
+    private fun armarTodos() {
+        val borrados = prefs.getStringSet("borrados", emptySet()).orEmpty()
+        todos = (Canales.lista.filter { it.nombre !in borrados }.map { Item(it.nombre, categoria(it.grupo), it) } +
+            propios().map { (n, u, g) -> Item(n, categoria(g), Canal(n, g, listOf(Fuente(u, null, null)))) })
+            .sortedBy { GRUPOS.indexOf(it.categoria) }
+        estado.text = "${todos.size} canales · $origenLista" + if (esAdmin) " · modo admin" else ""
+    }
+
+    // ---------- Admin (clave 321): agregar y borrar canales ----------
+
+    private var esAdmin = false
+
+    private fun propios(): List<Triple<String, String, String>> = try {
+        val a = JSONArray(prefs.getString("propios", "[]"))
+        (0 until a.length()).map { a.getJSONObject(it).let { o -> Triple(o.getString("n"), o.getString("u"), o.getString("g")) } }
+    } catch (e: Exception) { emptyList() }
+
+    private fun guardarPropios(l: List<Triple<String, String, String>>) {
+        val a = JSONArray()
+        l.forEach { (n, u, g) -> a.put(JSONObject().put("n", n).put("u", u).put("g", g)) }
+        prefs.edit().putString("propios", a.toString()).apply()
+    }
+
+    private fun dialogo() = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+
+    private fun campo(pista: String, tipo: Int) = EditText(this).apply {
+        hint = pista
+        inputType = tipo
+        setSingleLine()
+    }
+
+    private fun conMargen(vararg vistas: View): View {
+        val d = resources.displayMetrics.density.toInt()
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(24 * d, 8 * d, 24 * d, 0)
+            vistas.forEach { addView(it) }
+        }
+    }
+
+    private fun pedirAdmin() {
+        if (esAdmin) return menuAdmin()
+        val clave = campo("Contraseña", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD)
+        dialogo().setTitle("Modo administrador").setView(conMargen(clave))
+            .setPositiveButton("Entrar") { _, _ ->
+                if (clave.text.toString() == CLAVE_ADMIN) {
+                    esAdmin = true
+                    armarTodos()
+                    menuAdmin()
+                } else Toast.makeText(this, "Contraseña incorrecta", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancelar", null).show()
+    }
+
+    private fun menuAdmin() {
+        dialogo().setTitle("Administrador")
+            .setItems(arrayOf("➕  Agregar canal", "🗑  Borrar canal", "↺  Restaurar canales borrados", "Salir del modo admin")) { _, i ->
+                when (i) {
+                    0 -> agregarCanal()
+                    1 -> borrarCanal()
+                    2 -> {
+                        prefs.edit().remove("borrados").apply()
+                        actualizarLista("Canales restaurados")
+                    }
+                    3 -> { esAdmin = false; armarTodos() }
+                }
+            }.show()
+    }
+
+    private fun agregarCanal() {
+        val nombre = campo("Nombre del canal", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
+        val url = campo("Link (http… .m3u8)", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+        dialogo().setTitle("Agregar canal").setView(conMargen(nombre, url))
+            .setPositiveButton("Siguiente") { _, _ ->
+                val n = nombre.text.toString().trim()
+                val u = url.text.toString().trim()
+                if (n.isEmpty() || !(u.startsWith("http://") || u.startsWith("https://"))) {
+                    Toast.makeText(this, "Falta el nombre o el link no empieza con http", Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                dialogo().setTitle("¿En qué categoría va $n?").setItems(GRUPOS.toTypedArray()) { _, g ->
+                    guardarPropios(propios().filter { it.first != n } + Triple(n, u, GRUPOS[g]))
+                    actualizarLista("$n agregado a ${GRUPOS[g]}")
+                }.show()
+            }
+            .setNegativeButton("Cancelar", null).show()
+    }
+
+    private fun borrarCanal() {
+        if (todos.isEmpty()) return
+        val nombres = todos.map { it.nombre }
+        dialogo().setTitle("¿Qué canal borrás?").setItems(nombres.toTypedArray()) { _, i ->
+            val n = nombres[i]
+            dialogo().setTitle("¿Borrar $n?")
+                .setPositiveButton("Borrar") { _, _ ->
+                    if (propios().any { it.first == n }) guardarPropios(propios().filter { it.first != n })
+                    else prefs.edit().putStringSet("borrados", prefs.getStringSet("borrados", emptySet()).orEmpty() + n).apply()
+                    if (actual?.nombre == n) { player?.stop(); actual = null; mostrarEstadoVideo("Canal borrado") }
+                    actualizarLista("$n borrado")
+                }
+                .setNegativeButton("Cancelar", null).show()
+        }.show()
+    }
+
+    private fun actualizarLista(aviso: String) {
+        Toast.makeText(this, aviso, Toast.LENGTH_SHORT).show()
+        armarTodos()
+        filtrar(categoria)
     }
 
     // ---------- Lista y categorias ----------
@@ -469,8 +588,9 @@ class MainActivity : Activity() {
             h.t.text = if (cat == FAVORITOS) "★ $cat" else cat
             h.t.isSelected = cat == categoria
             // Como pestañas: al pasar por encima ya se filtra la lista.
-            h.t.setOnFocusChangeListener { _, foco -> if (foco && cat != categoria) filtrar(cat) }
+            h.t.setOnFocusChangeListener { _, foco -> if (foco && cat != categoria && cat != ADMIN) filtrar(cat) }
             h.t.setOnClickListener {
+                if (cat == ADMIN) return@setOnClickListener pedirAdmin()
                 if (cat != categoria) filtrar(cat)
                 lista.post { lista.getChildAt(0)?.requestFocus() }
             }
