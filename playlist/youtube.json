@@ -2,8 +2,8 @@
  {
   "nombre": "Telefe",
   "handle": "telefe",
-  "en_vivo": true,
-  "video": "Ld3IG2-7n-k"
+  "en_vivo": false,
+  "video": null
  },
  {
   "nombre": "El Trece",
@@ -27,7 +27,7 @@
   "nombre": "LN+",
   "handle": "lanacion",
   "en_vivo": true,
-  "video": "ZEcwyJpMBEY"
+  "video": "FEWZjXJ7M0c"
  },
  {
   "nombre": "A24",
@@ -44,14 +44,14 @@
  {
   "nombre": "El Nueve",
   "handle": "elnueve",
-  "en_vivo": true,
-  "video": "yGLVhAklLyM"
+  "en_vivo": false,
+  "video": null
  },
  {
   "nombre": "Canal 26",
   "handle": "canal26",
   "en_vivo": true,
-  "video": "bBgWne_kn68"
+  "video": "VxVlyQK7rc8"
  },
  {
   "nombre": "Crónica TV",
