@@ -93,14 +93,10 @@ ARG_GRUPO = re.compile(r"argent|\barg\b|nacional|provincia|aire|abierta", re.I)
 # Solo lo que sirve desde La Plata: nacionales, noticias, locales de La Plata/CABA
 # y las repetidoras de Telefe del interior (pasan la programacion de Telefe).
 GRUPOS = [
-    ("Noticias", re.compile(r"^(tn|c5n|a24|canal 26|cr[oó]nica( tv)?|ln\+|ip noticias|ip tv|\+perfil|canal e)$", re.I)),
+    ("Noticias", re.compile(r"^(tn|c5n|a24|canal 26|cr[oó]nica( tv)?|ln\+|ip noticias|\+perfil)$", re.I)),
     ("Nacionales", re.compile(
-        r"^(telefe|el trece|am[eé]rica( tv)?|tv p[uú]blica|canal siete|el nueve|net tv|telemax|encuentro|pakapaka|"
-        r"deportv|cine\.?ar|aunar|cont\.?ar|ciudad magazine|incaa tv|argentin[ií]sima satelital|tierram[ií]a tv|"
-        r"bravo tv)$", re.I)),
-    ("La Plata y CABA", re.compile(
-        r"^(tv universidad|canal de la ciudad|canal ciudad|canal 7 caba|ba tv|telecreativa lan[uú]s|el palomar tv|"
-        r"bayres( tv)?|canal legal|de p[uú]blica)\b", re.I)),
+        r"^(telefe|el trece|am[eé]rica( tv)?|tv p[uú]blica|el nueve|net tv|telemax|encuentro|pakapaka|deportv)$", re.I)),
+    ("La Plata y CABA", re.compile(r"^(tv universidad|canal de la ciudad|canal ciudad)\b", re.I)),
 ]
 REPETIDORAS_TELEFE = [
     (r"^telefe tucum[aá]n", "Telefe Tucumán"),
