@@ -26,8 +26,11 @@ object Canales {
     fun cargar(ctx: Context): String {
         val (m3u, origen) = archivo(ctx, "canales.m3u") { it.contains("#EXTINF") }
         lista = parsear(m3u)
+        // YouTube solo para los canales que NO tienen senal m3u8 propia.
+        val conM3u8 = lista.map { clave(it.nombre) }.toSet()
         youtube = try {
             parsearYoutube(archivo(ctx, "youtube.json") { it.trimStart().startsWith("[") }.first)
+                .filter { clave(it.nombre) !in conM3u8 }
         } catch (e: Exception) {
             emptyList()
         }
@@ -89,6 +92,14 @@ object Canales {
     } catch (e: Exception) {
         null
     } ?: c.video
+
+    /** "América TV" y "America TV", "TN - Todo Noticias" y "TN" -> misma clave. */
+    private fun clave(nombre: String): String =
+        java.text.Normalizer.normalize(nombre.substringBefore(" - ").lowercase(), java.text.Normalizer.Form.NFD)
+            .replace(Regex("""\p{M}+"""), "")
+            .replace(Regex("""\s*(\([^)]*\)|\[[^]]*])"""), "")
+            .removeSuffix(" tv")
+            .trim()
 
     private fun descargar(url: String): String {
         val c = URL(url).openConnection() as HttpURLConnection
