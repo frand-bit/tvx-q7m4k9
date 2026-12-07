@@ -39,7 +39,7 @@ class MainActivity : Activity() {
         private const val TODOS = "Todos"
         private val CATEGORIAS = listOf(FAVORITOS, TODOS, "YouTube", "Aire", "Noticias", "Provinciales", "Música")
 
-        private val AIRE = Regex("""^(telefe|el trece|america|tv publica|television publica|el nueve|net tv|canal 26)""", RegexOption.IGNORE_CASE)
+        private val AIRE = Regex("""^(telefe|el trece|am[eé]rica|tv p[uú]blica|televisi[oó]n p[uú]blica|canal siete|el nueve|net tv|canal 26|canal de la ciudad)""", RegexOption.IGNORE_CASE)
         private val NOTICIAS = Regex("""noticias|\ba24\b|c5n|\btn\b|canal 26|cr[oó]nica|ln\+|mercurio|realpolitik""", RegexOption.IGNORE_CASE)
         private val MUSICA = Regex("""radio|\bfm\b|music|mix|la 100|beats|cumbia|cadena|kpop|power|rock|chamame|folclor|m[aá]s fm""", RegexOption.IGNORE_CASE)
 

@@ -22,6 +22,8 @@ FUENTES = [
     "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ar.m3u",
     # Free-TV/IPTV: lista curada que solo acepta canales gratuitos y oficiales.
     "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_argentina.m3u8",
+    # La Lindilla (frantdse): lista comunitaria argentina; se filtra igual que las demas.
+    "https://raw.githubusercontent.com/frantdse/Lista-M3U-Vitile-Argentina-/main/lista.m3u",
 ]
 
 # Canales de cable / pago: se excluyen para quedarnos con TV abierta,
@@ -57,6 +59,11 @@ def parsear(texto):
             entradas.append(cur)
             cur = None
     return entradas
+
+
+def es_proxy(url):
+    """Proxies de terceros (Cloudflare Workers) que reenvian senales ajenas."""
+    return (urllib.parse.urlparse(url).hostname or "").endswith(".workers.dev")
 
 
 def es_ip(url):
@@ -111,7 +118,7 @@ def main():
     for e in entradas:  # Free-TV marca con simbolos (Ⓨ Ⓖ) que no queremos en el nombre
         e["nombre"] = re.sub(r"\s*[\u24b6-\u24e9]", "", e["nombre"]).strip()
         e["extinf"] = e["extinf"].rsplit(",", 1)[0] + "," + e["nombre"]
-    excluidas = [e for e in entradas if es_ip(e["url"]) or PAGO.search(e["nombre"])]
+    excluidas = [e for e in entradas if es_ip(e["url"]) or es_proxy(e["url"]) or PAGO.search(e["nombre"])]
     candidatas = [e for e in entradas if e not in excluidas]
 
     if sin_probar:
@@ -135,7 +142,7 @@ def main():
     with open(os.path.join(SALIDA, "reporte.md"), "w", encoding="utf-8") as fh:
         fh.write(f"# Reporte de canales ({ahora})\n\n")
         fh.write(f"- Streams en las fuentes: {len(entradas)}\n")
-        fh.write(f"- Excluidos (cable/pago o retransmisiones desde IP): {len(excluidas)}\n")
+        fh.write(f"- Excluidos (cable/pago, retransmisiones desde IP o proxies): {len(excluidas)}\n")
         fh.write(f"- **Funcionando: {len(ok)}**\n- Caidos: {len(mal)}\n\n")
         fh.write("## Funcionando\n\n| Canal | URL |\n|---|---|\n")
         for e, _, _ in ok:
