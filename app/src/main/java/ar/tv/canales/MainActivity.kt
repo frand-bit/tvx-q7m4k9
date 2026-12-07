@@ -20,6 +20,8 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.UUID
+import java.util.concurrent.Executors
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
@@ -89,6 +91,10 @@ class MainActivity : Activity() {
     private lateinit var info: TextView
     private lateinit var bloqueo: View
     private lateinit var panel: ViewGroup
+    private lateinit var avisoBloqueo: View
+    private lateinit var botonAdminBloqueo: View
+    private lateinit var registro: View
+    private lateinit var nombreDispositivo: EditText
     private lateinit var pinTitulo: TextView
     private lateinit var pinPuntos: TextView
 
@@ -137,6 +143,14 @@ class MainActivity : Activity() {
         pinTitulo = findViewById(R.id.pinTitulo)
         pinPuntos = findViewById(R.id.pinPuntos)
         armarTeclado()
+        avisoBloqueo = findViewById(R.id.avisoBloqueo)
+        botonAdminBloqueo = findViewById(R.id.botonAdminBloqueo)
+        botonAdminBloqueo.setOnClickListener { pedirAdmin() }
+        registro = findViewById(R.id.registro)
+        nombreDispositivo = findViewById(R.id.nombreDispositivo)
+        findViewById<View>(R.id.botonRegistro).setOnClickListener { registrar() }
+        nombreDispositivo.setOnEditorActionListener { _, _, _ -> registrar(); true }
+        if (prefs.getString("nombre", null) == null) mostrarRegistro()
 
         favoritos += prefs.getStringSet("favoritos", emptySet()).orEmpty()
         categoria = prefs.getString("categoria", TODOS)?.takeIf { it in CATEGORIAS } ?: TODOS
@@ -206,6 +220,7 @@ class MainActivity : Activity() {
     private fun desbloquear() {
         bloqueo.visibility = View.GONE
         panel.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+        sincronizar()
         enfocarUltimo()  // al enfocar el ultimo canal arranca solo en la vista previa
     }
 
@@ -229,17 +244,242 @@ class MainActivity : Activity() {
 
     /** Lista de la app = canales verificados - los borrados por el admin + los agregados por el admin. */
     private fun armarTodos() {
-        val borrados = prefs.getStringSet("borrados", emptySet()).orEmpty()
+        val borrados = borrados()
         todos = (Canales.lista.filter { it.nombre !in borrados }.map { Item(it.nombre, categoria(it.grupo), it) } +
             propios().map { (n, u, g) -> Item(n, categoria(g), Canal(n, g, listOf(Fuente(u, null, null)))) } +
             Canales.compartidos.filter { it.nombre !in borrados }.map { Item(it.nombre, it.grupo?.takeIf { g -> g in GRUPOS } ?: MIS, it) })
             .sortedBy { GRUPOS.indexOf(it.categoria) }
-        estado.text = "${todos.size} canales · $origenLista" + if (esAdmin) " · modo admin" else ""
+        val tele = prefs.getString("nombre", null)?.let { "📺 $it · " }.orEmpty()
+        val red = when {
+            servidor() == null -> ""
+            enLinea -> " · 🟢 conectado"
+            else -> " · 🔴 sin conexión"
+        }
+        estado.text = "$tele${todos.size} canales$red" + (if (esAdmin) " · modo admin" else "") +
+            if (servidor() == null) " · $origenLista" else ""
     }
 
     // ---------- Admin (clave 321): agregar y borrar canales ----------
 
     private var esAdmin = false
+
+    // ---------- Conexion entre teles ----------
+
+    private val nube = Executors.newSingleThreadExecutor()
+    private var dispositivos = JSONObject()
+    private var enLinea = false
+    private val idDispositivo by lazy {
+        prefs.getString("id", null) ?: UUID.randomUUID().toString().replace("-", "").take(12)
+            .also { prefs.edit().putString("id", it).apply() }
+    }
+
+    private fun servidor(): String? =
+        prefs.getString("servidor", null)?.takeIf { it.isNotBlank() } ?: Nube.SERVIDOR_DEF.takeIf { it.isNotBlank() }
+
+    private fun borrados(): Set<String> = prefs.getStringSet("borrados", emptySet()).orEmpty()
+
+    /** Manda un cambio al servidor (en orden, en segundo plano). */
+    private fun subir(ruta: String, metodo: String, cuerpo: String? = null) {
+        val url = servidor() ?: return
+        nube.execute {
+            try { Nube.pedir(url, ruta, metodo, cuerpo) } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this, "Sin conexión con el servidor: el cambio quedó solo en esta tele", Toast.LENGTH_LONG).show() }
+            }
+        }
+    }
+
+    private val ciclo = object : Runnable {
+        override fun run() {
+            sincronizar()
+            handler.postDelayed(this, 20_000)
+        }
+    }
+
+    /** Cada 20 s: avisa que esta tele esta prendida (y que mira) y trae los canales y dispositivos. */
+    private fun sincronizar() {
+        val url = servidor() ?: return
+        val nombre = prefs.getString("nombre", null) ?: return
+        val viendo = if (bloqueado) "" else actual?.nombre.orEmpty()
+        nube.execute {
+            try {
+                val raiz = Nube.pedir(url, "", "GET").let { if (it.trim() == "null") JSONObject() else JSONObject(it) }
+                if (raiz.optJSONObject("quitados")?.has(idDispositivo) == true) {
+                    Nube.pedir(url, "quitados/$idDispositivo", "DELETE")
+                    runOnUiThread { fueQuitado() }
+                    return@execute
+                }
+                Nube.pedir(url, "dispositivos/$idDispositivo", "PATCH",
+                    JSONObject().put("nombre", nombre).put("canal", viendo)
+                        .put("visto", JSONObject().put(".sv", "timestamp")).toString())
+                runOnUiThread { aplicarNube(raiz) }
+            } catch (e: Exception) {
+                runOnUiThread { enLinea = false; armarTodos() }
+            }
+        }
+    }
+
+    private fun aplicarNube(raiz: JSONObject) {
+        enLinea = true
+        dispositivos = raiz.optJSONObject("dispositivos") ?: JSONObject()
+        val c = raiz.optJSONObject("canales") ?: JSONObject()
+        val nuevos = c.keys().asSequence().mapNotNull { k ->
+            c.optJSONObject(k)?.let { Triple(it.optString("n"), it.optString("u"), it.optString("g", MIS)) }
+        }.filter { it.first.isNotEmpty() && it.second.isNotEmpty() }.sortedBy { it.first.lowercase() }.toList()
+        val b = raiz.optJSONObject("borrados") ?: JSONObject()
+        val nuevosBorrados = b.keys().asSequence().map { b.optString(it) }.toSet()
+        if (nuevos != propios() || nuevosBorrados != borrados()) {
+            guardarPropios(nuevos)
+            prefs.edit().putStringSet("borrados", nuevosBorrados).apply()
+            if (actual != null && actual!!.nombre in nuevosBorrados) { player?.stop(); actual = null; mostrarEstadoVideo("Canal borrado por el administrador") }
+            armarTodos()
+            recalcularVisibles()
+            adaptador.notifyDataSetChanged()
+        } else armarTodos()
+        bloqueadoPorAdmin(dispositivos.optJSONObject(idDispositivo)?.optBoolean("bloqueado") == true)
+    }
+
+    private fun bloqueadoPorAdmin(si: Boolean) {
+        val antes = avisoBloqueo.visibility == View.VISIBLE
+        if (si == antes) return
+        avisoBloqueo.visibility = if (si) View.VISIBLE else View.GONE
+        if (!bloqueado) panel.descendantFocusability = if (si) ViewGroup.FOCUS_BLOCK_DESCENDANTS else ViewGroup.FOCUS_AFTER_DESCENDANTS
+        if (si) {
+            player?.stop()
+            botonAdminBloqueo.requestFocus()
+        } else {
+            if (actual != null && !bloqueado) reproducir()
+            if (!bloqueado) enfocarUltimo()
+        }
+    }
+
+    private fun fueQuitado() {
+        player?.stop()
+        actual = null
+        prefs.edit().remove("nombre").apply()
+        Toast.makeText(this, "El administrador quitó este dispositivo", Toast.LENGTH_LONG).show()
+        mostrarRegistro()
+    }
+
+    private fun mostrarRegistro() {
+        registro.visibility = View.VISIBLE
+        panel.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        nombreDispositivo.setText("")
+        nombreDispositivo.requestFocus()
+    }
+
+    private fun registrar() {
+        val n = nombreDispositivo.text.toString().trim()
+        if (n.isEmpty()) {
+            Toast.makeText(this, "Escribí un nombre", Toast.LENGTH_SHORT).show()
+            return
+        }
+        prefs.edit().putString("nombre", n).apply()
+        registro.visibility = View.GONE
+        if (!bloqueado && avisoBloqueo.visibility != View.VISIBLE) panel.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+        (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+            .hideSoftInputFromWindow(nombreDispositivo.windowToken, 0)
+        if (bloqueado) findViewById<GridLayout>(R.id.teclado).getChildAt(0).requestFocus() else enfocarUltimo()
+        armarTodos()
+        sincronizar()
+    }
+
+    private fun menuDispositivos() {
+        if (servidor() == null) {
+            Toast.makeText(this, "Primero conectá las teles (opción 🌐 Conectar teles)", Toast.LENGTH_LONG).show()
+            return
+        }
+        val ids = dispositivos.keys().asSequence().toList()
+            .sortedBy { dispositivos.optJSONObject(it)?.optString("nombre")?.lowercase() }
+        if (ids.isEmpty()) {
+            Toast.makeText(this, "Todavía no hay dispositivos (esperá unos segundos)", Toast.LENGTH_LONG).show()
+            sincronizar()
+            return
+        }
+        val ahora = System.currentTimeMillis()
+        val textos = ids.map { id ->
+            val d = dispositivos.getJSONObject(id)
+            val min = (ahora - d.optLong("visto")) / 60_000
+            val estado = when {
+                min < 2 -> "🟢 en línea"
+                min < 60 -> "⚪ hace $min min"
+                min < 48 * 60 -> "⚪ hace ${min / 60} h"
+                else -> "⚪ hace ${min / 1440} días"
+            }
+            val viendo = d.optString("canal").takeIf { it.isNotEmpty() && min < 2 }?.let { " · viendo $it" }.orEmpty()
+            (if (id == idDispositivo) "📍 " else "📺 ") + d.optString("nombre") + (if (id == idDispositivo) " (esta tele)" else "") +
+                "\n      $estado$viendo" + if (d.optBoolean("bloqueado")) " · 🔒 bloqueado" else ""
+        }
+        dialogo().setTitle("Dispositivos (${ids.size})").setItems(textos.toTypedArray()) { _, i -> opcionesDispositivo(ids[i]) }.show()
+    }
+
+    private fun opcionesDispositivo(id: String) {
+        val d = dispositivos.optJSONObject(id) ?: return
+        val bloq = d.optBoolean("bloqueado")
+        val nombre = d.optString("nombre")
+        dialogo().setTitle(nombre)
+            .setItems(arrayOf(
+                if (bloq) "🔓  Desbloquear" else "🔒  Bloquear (no puede ver canales)",
+                "✏  Cambiarle el nombre",
+                "🚫  Quitar dispositivo (vuelve a pedir el nombre)",
+            )) { _, i ->
+                when (i) {
+                    0 -> subir("dispositivos/$id", "PATCH", JSONObject().put("bloqueado", !bloq).toString())
+                    1 -> {
+                        val campoNombre = campo("Nombre", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
+                        campoNombre.setText(nombre)
+                        dialogo().setTitle("Nombre del dispositivo").setView(conMargen(campoNombre))
+                            .setPositiveButton("Guardar") { _, _ ->
+                                val n = campoNombre.text.toString().trim()
+                                if (n.isNotEmpty()) {
+                                    if (id == idDispositivo) prefs.edit().putString("nombre", n).apply()
+                                    subir("dispositivos/$id", "PATCH", JSONObject().put("nombre", n).toString())
+                                    sincronizar()
+                                }
+                            }.setNegativeButton("Cancelar", null).show()
+                        return@setItems
+                    }
+                    2 -> {
+                        subir("dispositivos/$id", "DELETE")
+                        subir("quitados/$id", "PUT", "true")
+                    }
+                }
+                Toast.makeText(this, "Listo: $nombre", Toast.LENGTH_SHORT).show()
+                sincronizar()
+            }.show()
+    }
+
+    /** El admin pone el link de la base Firebase; se pone el mismo en todas las teles. */
+    private fun conectarTeles() {
+        val url = campo("https://….firebaseio.com", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+        url.setText(servidor().orEmpty())
+        dialogo().setTitle("Conectar teles")
+            .setMessage("Link de la base de datos (Firebase). Con el mismo link en todas las teles, los canales que agregues o borres y los dispositivos se comparten.")
+            .setView(conMargen(url))
+            .setPositiveButton("Guardar") { _, _ ->
+                val u = url.text.toString().trim()
+                if (u.isNotEmpty() && !u.startsWith("https://")) {
+                    Toast.makeText(this, "El link tiene que empezar con https://", Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                prefs.edit().putString("servidor", u).apply()
+                if (u.isEmpty()) { enLinea = false; armarTodos(); return@setPositiveButton }
+                // Sube lo que ya habia en esta tele para no perderlo
+                val c = JSONObject()
+                propios().forEach { (n, l, g) -> c.put(Nube.clave(n), JSONObject().put("n", n).put("u", l).put("g", g)) }
+                if (c.length() > 0) subir("canales", "PATCH", c.toString())
+                val b = JSONObject()
+                borrados().forEach { b.put(Nube.clave(it), it) }
+                if (b.length() > 0) subir("borrados", "PATCH", b.toString())
+                nube.execute {
+                    val ok = try { Nube.pedir(u, "", "GET"); true } catch (e: Exception) { false }
+                    runOnUiThread {
+                        Toast.makeText(this, if (ok) "✅ Conectado" else "❌ No se pudo conectar: revisá el link y las reglas", Toast.LENGTH_LONG).show()
+                    }
+                }
+                sincronizar()
+            }
+            .setNegativeButton("Cancelar", null).show()
+    }
 
     private fun propios(): List<Triple<String, String, String>> = try {
         val a = JSONArray(prefs.getString("propios", "[]"))
@@ -285,16 +525,22 @@ class MainActivity : Activity() {
 
     private fun menuAdmin() {
         dialogo().setTitle("Administrador")
-            .setItems(arrayOf("➕  Agregar canal", "🗑  Borrar canal", "↺  Restaurar canales borrados", "🔗  Lista compartida (para todas las teles)", "Salir del modo admin")) { _, i ->
+            .setItems(arrayOf(
+                "➕  Agregar canal", "🗑  Borrar canal", "↺  Restaurar canales borrados",
+                "📺  Dispositivos", "🌐  Conectar teles (servidor)", "🔗  Lista compartida (.m3u)", "Salir del modo admin",
+            )) { _, i ->
                 when (i) {
                     0 -> agregarCanal()
                     1 -> borrarCanal()
                     2 -> {
                         prefs.edit().remove("borrados").apply()
+                        subir("borrados", "DELETE")
                         actualizarLista("Canales restaurados")
                     }
-                    3 -> listaCompartida()
-                    4 -> { esAdmin = false; armarTodos() }
+                    3 -> menuDispositivos()
+                    4 -> conectarTeles()
+                    5 -> listaCompartida()
+                    6 -> { esAdmin = false; armarTodos() }
                 }
             }.show()
     }
@@ -312,6 +558,7 @@ class MainActivity : Activity() {
                 }
                 dialogo().setTitle("¿En qué categoría va $n?").setItems(GRUPOS.toTypedArray()) { _, g ->
                     guardarPropios(propios().filter { it.first != n } + Triple(n, u, GRUPOS[g]))
+                    subir("canales/${Nube.clave(n)}", "PUT", JSONObject().put("n", n).put("u", u).put("g", GRUPOS[g]).toString())
                     actualizarLista("$n agregado a ${GRUPOS[g]}")
                 }.show()
             }
@@ -325,8 +572,13 @@ class MainActivity : Activity() {
             val n = nombres[i]
             dialogo().setTitle("¿Borrar $n?")
                 .setPositiveButton("Borrar") { _, _ ->
-                    if (propios().any { it.first == n }) guardarPropios(propios().filter { it.first != n })
-                    else prefs.edit().putStringSet("borrados", prefs.getStringSet("borrados", emptySet()).orEmpty() + n).apply()
+                    if (propios().any { it.first == n }) {
+                        guardarPropios(propios().filter { it.first != n })
+                        subir("canales/${Nube.clave(n)}", "DELETE")
+                    } else {
+                        prefs.edit().putStringSet("borrados", borrados() + n).apply()
+                        subir("borrados/${Nube.clave(n)}", "PUT", JSONObject.quote(n))
+                    }
                     if (actual?.nombre == n) { player?.stop(); actual = null; mostrarEstadoVideo("Canal borrado") }
                     actualizarLista("$n borrado")
                 }
@@ -375,15 +627,19 @@ class MainActivity : Activity() {
         if (i >= 0) adaptador.notifyItemChanged(i)
     }
 
+    private fun recalcularVisibles() {
+        visibles = when (categoria) {
+            TODOS -> todos
+            FAVORITOS -> todos.filter { it.nombre in favoritos }
+            else -> todos.filter { it.categoria == categoria }
+        }
+    }
+
     private fun filtrar(cat: String) {
         val antes = CATEGORIAS.indexOf(categoria)
         categoria = cat
         prefs.edit().putString("categoria", cat).apply()
-        visibles = when (cat) {
-            TODOS -> todos
-            FAVORITOS -> todos.filter { it.nombre in favoritos }
-            else -> todos.filter { it.categoria == cat }
-        }
+        recalcularVisibles()
         // notifyItemChanged (y no DataSetChanged) para no perder el foco de la pestaña
         if (antes >= 0) adaptadorCats.notifyItemChanged(antes)
         adaptadorCats.notifyItemChanged(CATEGORIAS.indexOf(cat))
@@ -553,6 +809,14 @@ class MainActivity : Activity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val abajo = event.action == KeyEvent.ACTION_DOWN
+        if (registro.visibility == View.VISIBLE) {
+            if (event.keyCode == KeyEvent.KEYCODE_BACK) { if (abajo) finish(); return true }
+            return super.dispatchKeyEvent(event)
+        }
+        if (avisoBloqueo.visibility == View.VISIBLE) {
+            if (event.keyCode == KeyEvent.KEYCODE_BACK) { if (abajo) finish(); return true }
+            return super.dispatchKeyEvent(event)
+        }
         if (bloqueado) {
             // Tambien se puede escribir el PIN con los numeros del control remoto.
             val k = event.keyCode
@@ -588,6 +852,7 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         super.onStop()
+        handler.removeCallbacks(ciclo)
         handler.removeCallbacks(senalLenta)
         player?.release()
         player = null
@@ -596,11 +861,13 @@ class MainActivity : Activity() {
     override fun onStart() {
         super.onStart()
         // Al volver a la app retoma el canal que estaba en la vista previa.
-        if (actual != null && !bloqueado) reproducir()
+        if (actual != null && !bloqueado && avisoBloqueo.visibility != View.VISIBLE) reproducir()
+        handler.post(ciclo)
     }
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        nube.shutdown()
         super.onDestroy()
     }
 

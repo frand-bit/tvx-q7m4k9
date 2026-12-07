@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "canalesar-0b88a21b0ca7b97c": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}

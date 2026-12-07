@@ -57,3 +57,18 @@ La app recuerda la última categoría y el último canal visto.
 
 `playlist/canales.m3u` sirve en cualquier reproductor IPTV (VLC, Kodi, TiviMate, Smart IPTV…):
 `https://raw.githubusercontent.com/frand-bit/prueba/HEAD/playlist/canales.m3u`
+
+## Teles conectadas entre sí
+
+La primera vez que se abre, la app pide un nombre para el dispositivo (ej. "Living", "Pieza"). Si las teles están conectadas al mismo servidor:
+
+- Los canales que el admin agrega o borra en una tele aparecen o desaparecen en todas (se sincroniza cada 20 segundos).
+- En **⚙ Admin → 📺 Dispositivos** se ven todas las teles: si están en línea, qué canal están mirando, y se pueden **bloquear**, **desbloquear**, **renombrar** o **quitar** (vuelve a pedir el nombre).
+
+### Crear el servidor (gratis, una sola vez)
+
+1. Entrar a https://console.firebase.google.com con una cuenta de Google → **Crear proyecto** (sin Analytics).
+2. En el menú **Compilación → Realtime Database → Crear base de datos** → elegir ubicación → **Modo bloqueado**.
+3. En la pestaña **Reglas**, pegar el contenido de [`firebase-reglas.json`](firebase-reglas.json) y **Publicar**.
+4. Copiar el link de la base que aparece arriba (ej. `https://mi-proyecto-default-rtdb.firebaseio.com`).
+5. En cada tele: **⚙ Admin → 🌐 Conectar teles** y pegar ese link (o mandarlo para que venga ya puesto en el APK).
