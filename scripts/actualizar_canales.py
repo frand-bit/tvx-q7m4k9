@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
-"""Descarga la lista de canales argentinos de iptv-org, filtra y prueba cada stream.
+"""Junta listas de canales argentinos de GitHub, filtra y prueba cada stream.
 
 Genera:
   playlist/canales.m3u   -> solo los streams que respondieron OK
-  playlist/reporte.md    -> detalle de que funciono y que no
+  playlist/reporte.md    -> detalle de que funciono, que no y por que se excluyo
 
 Uso:  python3 scripts/actualizar_canales.py            (descarga + prueba)
       python3 scripts/actualizar_canales.py --sin-probar (solo descarga + filtra)
+
+Criterio: solo TV argentina (nacional, noticias, provincial) que el propio canal
+publica gratis. Se excluyen canales de cable/pago, reemisiones desde IPs sueltas,
+paneles de IPTV (usuario/clave en la URL), links con token, proxies de terceros,
+radios/musica y canales extranjeros. Los canales grandes solo se aceptan desde
+servidores oficiales conocidos.
 """
 import concurrent.futures as cf
 import datetime as dt
@@ -17,27 +23,74 @@ import sys
 import urllib.parse
 import urllib.request
 
-FUENTES = [
-    # iptv-org: la lista publica mas mantenida de GitHub (solo streams de acceso libre).
-    "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ar.m3u",
-    # Free-TV/IPTV: lista curada que solo acepta canales gratuitos y oficiales.
-    "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_argentina.m3u8",
-    # La Lindilla (frantdse): lista comunitaria argentina; se filtra igual que las demas.
-    "https://raw.githubusercontent.com/frantdse/Lista-M3U-Vitile-Argentina-/main/lista.m3u",
-]
-
-# Canales de cable / pago: se excluyen para quedarnos con TV abierta,
-# publica, provincial y canales que emiten gratis por internet.
-PAGO = re.compile(
-    r"disney|espn|fox ?sports|tnt|sony|space|film ?& ?arts|europa europa|el gourmet|"
-    r"tyc|warner|hbo|cartoon|discovery|nat ?geo|history|a&e|cinecanal|star |universal|"
-    r"paramount|amc|dsports|directv|allegro|tlc|animal planet|nickelodeon|max\b",
-    re.I,
-)
-
-UA_DEF = "Mozilla/5.0 (Linux; Android 12; Android TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALIDA = os.path.join(RAIZ, "playlist")
+GH = "https://raw.githubusercontent.com/"
+
+# (fuente, solo_argentinos): en listas mezcladas con otros paises solo se toman
+# las entradas marcadas como argentinas (tvg-id .ar o grupo "Argentina").
+FUENTES = [
+    (os.path.join(RAIZ, "scripts", "fuentes_oficiales.m3u"), False),  # curada: CDNs oficiales
+    (GH + "iptv-org/iptv/master/streams/ar.m3u", False),
+    (GH + "Free-TV/IPTV/master/playlists/playlist_argentina.m3u8", False),
+    (GH + "frantdse/Lista-M3U-Vitile-Argentina-/main/lista.m3u", False),
+    (GH + "Lecofu/tv-abierta-argentina/main/README.m3u", False),
+    (GH + "arboldefideos/IPTV_ARGENTINA/main/iptv_produccion.m3u8", False),
+    (GH + "ale64734/IPTV-ARGENTINA/main/tvarg.m3u", False),
+    (GH + "Thecorrentino/canales-argentina-10-03-2026/main/canales.m3u", False),
+    (GH + "valentin71vc-rgb/iptv-argentina/main/" + urllib.parse.quote("Argentina_IPTV_Smarters_2026.m3u (1).m3u8"), False),
+    (GH + "sebavmsl/ArgVM/main/tv123.m3u", False),
+    (GH + "camammoli/iptv/master/canales.m3u", False),
+    (GH + "okmaxx/Argentina-IPTV/main/playlist/argentina_completa.m3u", False),
+    (GH + "PabloCarp33/LaMariList/main/LaMariList.m3u", False),
+    (GH + "seryou777/IPTV-Argentina-Full/main/LISTA-FINAL-2027.m3u", True),
+    (GH + "jorgebcn2023/Iptv-argentina-espana/main/playlist.m3u", True),
+    (GH + "computacionfenix-sys/Fenix-iptv/main/Fenix-IPTV-Master.m3u", True),
+]
+
+PAGO = re.compile(
+    r"disney|espn|fox ?sports|tnt|sony|space|film ?& ?arts|europa europa|el gourmet|"
+    r"tyc|warner|hbo|cartoon|discovery|nat ?geo|history|historia|a&e|cinecanal|star ?channel|universal|"
+    r"paramount|amc|dsports|directv|allegro|tlc|animal planet|nickelodeon|nick ?jr|\bmax\b|lifetime|"
+    r"mtv|e!|axn|\bfx\b|tudn|win sports|crunchyroll|naruto|dragon ?ball|chavo|locomotion|magic kids|"
+    r"volver|quiero|fifa|real madrid|red bull|love nature|tastemade|euronews|las estrellas|f[uú]tbol",
+    re.I,
+)
+MUSICA = re.compile(
+    r"radio|\bfm\b|music|m[uú]sica|\bmix\b|la 100|beats|cumbia|cadena ?103|kpop|power ?hd|rock|vorterix|"
+    r"aspen|m[aá]xima|the cabbin|urban|folclore|folcloreando|chamame|garage",
+    re.I,
+)
+EXTRANJ = re.compile(
+    r"\b(dw|tve|rtve|televisi[oó]n espa[nñ]ola|cnn|telesur|ntn24|caracol|telemundo|univision|latina tv|"
+    r"ctv internacional|ent channel|tremenda|atv|link tv|tele 6|internacional|france ?24|rt en espa[nñ]ol|"
+    r"rt\b|telesur|hispan ?tv|viajar tv)\b",
+    re.I,
+)
+# Canales grandes: solo desde servidores oficiales (las demas copias son reemisiones).
+GRANDES = re.compile(
+    r"telefe|el nueve|^canal 9$|c5n|^tn\b|todo noticias|ln\+|la naci[oó]n|cr[oó]nica|tv p[uú]blica|"
+    r"televisi[oó]n p[uú]blica|^canal 7$|canal siete|^am[eé]rica|el trece|^canal 13$|^a24|canal 26|"
+    r"encuentro|pakapaka|deportv|ip noticias|net tv|ciudad magazine|cine\.?ar|aunar|cont\.?ar",
+    re.I,
+)
+OFICIAL = re.compile(
+    r"(\.edge-access\.net|\.vodgc\.net|\.qaotic\.net|mdstrm\.com|\.dps\.live|\.telecentro\.net\.ar|"
+    r"telefeviacom1\.akamaized\.net|d1nmqgphjn0y4\.cloudfront\.net|5fb24b460df87\.streamlock\.net|"
+    r"\.clarotelevision\.com\.ar|\.clarotv\.com\.ar)$"
+)
+# Paneles de IPTV pirata (Xtream Codes y similares): /live/usuario/clave/123.ts, get.php, etc.
+PANEL = re.compile(r"/live/[^/]+/[^/]+/\d+(\.ts|\.m3u8)?$|/(get|player_api|xmltv)\.php|[?&](username|password)=", re.I)
+TOKEN = re.compile(r"[?&~](token|hdntl|hdnts|exp|expires|signature|sig|auth)=", re.I)
+HOSTS_BLOQ = re.compile(
+    r"(son1kids\.online|avefenixtv\.com|ftlly\.com|iptvperu\.tv|onnethn\.com|intersurtv\.cl|tlink\.cl|"
+    r"libertadtv\.lat|anym3u8player\.com|radiosargentina\.com\.ar|iptvcat\.com|jmp2\.uk|tvzamora\.com|"
+    r"bitred\.cl|kick\.com|twitch\.tv|youtube\.com|youtu\.be|ksdjugfsddeports\.com)$",
+    re.I,
+)
+ARG_GRUPO = re.compile(r"argent|\barg\b|nacional|provincia|aire|abierta", re.I)
+
+UA_DEF = "Mozilla/5.0 (Linux; Android 12; Android TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 
 
 def parsear(texto):
@@ -61,18 +114,72 @@ def parsear(texto):
     return entradas
 
 
-def es_proxy(url):
-    """Proxies de terceros (Cloudflare Workers) que reenvian senales ajenas."""
-    return (urllib.parse.urlparse(url).hostname or "").endswith(".workers.dev")
+def limpiar_nombre(n):
+    n = re.sub(r"\s*[Ⓐ-ⓩ]", "", n)                     # simbolos de Free-TV
+    n = re.sub(r"^\(.*?\)\s*-\s*", "", n)                       # "(ONLINE) - "
+    n = re.sub(r"^[A-Z]{2,4}\s*[|:]\s*|^ARGENTINA:\s*", "", n)  # "ARG| ", "ARGENTINA:"
+    n = re.sub(r"\s*\|.*$", "", n)                              # " | AR", " | HD"
+    n = re.sub(r"\s+\d{1,2}\.\d\b.*$", "", n)                   # numero TDA "24.2"
+    n = re.sub(r"^\d{1,3}-", "", n)                             # "21-NET TV"
+    n = re.sub(r"\s*\((opt|opcion|opci[oó]n)[^)]*\)", "", n, flags=re.I)  # "(Opcion 1)"
+    n = re.sub(r"^(.*\d)\s+[23]$", r"\1", n)                   # "Canal 26 2" -> "Canal 26"
+    n = re.sub(r"^(el trece)\s+2$", r"\1", n, flags=re.I)
+    return re.sub(r"\s+", " ", n).strip()
+
+
+def host(url):
+    return (urllib.parse.urlparse(url).hostname or "").lower()
 
 
 def es_ip(url):
-    host = urllib.parse.urlparse(url).hostname or ""
     try:
-        ipaddress.ip_address(host)
+        ipaddress.ip_address(host(url))
         return True
     except ValueError:
         return False
+
+
+def es_proxy(url):
+    """Proxies de terceros (Cloudflare Workers) que reenvian senales ajenas."""
+    return host(url).endswith(".workers.dev")
+
+
+def es_argentino(e):
+    tid = re.search(r'tvg-id="([^"]*)"', e["extinf"])
+    grupo = re.search(r'group-title="([^"]*)"', e["extinf"])
+    return bool((tid and tid.group(1).lower().split("@")[0].endswith(".ar"))
+                or (grupo and ARG_GRUPO.search(grupo.group(1))))
+
+
+def motivo_exclusion(e):
+    url, nombre, h = e["url"], e["nombre"], host(e["url"])
+    if not url.lower().startswith("http"):
+        return "no es http"
+    if es_ip(url):
+        return "IP suelta"
+    if es_proxy(url) or HOSTS_BLOQ.search(h):
+        return "proxy / reventa"
+    if PANEL.search(url):
+        return "panel IPTV"
+    if TOKEN.search(url):
+        return "token"
+    if PAGO.search(nombre):
+        return "cable/pago"
+    if EXTRANJ.search(nombre):
+        return "extranjero"
+    if MUSICA.search(nombre):
+        return "radio/musica"
+    if GRANDES.search(nombre) and not OFICIAL.search(h):
+        return "canal grande fuera de servidor oficial"
+    return None
+
+
+def leer(fuente):
+    if fuente.startswith("http"):
+        with urllib.request.urlopen(fuente, timeout=30) as r:
+            return r.read().decode("utf-8", "ignore")
+    with open(fuente, encoding="utf-8") as fh:
+        return fh.read()
 
 
 def bajar(url, e, limite=200_000):
@@ -84,7 +191,7 @@ def bajar(url, e, limite=200_000):
 
 
 def probar(e):
-    """OK si la playlist HLS (y su primera variante) tiene segmentos reales."""
+    """OK si la playlist HLS (y su primera variante) tiene segmentos que responden."""
     try:
         final, cuerpo = bajar(e["url"], e)
         if "#EXTM3U" not in cuerpo:
@@ -105,21 +212,26 @@ def probar(e):
 
 def main():
     sin_probar = "--sin-probar" in sys.argv
-    entradas, vistos = [], set()
-    for f in FUENTES:
-        with urllib.request.urlopen(f, timeout=30) as r:
-            for e in parsear(r.read().decode("utf-8", "ignore")):
-                if e["url"] not in vistos:
-                    vistos.add(e["url"])
-                    entradas.append(e)
+    entradas, vistos, errores = [], set(), []
+    for fuente, solo_ar in FUENTES:
+        try:
+            texto = leer(fuente)
+        except Exception as ex:  # noqa: BLE001  (una fuente caida no frena el resto)
+            errores.append(f"{fuente}: {ex}")
+            continue
+        for e in parsear(texto):
+            if solo_ar and not es_argentino(e):
+                continue
+            e["nombre"] = limpiar_nombre(e["nombre"]) or e["nombre"]
+            e["extinf"] = e["extinf"].rsplit(",", 1)[0] + "," + e["nombre"]
+            clave = e["url"].split("?")[0].rstrip("/")
+            if clave not in vistos:
+                vistos.add(clave)
+                entradas.append(e)
 
-    # Los links de YouTube los maneja scripts/youtube_en_vivo.py
-    entradas = [e for e in entradas if "youtube.com" not in e["url"]]
-    for e in entradas:  # Free-TV marca con simbolos (Ⓨ Ⓖ) que no queremos en el nombre
-        e["nombre"] = re.sub(r"\s*[\u24b6-\u24e9]", "", e["nombre"]).strip()
-        e["extinf"] = e["extinf"].rsplit(",", 1)[0] + "," + e["nombre"]
-    excluidas = [e for e in entradas if es_ip(e["url"]) or es_proxy(e["url"]) or PAGO.search(e["nombre"])]
-    candidatas = [e for e in entradas if e not in excluidas]
+    excluidas = [(e, m) for e in entradas if (m := motivo_exclusion(e))]
+    ids_excluidas = {id(e) for e, _ in excluidas}
+    candidatas = [e for e in entradas if id(e) not in ids_excluidas]
 
     if sin_probar:
         resultados = [(e, True, "sin probar") for e in candidatas]
@@ -138,11 +250,15 @@ def main():
                 fh.write(x + "\n")
             fh.write(e["url"] + "\n")
 
+    motivos = {}
+    for _, m in excluidas:
+        motivos[m] = motivos.get(m, 0) + 1
     ahora = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     with open(os.path.join(SALIDA, "reporte.md"), "w", encoding="utf-8") as fh:
         fh.write(f"# Reporte de canales ({ahora})\n\n")
-        fh.write(f"- Streams en las fuentes: {len(entradas)}\n")
-        fh.write(f"- Excluidos (cable/pago, retransmisiones desde IP o proxies): {len(excluidas)}\n")
+        fh.write(f"- Fuentes: {len(FUENTES)} ({len(errores)} con error)\n")
+        fh.write(f"- Streams unicos: {len(entradas)}\n")
+        fh.write(f"- Excluidos: {len(excluidas)} — " + ", ".join(f"{k}: {v}" for k, v in sorted(motivos.items())) + "\n")
         fh.write(f"- **Funcionando: {len(ok)}**\n- Caidos: {len(mal)}\n\n")
         fh.write("## Funcionando\n\n| Canal | URL |\n|---|---|\n")
         for e, _, _ in ok:
@@ -150,7 +266,9 @@ def main():
         fh.write("\n## Caidos\n\n| Canal | Motivo |\n|---|---|\n")
         for e, _, motivo in mal:
             fh.write(f"| {e['nombre']} | {motivo.replace('|', '/')} |\n")
-    print(f"{len(entradas)} streams, {len(excluidas)} excluidos, {len(ok)} OK, {len(mal)} caidos")
+        if errores:
+            fh.write("\n## Fuentes con error\n\n" + "\n".join(f"- {x}" for x in errores) + "\n")
+    print(f"{len(entradas)} streams, {len(excluidas)} excluidos {motivos}, {len(ok)} OK, {len(mal)} caidos, {len(errores)} fuentes con error")
 
 
 if __name__ == "__main__":

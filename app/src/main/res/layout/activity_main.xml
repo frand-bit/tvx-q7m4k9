@@ -81,14 +81,6 @@
                     app:show_buffering="never"
                     app:use_controller="false" />
 
-                <ImageView
-                    android:id="@+id/miniatura"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_margin="3dp"
-                    android:scaleType="fitCenter"
-                    android:visibility="gone" />
-
                 <TextView
                     android:id="@+id/estadoVideo"
                     android:layout_width="wrap_content"

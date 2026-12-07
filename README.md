@@ -1,17 +1,23 @@
 # Canales AR 📺🇦🇷
 
 App para **Android TV / Google TV / Fire TV** (también funciona en celulares) para ver
-canales argentinos de TV abierta, públicos y provinciales que emiten gratis por internet (HLS / m3u8).
+canales de TV argentinos (nacionales, de noticias y provinciales) que emiten gratis por internet (HLS / m3u8).
+Todo se reproduce dentro de la app; no hay links a YouTube.
 
 ## Cómo funciona
 
-1. **`scripts/actualizar_canales.py`** baja la lista argentina de
-   [iptv-org/iptv](https://github.com/iptv-org/iptv) (la lista pública más mantenida de GitHub),
-   descarta canales de cable/pago y retransmisiones desde IPs sueltas, y **prueba cada stream**
-   (que la playlist responda y que el primer segmento de video se pueda bajar).
-2. El workflow **Verificar canales** corre todos los días y guarda solo los que funcionan en
+1. **`scripts/actualizar_canales.py`** junta 16 listas: una propia con señales de servidores oficiales
+   ([`scripts/fuentes_oficiales.m3u`](scripts/fuentes_oficiales.m3u)),
+   [iptv-org](https://github.com/iptv-org/iptv), [Free-TV](https://github.com/Free-TV/IPTV),
+   La Lindilla y otros repos argentinos de IPTV.
+2. Filtra y deja solo TV argentina que el propio canal publica gratis. Descarta cable/pago,
+   reemisiones desde IPs sueltas, paneles de IPTV (usuario/clave en la URL), links con token,
+   proxies, radios/música y canales extranjeros. Los canales grandes (Telefe, TN, TV Pública…)
+   solo se aceptan desde sus servidores oficiales.
+3. **Prueba cada stream** (que la playlist responda y que el primer segmento de video se pueda bajar).
+4. El workflow **Verificar canales** corre todos los días y guarda solo los que funcionan en
    [`playlist/canales.m3u`](playlist/canales.m3u), con el detalle en [`playlist/reporte.md`](playlist/reporte.md).
-3. La app baja esa lista al abrir (si no hay internet usa la última guardada o la que viene incluida).
+5. La app baja esa lista al abrir (si no hay internet usa la última guardada o la que viene incluida).
    Si un canal tiene varias señales y una falla, salta sola a la siguiente.
 
 ## Instalar en la TV
@@ -33,12 +39,12 @@ al pasar por un canal se empieza a ver solo.
 |---|---|---|
 | ▲ / ▼ | Mover por la lista | Zapping (canal siguiente / anterior) |
 | CH+ / CH- | Zapping | Zapping |
-| OK | Pantalla completa (o abrir YouTube) | Mostrar el nombre del canal |
+| OK | Pantalla completa | Mostrar el nombre del canal |
 | Mantener OK | Agregar / quitar de ★ Favoritos | — |
 | ► | Probar otra señal del mismo canal | Probar otra señal |
 | Atrás | Salir | Volver a la lista |
 
-Categorías: ★ Favoritos · Todos · YouTube · Aire · Noticias · Provinciales · Música.
+Categorías: ★ Favoritos · Todos · Nacionales · Noticias · Provinciales.
 La app recuerda la última categoría y el último canal visto.
 
 ## Usar la lista sin la app

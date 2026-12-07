@@ -1,0 +1,59 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="TN.ar",TN
+https://live-01-01-tn.vodgc.net/TN24/index.m3u8
+#EXTINF:-1 tvg-id="TN.ar",TN
+https://live-01-01-tn.vodgc.net/TN24/index_TN24_1080.m3u8
+#EXTINF:-1 tvg-id="TN.ar",TN
+https://live-01-01-tn.vodgc.net/TN_DAI_Beta/index.m3u8
+#EXTINF:-1 tvg-id="TelevisionPublica.ar",TV Pública
+https://g2.vxral-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
+#EXTINF:-1 tvg-id="TelevisionPublica.ar",TV Pública
+https://g3.proy-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
+#EXTINF:-1 tvg-id="TelevisionPublica.ar",TV Pública
+https://g5.mc-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
+#EXTINF:-1 tvg-id="TelevisionPublica.ar",TV Pública
+https://g1.proy-slo.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
+#EXTINF:-1 tvg-id="CronicaTV.ar",Crónica TV
+https://g1.vxral-hor.transport.edge-access.net/a14/ngrp:cronicatv_video1-100044_all/playlist.m3u8
+#EXTINF:-1 tvg-id="CronicaTV.ar",Crónica TV
+https://g1.mc-hor.transport.edge-access.net/a10/ngrp:cronicatv_video1-100044_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="CronicaTV.ar",Crónica TV
+https://live-edge01.telecentro.net.ar/live/smil:cronica.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="LNmas.ar",LN+
+https://d1nmqgphjn0y4.cloudfront.net/out/v1/lnplus.m3u8
+#EXTINF:-1 tvg-id="IPNoticias.ar",IP Noticias
+https://d1nmqgphjn0y4.cloudfront.net/live/ip/live.isml/5ee6e167-1167-4a85-9d8d-e08a3f55cff3.m3u8
+#EXTINF:-1 tvg-id="Encuentro.ar",Encuentro
+https://5fb24b460df87.streamlock.net/live-cont.ar/encuentro/playlist.m3u8
+#EXTINF:-1 tvg-id="Encuentro.ar",Encuentro
+https://hls.distribucion.clarotelevision.com.ar/loadbalance/ar-encuentro-desktop.m3u8
+#EXTINF:-1 tvg-id="Pakapaka.ar",Pakapaka
+https://5fb24b460df87.streamlock.net/live-cont.ar/pakapaka/playlist.m3u8
+#EXTINF:-1 tvg-id="Pakapaka.ar",Pakapaka
+https://hls.distribucion.clarotelevision.com.ar/loadbalance/ar-pakapaka-desktop.m3u8
+#EXTINF:-1 tvg-id="DeporTV.ar",DeporTV
+https://5fb24b460df87.streamlock.net/live-cont.ar/deportv/playlist.m3u8
+#EXTINF:-1 tvg-id="CineAR.ar",Cine.AR
+https://5fb24b460df87.streamlock.net/live-cont.ar/cinear/playlist.m3u8
+#EXTINF:-1 tvg-id="Aunar.ar",Aunar
+https://5fb24b460df87.streamlock.net/live-cont.ar/mirador/playlist.m3u8
+#EXTINF:-1 tvg-id="Contar.ar",Cont.ar
+https://hls.distribucion.clarotelevision.com.ar/loadbalance/ar-contar-desktop.m3u8
+#EXTINF:-1 tvg-id="CiudadMagazine.ar",Ciudad Magazine
+https://livetrx01.vodgc.net/live-01-07-ciudad.vodgc.net/index.m3u8
+#EXTINF:-1 tvg-id="CiudadMagazine.ar",Ciudad Magazine
+https://g4.mc-slo.transport.edge-access.net/a09/ngrp:magazine_live01-100083_all/magazine_live01-100083_720p.m3u8
+#EXTINF:-1 tvg-id="Canal26.ar",Canal 26
+https://live-edge01.telecentro.net.ar/live/smil:c26.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="ElTrece.ar",El Trece
+https://live-01-02-eltrece.vodgc.net/eltrecetv/index.m3u8
+#EXTINF:-1 tvg-id="AmericaTV.ar",America TV
+https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_540p.m3u8
+#EXTINF:-1 tvg-id="NetTV.ar",Net TV
+https://unlimited1-buenosaires.dps.live/nettv/nettv.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+https://g1.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="Telefe.ar",Telefe
+https://telefeviacom1.akamaized.net/hls/live/2037987/viacomINT/TOK/master.m3u8
+#EXTINF:-1 tvg-id="TierraMia.ar",Tierramía TV
+https://stream-gtlc.telecentro.net.ar/hls/tierramiahls/main.m3u8

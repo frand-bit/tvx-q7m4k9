@@ -1,9 +1,6 @@
 package ar.tv.canales
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -12,7 +9,6 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.media3.common.MediaItem
@@ -25,10 +21,9 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import java.net.URL
 
-/** Un canal de la lista: o se reproduce directo (m3u8) o se abre en YouTube. */
-class Item(val nombre: String, val categoria: String, val canal: Canal?, val yt: CanalYoutube?)
+/** Un canal de la lista con su categoria. */
+class Item(val nombre: String, val categoria: String, val canal: Canal)
 
 class MainActivity : Activity() {
 
@@ -37,17 +32,27 @@ class MainActivity : Activity() {
             "Mozilla/5.0 (Linux; Android 12; Android TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
         private const val FAVORITOS = "Favoritos"
         private const val TODOS = "Todos"
-        private val CATEGORIAS = listOf(FAVORITOS, TODOS, "YouTube", "Aire", "Noticias", "Provinciales", "Música")
+        private const val NACIONALES = "Nacionales"
+        private const val NOTICIAS = "Noticias"
+        private const val PROVINCIALES = "Provinciales"
+        private val CATEGORIAS = listOf(FAVORITOS, TODOS, NACIONALES, NOTICIAS, PROVINCIALES)
 
-        private val AIRE = Regex("""^(telefe|el trece|am[eé]rica|tv p[uú]blica|televisi[oó]n p[uú]blica|canal siete|el nueve|net tv|canal 26|canal de la ciudad)""", RegexOption.IGNORE_CASE)
-        private val NOTICIAS = Regex("""noticias|\ba24\b|c5n|\btn\b|canal 26|cr[oó]nica|ln\+|mercurio|realpolitik""", RegexOption.IGNORE_CASE)
-        private val MUSICA = Regex("""radio|\bfm\b|music|mix|la 100|beats|cumbia|cadena|kpop|power|rock|chamame|folclor|m[aá]s fm""", RegexOption.IGNORE_CASE)
+        private val RE_NACIONALES = Regex(
+            """^(telefe$|el trece|am[eé]rica|tv p[uú]blica|televisi[oó]n p[uú]blica|canal siete|el nueve|net tv|""" +
+                """canal de la ciudad|canal ciudad|ciudad magazine|encuentro|pakapaka|deportv|cine\.?ar|aunar|""" +
+                """cont\.?ar|incaa|\+perfil|canal e$|bravo|tierram[ií]a|argentin[ií]sima|tec tv|canal 7 caba)""",
+            RegexOption.IGNORE_CASE,
+        )
+        private val RE_NOTICIAS = Regex(
+            """noticias|\ba24\b|c5n|^tn$|canal 26|cr[oó]nica|ln\+|ip noticias|^ip tv|mercurio|realpolitik|""" +
+                """\bnews\b|informante""",
+            RegexOption.IGNORE_CASE,
+        )
 
         fun categoria(nombre: String) = when {
-            AIRE.containsMatchIn(nombre) -> "Aire"
-            NOTICIAS.containsMatchIn(nombre) -> "Noticias"
-            MUSICA.containsMatchIn(nombre) -> "Música"
-            else -> "Provinciales"
+            RE_NOTICIAS.containsMatchIn(nombre) -> NOTICIAS
+            RE_NACIONALES.containsMatchIn(nombre) -> NACIONALES
+            else -> PROVINCIALES
         }
     }
 
@@ -56,7 +61,6 @@ class MainActivity : Activity() {
     private lateinit var listaCats: RecyclerView
     private lateinit var lista: RecyclerView
     private lateinit var previa: PlayerView
-    private lateinit var miniatura: ImageView
     private lateinit var estadoVideo: TextView
     private lateinit var vivo: TextView
     private lateinit var nombre: TextView
@@ -70,7 +74,7 @@ class MainActivity : Activity() {
     private var todos: List<Item> = emptyList()
     private var visibles: List<Item> = emptyList()
     private var categoria = TODOS
-    private var actual: Item? = null       // el que se esta reproduciendo / mostrando
+    private var actual: Item? = null       // el que se esta reproduciendo
     private var fuente = 0
     private var pantallaCompleta = false
     private val favoritos = mutableSetOf<String>()
@@ -90,7 +94,6 @@ class MainActivity : Activity() {
         listaCats = findViewById(R.id.categorias)
         lista = findViewById(R.id.lista)
         previa = findViewById(R.id.previa)
-        miniatura = findViewById(R.id.miniatura)
         estadoVideo = findViewById(R.id.estadoVideo)
         vivo = findViewById(R.id.vivo)
         nombre = findViewById(R.id.nombre)
@@ -100,7 +103,7 @@ class MainActivity : Activity() {
         info = findViewById(R.id.info)
 
         favoritos += prefs.getStringSet("favoritos", emptySet()).orEmpty()
-        categoria = prefs.getString("categoria", TODOS) ?: TODOS
+        categoria = prefs.getString("categoria", TODOS)?.takeIf { it in CATEGORIAS } ?: TODOS
 
         listaCats.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         listaCats.adapter = adaptadorCats
@@ -117,8 +120,11 @@ class MainActivity : Activity() {
     }
 
     private fun alCargar(origen: String) {
-        todos = Canales.youtube.map { Item(it.nombre, "YouTube", null, it) } +
-            Canales.lista.map { Item(it.nombre, categoria(it.nombre), it, null) }
+        // Primero los nacionales, despues noticias y al final los provinciales.
+        val orden = listOf(NACIONALES, NOTICIAS, PROVINCIALES)
+        todos = Canales.lista
+            .map { Item(it.nombre, categoria(it.nombre), it) }
+            .sortedBy { orden.indexOf(it.categoria) }
         estado.text = "${todos.size} canales · $origen"
         if (categoria == FAVORITOS && favoritos.isEmpty()) categoria = TODOS
         filtrar(categoria)
@@ -164,20 +170,11 @@ class MainActivity : Activity() {
 
     private fun descripcion(item: Item): String {
         val n = visibles.indexOf(item) + 1
-        return when {
-            item.yt != null -> "$n · YouTube" + if (item.yt.enVivo) " · en vivo" else " · OK para abrir"
-            else -> {
-                val f = item.canal!!.fuentes.size
-                "$n · ${item.categoria} · " + if (f > 1) "$f señales" else "1 señal"
-            }
-        }
+        val f = item.canal.fuentes.size
+        return "$n · ${item.categoria} · " + if (f > 1) "$f señales" else "1 señal"
     }
 
     private fun alElegir(item: Item) {
-        if (item.yt != null) {
-            abrirYoutube(item.yt)
-            return
-        }
         if (item !== actual) mostrar(item)
         entrarPantallaCompleta()
     }
@@ -202,18 +199,7 @@ class MainActivity : Activity() {
         prefs.edit().putString("ultimo", item.nombre).apply()
         refrescar(anterior)
         refrescar(item)
-
-        vivo.visibility = View.GONE
-        if (item.yt != null) {
-            player?.stop()
-            previa.visibility = View.INVISIBLE
-            mostrarMiniatura(item.yt)
-            mostrarEstadoVideo("▶ YouTube\nApretá OK para abrir")
-        } else {
-            miniatura.visibility = View.GONE
-            previa.visibility = View.VISIBLE
-            reproducir()
-        }
+        reproducir()
     }
 
     private fun asegurarPlayer(): ExoPlayer = player ?: ExoPlayer.Builder(this).build().also { p ->
@@ -280,7 +266,7 @@ class MainActivity : Activity() {
     private fun textoCanal(): String {
         val item = actual ?: return ""
         val n = visibles.indexOf(item) + 1
-        val f = item.canal?.fuentes?.size ?: 1
+        val f = item.canal.fuentes.size
         return "$n. ${item.nombre}" + if (f > 1) "  ·  señal ${fuente + 1}/$f" else ""
     }
 
@@ -289,47 +275,10 @@ class MainActivity : Activity() {
         estadoVideo.visibility = View.VISIBLE
     }
 
-    private fun mostrarMiniatura(c: CanalYoutube) {
-        miniatura.setImageDrawable(null)
-        miniatura.visibility = View.VISIBLE
-        val id = c.video ?: return
-        val url = "https://i.ytimg.com/vi/$id/" + if (c.enVivo) "hqdefault_live.jpg" else "hqdefault.jpg"
-        Thread {
-            val bmp = try {
-                URL(url).openStream().use { BitmapFactory.decodeStream(it) }
-            } catch (e: Exception) {
-                null
-            }
-            runOnUiThread { if (actual?.yt === c && bmp != null) miniatura.setImageBitmap(bmp) }
-        }.start()
-    }
-
-    private fun abrirYoutube(c: CanalYoutube) {
-        Toast.makeText(this, "Abriendo ${c.nombre} en YouTube…", Toast.LENGTH_SHORT).show()
-        Thread {
-            val id = Canales.videoEnVivo(c)
-            runOnUiThread {
-                val uris = if (id != null) {
-                    listOf("https://www.youtube.com/watch?v=$id", "vnd.youtube:$id")
-                } else {
-                    listOf("https://www.youtube.com/@${c.handle}/live")
-                }
-                for (u in uris) {
-                    try {
-                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)))
-                        return@runOnUiThread
-                    } catch (_: ActivityNotFoundException) {
-                    }
-                }
-                Toast.makeText(this, "Instalá la app de YouTube para ver ${c.nombre}", Toast.LENGTH_LONG).show()
-            }
-        }.start()
-    }
-
     // ---------- Pantalla completa ----------
 
     private fun entrarPantallaCompleta() {
-        if (pantallaCompleta || actual?.canal == null) return
+        if (pantallaCompleta || actual == null) return
         pantallaCompleta = true
         completa.visibility = View.VISIBLE
         player?.let { PlayerView.switchTargetView(it, previa, video) }
@@ -349,12 +298,11 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Zapping en pantalla completa: salta los canales de YouTube. */
+    /** Zapping: canal siguiente / anterior de la categoria actual. */
     private fun cambiarCanal(delta: Int) {
-        val reproducibles = visibles.filter { it.canal != null }
-        if (reproducibles.isEmpty()) return
-        val i = reproducibles.indexOf(actual)
-        mostrar(reproducibles[(i + delta).mod(reproducibles.size)])
+        if (visibles.isEmpty()) return
+        val i = visibles.indexOf(actual)
+        mostrar(visibles[(i + delta).mod(visibles.size)])
     }
 
     private fun mostrarInfo(texto: String, ms: Long) {
@@ -397,8 +345,8 @@ class MainActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
-        // Al volver (por ejemplo de YouTube) retoma el canal que estaba en la vista previa.
-        if (actual?.canal != null) reproducir()
+        // Al volver a la app retoma el canal que estaba en la vista previa.
+        if (actual != null) reproducir()
     }
 
     override fun onDestroy() {
@@ -446,18 +394,8 @@ class MainActivity : Activity() {
             val item = visibles[pos]
             h.numero.text = (pos + 1).toString()
             h.nombre.text = item.nombre
-            h.detalle.text = when {
-                item.yt != null -> if (item.yt.enVivo) "▶ YouTube · en vivo" else "▶ YouTube"
-                item === actual -> "● Reproduciendo"
-                else -> item.categoria
-            }
-            h.detalle.setTextColor(
-                when {
-                    item.yt != null -> 0xFFFF6B6B.toInt()
-                    item === actual -> 0xFF74ACDF.toInt()
-                    else -> 0xFF9AA8B8.toInt()
-                }
-            )
+            h.detalle.text = if (item === actual) "● Reproduciendo" else item.categoria
+            h.detalle.setTextColor(if (item === actual) 0xFF74ACDF.toInt() else 0xFF9AA8B8.toInt())
             h.estrella.visibility = if (item.nombre in favoritos) View.VISIBLE else View.GONE
             h.itemView.isActivated = item === actual
 
