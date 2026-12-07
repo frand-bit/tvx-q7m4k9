@@ -1,9 +1,9 @@
-# Reporte de canales (2026-12-07 20:23 UTC)
+# Reporte de canales (2026-12-07 20:41 UTC)
 
 - Fuentes: 16 (0 con error)
 - Streams unicos: 624
-- Excluidos: 358 — IP suelta: 194, cable/pago: 30, canal grande fuera de servidor oficial: 23, extranjero: 15, no es http: 1, proxy / reventa: 59, radio/musica: 36
-- **Funcionando: 133**
+- Excluidos: 357 — IP suelta: 194, cable/pago: 30, canal grande fuera de servidor oficial: 23, extranjero: 15, no es http: 1, proxy / reventa: 59, radio/musica: 35
+- **Funcionando: 134**
 - Caidos: 133
 
 ## Funcionando
@@ -77,7 +77,6 @@
 | Canal Luz | `https://g4.vxral-hor.transport.edge-access.net/a11/ngrp:canal_luz01-100009_all/Playlist.m3u8` |
 | Canal Orbe 21 (1080p) | `https://stream.arcast.net:4443/canal21/ngrp:canal21_all/playlist.m3u8` |
 | Canal Provincial (360p) | `https://streaming.telered.com.ar/provincial/streaming/mystream.m3u8` |
-| Canal Pulpo TV | `https://vs20.live.opencaster.com/canalpulpotv_bdeee6e2/index.m3u8` |
 | Canal Santa María (360p) | `https://streaming.telered.com.ar/santa-maria/streaming/mystream.m3u8` |
 | Canal Showsport (720p) | `https://livestream.lumpentv.com.ar/hls/lumpen.m3u8` |
 | Canal Siete | `https://g5.vxral-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8` |
@@ -115,6 +114,7 @@
 | NG Federal (720p) | `http://www.coninfo.net:1935/tvlink/live/playlist.m3u8` |
 | NG Federal (720p) | `https://617c5175c970b.streamlock.net:4444/tvlink/live/playlist.m3u8` |
 | Primired (1080p) [Not 24/7] | `https://cdn.40mediagroup.com/live/c7eds/Primired/SA_LIVE_hls_enc/master.m3u8` |
+| Quantica TV | `https://videostream.shockmedia.com.ar:19360/quanticatv/quanticatv.m3u8` |
 | Retroclub (720p) | `https://video03.logicahost.com.br/retroclub02/retroclub02/playlist.m3u8` |
 | RTN (Neuquén) (720p) [Not 24/7] | `https://media.neuquen.gov.ar/rtn/television/media.m3u8` |
 | RTN Neuquén | `http://media.neuquen.gov.ar/rtn/television/media.m3u8` |
@@ -126,6 +126,7 @@
 | Telecreativa Lanus [No 24/7] | `https://panel.host-live.com:19360/8012/8012.m3u8` |
 | Telefe Tucuman (1080p) | `https://g2.mc-hor.transport.edge-access.net/a05/ngrp:elochotv-100168_all/Playlist.m3u8?sense=true` |
 | Telemax (1080p) | `https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8` |
+| Telpin TV Canal 2 HD (1080p) | `https://mistserver.telpin.com.ar:8443/hls/telpinlive/index.m3u8` |
 | Tierramia TV | `http://stream-gtlc.telecentro.net.ar/hls/tierramiahls/main.m3u8` |
 | Tierramía TV | `https://stream-gtlc.telecentro.net.ar/hls/tierramiahls/main.m3u8` |
 | TIV Television (720p) | `https://videohd.live:19360/8008/8008.m3u8` |
@@ -195,6 +196,7 @@
 | Canal Ciudad | HTTP Error 404: Not Found |
 | Canal Congresal Tucumán | <urlopen error [Errno -2] Name or service not known> |
 | Canal Legal | <urlopen error [Errno -2] Name or service not known> |
+| Canal Pulpo TV | HTTP Error 403: Forbidden |
 | Catamarca TV | <urlopen error [Errno -2] Name or service not known> |
 | Chacra TV | <urlopen error timed out> |
 | Chilecito TV (480p) | HTTP Error 404: Not Found |
@@ -207,6 +209,7 @@
 | Crónica TV | HTTP Error 404: Not Found |
 | Crónica TV | <urlopen error timed out> |
 | Crónica TV | HTTP Error 404: Not Found |
+| Dance TV [Geo-blocked] | <urlopen error [Errno -5] No address associated with hostname> |
 | De Pública | <urlopen error [Errno -2] Name or service not known> |
 | DeporTV | <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostn |
 | El Informante TV | <urlopen error [Errno -2] Name or service not known> |
@@ -239,7 +242,6 @@
 | Pakapaka | <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostn |
 | Pakapaka | <urlopen error [Errno -2] Name or service not known> |
 | Panc TV (720p) [Not 24/7] | HTTP Error 404: Not Found |
-| Quantica TV | HTTP Error 404: Not Found |
 | Red Salud | <urlopen error [Errno -2] Name or service not known> |
 | Río Grande TV | <urlopen error [Errno -2] Name or service not known> |
 | Río Negro TV | <urlopen error [Errno -2] Name or service not known> |
@@ -258,13 +260,12 @@
 | Tele Posadas HD (576p) [Not 24/7] | <urlopen error [Errno -2] Name or service not known> |
 | TeleCinco Trelew (240p) | HTTP Error 404: Not Found |
 | Telefe | HTTP Error 400: Bad Request |
-| TeleJunín | Remote end closed connection without response |
+| TeleJunín | The read operation timed out |
 | TeleMax | <urlopen error timed out> |
 | Telemax | <urlopen error timed out> |
 | Telenord (720p) [Not 24/7] | HTTP Error 404: Not Found |
 | Telenord Corrientes (1080p) [Not 24/7] | HTTP Error 404: Not Found |
 | Telesol (1080p) | <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unabl |
-| Telpin TV Canal 2 HD (1080p) | <urlopen error [Errno 101] Network is unreachable> |
 | Terramia TV | <urlopen error timed out> |
 | Tierra del Fuego TV | <urlopen error [Errno -2] Name or service not known> |
 | Tierramia TV | <urlopen error timed out> |
