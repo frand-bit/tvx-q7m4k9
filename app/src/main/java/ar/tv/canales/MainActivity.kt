@@ -499,7 +499,8 @@ class MainActivity : Activity() {
             h.logo.background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(COLORES[item.nombre.substringBefore(" (").lowercase().hashCode().mod(COLORES.size)])
-            }            h.detalle.text = if (item === actual) "● Reproduciendo" else item.categoria
+            }
+            h.detalle.text = if (item === actual) "● Reproduciendo" else item.categoria
             h.detalle.setTextColor(if (item === actual) 0xFF74ACDF.toInt() else 0xFF9AA8B8.toInt())
             h.estrella.visibility = if (item.nombre in favoritos) View.VISIBLE else View.GONE
             h.itemView.isActivated = item === actual
