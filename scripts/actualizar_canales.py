@@ -19,6 +19,7 @@ import datetime as dt
 import ipaddress
 import os
 import re
+import time
 import sys
 import urllib.parse
 import urllib.request
@@ -94,21 +95,12 @@ ARG_GRUPO = re.compile(r"argent|\barg\b|nacional|provincia|aire|abierta", re.I)
 # y las repetidoras de Telefe del interior (pasan la programacion de Telefe).
 GRUPOS = [
     ("Noticias", re.compile(r"^(tn|c5n|a24|canal 26|cr[oó]nica( tv)?|ln\+|ip noticias|\+perfil)$", re.I)),
-    ("Nacionales", re.compile(
-        r"^(telefe|el trece|am[eé]rica( tv)?|tv p[uú]blica|el nueve|net tv|telemax|encuentro|pakapaka|deportv)$", re.I)),
-    ("La Plata y CABA", re.compile(r"^(tv universidad|canal de la ciudad|canal ciudad)\b", re.I)),
+    ("Aire", re.compile(r"^(telefe|el trece|am[eé]rica( tv)?|tv p[uú]blica|el nueve|net tv|telemax)$", re.I)),
 ]
+# Telefe Buenos Aires no tiene senal publica oficial: estas pasan la misma programacion nacional.
 REPETIDORAS_TELEFE = [
-    (r"^telefe tucum[aá]n", "Telefe Tucumán"),
-    (r"^telefe rosario", "Telefe Rosario"),
-    (r"^telefe salta|^canal 11 salta", "Telefe Salta"),
-    (r"^telefe c[oó]rdoba|^canal 8 c[oó]rdoba", "Telefe Córdoba (Canal 8)"),
-    (r"^telefe santa fe|^canal 13 santa fe", "Telefe Santa Fe (Canal 13)"),
-    (r"^telefe bah[ií]a|^canal 7 bah[ií]a", "Telefe Bahía Blanca (Canal 7)"),
-    (r"^canal 8 mar del plata", "Telefe Mar del Plata (Canal 8)"),
-    (r"^canal 7 neuqu[eé]n", "Telefe Neuquén (Canal 7)"),
-    (r"^canal 2 misiones", "Telefe Misiones (Canal 2)"),
-    (r"^canal 9 tele ?vida", "Telefe Mendoza (Canal 9 Televida)"),
+    (r"^telefe tucum[aá]n", "Telefe (señal Tucumán)"),
+    (r"^canal 9 tele ?vida", "Telefe (señal Mendoza)"),
 ]
 
 
@@ -117,7 +109,7 @@ def clasificar(nombre):
     base = re.sub(r"\s*[\(\[].*?[\)\]]", "", nombre).strip()
     for patron, final in REPETIDORAS_TELEFE:
         if re.search(patron, base, re.I):
-            return "Telefe del interior", final
+            return "Aire", final
     for grupo, patron in GRUPOS:
         if patron.search(base):
             return grupo, nombre
@@ -228,10 +220,11 @@ def bajar(url, e, limite=200_000):
 
 def probar(e):
     """OK si la playlist HLS (y su primera variante) tiene segmentos que responden."""
+    t0 = time.monotonic()
     try:
         final, cuerpo = bajar(e["url"], e)
         if "#EXTM3U" not in cuerpo:
-            return e, False, "no es HLS"
+            return e, False, "no es HLS: " + re.sub(r"\s+", " ", cuerpo[:60])
         for _ in range(3):  # master -> variante -> ...
             lineas = [l.strip() for l in cuerpo.splitlines()]
             uris = [l for l in lineas if l and not l.startswith("#")]
@@ -239,6 +232,7 @@ def probar(e):
                 return e, False, "playlist vacia"
             if any(l.startswith("#EXTINF") for l in lineas):
                 bajar(urllib.parse.urljoin(final, uris[0]), e, limite=2048)  # el segmento responde
+                e["demora"] = time.monotonic() - t0
                 return e, True, "OK"
             final, cuerpo = bajar(urllib.parse.urljoin(final, uris[0]), e)
         return e, False, "sin segmentos"
@@ -291,7 +285,8 @@ def main():
         return r[0].get("oficial") and not r[1] and re.search(r"403|451|timed out|Forbidden", r[2])
     resultados = [(e, True, "oficial, posible bloqueo fuera de Argentina") if geo((e, ok_, m)) else (e, ok_, m)
                   for e, ok_, m in resultados]
-    ok = sorted([r for r in resultados if r[1]], key=lambda r: r[0]["nombre"].lower())
+    # Por canal, primero la senal que responde mas rapido (la app arranca por la primera).
+    ok = sorted([r for r in resultados if r[1]], key=lambda r: (re.sub(r"\s*[\(\[].*", "", r[0]["nombre"]).lower(), r[0].get("demora", 99)))
     mal = sorted([r for r in resultados if not r[1]], key=lambda r: r[0]["nombre"].lower())
     os.makedirs(SALIDA, exist_ok=True)
     with open(os.path.join(SALIDA, "canales.m3u"), "w", encoding="utf-8") as fh:

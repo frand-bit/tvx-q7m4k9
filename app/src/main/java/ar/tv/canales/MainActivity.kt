@@ -1,6 +1,9 @@
 package ar.tv.canales
 
 import android.app.Activity
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.widget.GridLayout
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -16,6 +19,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
@@ -32,15 +36,34 @@ class MainActivity : Activity() {
             "Mozilla/5.0 (Linux; Android 12; Android TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
         private const val FAVORITOS = "Favoritos"
         private const val TODOS = "Todos"
-        private const val NACIONALES = "Nacionales"
+        private const val AIRE = "Aire"
         private const val NOTICIAS = "Noticias"
-        private const val LOCALES = "La Plata y CABA"
-        private const val INTERIOR = "Telefe del interior"
-        private val GRUPOS = listOf(NACIONALES, NOTICIAS, LOCALES, INTERIOR)
+        private val GRUPOS = listOf(AIRE, NOTICIAS)
         private val CATEGORIAS = listOf(FAVORITOS, TODOS) + GRUPOS
+        private const val PIN = "1234"
 
-        /** La categoria viene en group-title de la lista; si falta, va a Nacionales. */
-        fun categoria(grupo: String?) = grupo?.takeIf { it in GRUPOS } ?: NACIONALES
+        /** Si una señal no arranca en este tiempo se prueba la siguiente del canal. */
+        private const val ESPERA_SENAL_MS = 9_000L
+
+        /** La categoria viene en group-title de la lista; si falta, va a Aire. */
+        fun categoria(grupo: String?) = grupo?.takeIf { it in GRUPOS } ?: AIRE
+
+        /** Colores para el circulo con las iniciales de cada canal. */
+        private val COLORES = intArrayOf(
+            0xFF1F6FB2.toInt(), 0xFFD84343.toInt(), 0xFF2E9E6A.toInt(), 0xFFE08A1E.toInt(),
+            0xFF7B4FC9.toInt(), 0xFF138C9C.toInt(), 0xFFC2417E.toInt(), 0xFF5A6B7E.toInt(),
+        )
+
+        fun iniciales(nombre: String): String {
+            val base = nombre.substringBefore(" (").replace("+", "+ ")
+            val palabras = base.split(" ").filter { it.isNotBlank() && it.lowercase() !in setOf("tv", "canal", "el", "la") }
+            return when {
+                base.length <= 3 -> base.uppercase()
+                palabras.size >= 2 && palabras[1].all { it.isDigit() } -> palabras[1]
+                palabras.size >= 2 -> "${palabras[0].first()}${palabras[1].first()}".uppercase()
+                else -> (palabras.firstOrNull() ?: base).take(2).uppercase()
+            }
+        }
     }
 
     // Vistas
@@ -55,6 +78,10 @@ class MainActivity : Activity() {
     private lateinit var completa: View
     private lateinit var video: PlayerView
     private lateinit var info: TextView
+    private lateinit var bloqueo: View
+    private lateinit var panel: ViewGroup
+    private lateinit var pinTitulo: TextView
+    private lateinit var pinPuntos: TextView
 
     // Estado
     private var player: ExoPlayer? = null
@@ -68,6 +95,12 @@ class MainActivity : Activity() {
 
     private val handler = Handler(Looper.getMainLooper())
     private var previaPendiente: Runnable? = null
+    private var pin = ""
+    private val senalLenta = Runnable {
+        // Señal lenta (ej. Canal 26): en vez de esperar, pasa a otra del mismo canal.
+        val canal = actual?.canal
+        if (canal != null && fuente + 1 < canal.fuentes.size && player?.playbackState != Player.STATE_READY) probarSiguienteFuente()
+    }
     private val ocultarInfo = Runnable { info.visibility = View.GONE }
     private val prefs by lazy { getSharedPreferences("canales", MODE_PRIVATE) }
 
@@ -88,6 +121,13 @@ class MainActivity : Activity() {
         completa = findViewById(R.id.completa)
         video = findViewById(R.id.video)
         info = findViewById(R.id.info)
+        bloqueo = findViewById(R.id.bloqueo)
+        panel = findViewById(R.id.panel)
+        // Mientras esta el PIN, la lista de atras no puede tomar el foco.
+        panel.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        pinTitulo = findViewById(R.id.pinTitulo)
+        pinPuntos = findViewById(R.id.pinPuntos)
+        armarTeclado()
 
         favoritos += prefs.getStringSet("favoritos", emptySet()).orEmpty()
         categoria = prefs.getString("categoria", TODOS)?.takeIf { it in CATEGORIAS } ?: TODOS
@@ -100,10 +140,70 @@ class MainActivity : Activity() {
         lista.itemAnimator = null
         mostrarEstadoVideo("Cargando canales…")
 
+        // La lista se va cargando mientras se escribe el PIN.
         Thread {
             val origen = Canales.cargar(applicationContext)
             runOnUiThread { alCargar(origen) }
         }.start()
+    }
+
+    // ---------- PIN ----------
+
+    private val bloqueado get() = bloqueo.visibility == View.VISIBLE
+
+    private fun armarTeclado() {
+        val teclado = findViewById<GridLayout>(R.id.teclado)
+        val d = resources.displayMetrics.density
+        for (t in listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓")) {
+            val b = TextView(this).apply {
+                text = t
+                gravity = Gravity.CENTER
+                textSize = 24f
+                setTextColor(0xFFF2F5F8.toInt())
+                setBackgroundResource(R.drawable.tecla)
+                isFocusable = true
+                isClickable = true
+                setOnClickListener { teclaPin(t) }
+            }
+            val lp = GridLayout.LayoutParams().apply {
+                width = (64 * d).toInt(); height = (64 * d).toInt()
+                setMargins((8 * d).toInt(), (6 * d).toInt(), (8 * d).toInt(), (6 * d).toInt())
+            }
+            teclado.addView(b, lp)
+        }
+        teclado.getChildAt(0).requestFocus()
+    }
+
+    private fun teclaPin(t: String) {
+        when (t) {
+            "⌫" -> pin = pin.dropLast(1)
+            "✓" -> {}
+            else -> if (pin.length < PIN.length) pin += t
+        }
+        pinTitulo.text = "Ingresá el PIN"
+        pinTitulo.setTextColor(0xFF9AA8B8.toInt())
+        pinPuntos.text = "●".repeat(pin.length) + "○".repeat(PIN.length - pin.length)
+        if (pin.length == PIN.length) {
+            if (pin == PIN) desbloquear() else {
+                pin = ""
+                pinPuntos.text = "○".repeat(PIN.length)
+                pinTitulo.text = "PIN incorrecto, probá de nuevo"
+                pinTitulo.setTextColor(0xFFE57373.toInt())
+            }
+        }
+    }
+
+    private fun desbloquear() {
+        bloqueo.visibility = View.GONE
+        panel.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+        enfocarUltimo()  // al enfocar el ultimo canal arranca solo en la vista previa
+    }
+
+    private fun enfocarUltimo() {
+        val ultimo = prefs.getString("ultimo", null)
+        val pos = visibles.indexOfFirst { it.nombre == ultimo }.coerceAtLeast(0)
+        lista.scrollToPosition(pos)
+        lista.post { lista.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus() }
     }
 
     private fun alCargar(origen: String) {
@@ -114,12 +214,8 @@ class MainActivity : Activity() {
         estado.text = "${todos.size} canales · $origen"
         if (categoria == FAVORITOS && favoritos.isEmpty()) categoria = TODOS
         filtrar(categoria)
-
-        // Volver al ultimo canal visto
-        val ultimo = prefs.getString("ultimo", null)
-        val pos = visibles.indexOfFirst { it.nombre == ultimo }.coerceAtLeast(0)
-        lista.scrollToPosition(pos)
-        lista.post { lista.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus() }
+        // Volver al ultimo canal visto (si ya se puso el PIN)
+        if (!bloqueado) enfocarUltimo()
     }
 
     // ---------- Lista y categorias ----------
@@ -146,6 +242,7 @@ class MainActivity : Activity() {
     }
 
     private fun alEnfocar(item: Item) {
+        if (bloqueado) return
         nombre.text = item.nombre
         detalle.text = descripcion(item)
         // Espera un instante: si el usuario sigue bajando rapido no arranca cada canal.
@@ -188,7 +285,10 @@ class MainActivity : Activity() {
         reproducir()
     }
 
-    private fun asegurarPlayer(): ExoPlayer = player ?: ExoPlayer.Builder(this).build().also { p ->
+    private fun asegurarPlayer(): ExoPlayer = player ?: ExoPlayer.Builder(this)
+        // Arranca a reproducir con 1 s de buffer en vez de 2,5 s: los canales cargan mas rapido.
+        .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(8_000, 30_000, 1_000, 2_000).build())
+        .build().also { p ->
         player = p
         (if (pantallaCompleta) video else previa).player = p
         p.addListener(object : Player.Listener {
@@ -196,6 +296,7 @@ class MainActivity : Activity() {
             override fun onPlaybackStateChanged(state: Int) {
                 when (state) {
                     Player.STATE_READY -> {
+                        handler.removeCallbacks(senalLenta)
                         estadoVideo.visibility = View.GONE
                         vivo.visibility = View.VISIBLE
                         if (pantallaCompleta) mostrarInfo(textoCanal(), 3000)
@@ -224,6 +325,8 @@ class MainActivity : Activity() {
         p.setMediaSource(DefaultMediaSourceFactory(http).createMediaSource(item.build()))
         p.prepare()
         p.playWhenReady = true
+        handler.removeCallbacks(senalLenta)
+        handler.postDelayed(senalLenta, ESPERA_SENAL_MS)
         vivo.visibility = View.GONE
         mostrarEstadoVideo(if (canal.fuentes.size > 1) "Conectando… (señal ${fuente + 1}/${canal.fuentes.size})" else "Conectando…")
         if (pantallaCompleta) mostrarInfo("${textoCanal()}\nConectando…", 0)
@@ -300,6 +403,16 @@ class MainActivity : Activity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val abajo = event.action == KeyEvent.ACTION_DOWN
+        if (bloqueado) {
+            // Tambien se puede escribir el PIN con los numeros del control remoto.
+            val k = event.keyCode
+            when {
+                k in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> { if (abajo) teclaPin((k - KeyEvent.KEYCODE_0).toString()); return true }
+                k == KeyEvent.KEYCODE_DEL -> { if (abajo) teclaPin("⌫"); return true }
+                k == KeyEvent.KEYCODE_BACK -> { if (abajo) finish(); return true }
+            }
+            return super.dispatchKeyEvent(event)
+        }
         if (pantallaCompleta) {
             when (event.keyCode) {
                 KeyEvent.KEYCODE_BACK -> { if (abajo) salirPantallaCompleta(); return true }
@@ -325,6 +438,7 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         super.onStop()
+        handler.removeCallbacks(senalLenta)
         player?.release()
         player = null
     }
@@ -332,7 +446,7 @@ class MainActivity : Activity() {
     override fun onStart() {
         super.onStart()
         // Al volver a la app retoma el canal que estaba en la vista previa.
-        if (actual != null) reproducir()
+        if (actual != null && !bloqueado) reproducir()
     }
 
     override fun onDestroy() {
@@ -369,6 +483,7 @@ class MainActivity : Activity() {
             val nombre: TextView = v.findViewById(R.id.nombre)
             val detalle: TextView = v.findViewById(R.id.detalle)
             val estrella: TextView = v.findViewById(R.id.estrella)
+            val logo: TextView = v.findViewById(R.id.logo)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
@@ -380,7 +495,11 @@ class MainActivity : Activity() {
             val item = visibles[pos]
             h.numero.text = (pos + 1).toString()
             h.nombre.text = item.nombre
-            h.detalle.text = if (item === actual) "● Reproduciendo" else item.categoria
+            h.logo.text = iniciales(item.nombre)
+            h.logo.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(COLORES[item.nombre.substringBefore(" (").lowercase().hashCode().mod(COLORES.size)])
+            }            h.detalle.text = if (item === actual) "● Reproduciendo" else item.categoria
             h.detalle.setTextColor(if (item === actual) 0xFF74ACDF.toInt() else 0xFF9AA8B8.toInt())
             h.estrella.visibility = if (item.nombre in favoritos) View.VISIBLE else View.GONE
             h.itemView.isActivated = item === actual

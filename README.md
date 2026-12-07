@@ -44,9 +44,11 @@ al pasar por un canal se empieza a ver solo.
 | ► | Probar otra señal del mismo canal | Probar otra señal |
 | Atrás | Salir | Volver a la lista |
 
-Categorías: ★ Favoritos · Todos · Nacionales · Noticias · La Plata y CABA · Telefe del interior.
+Al abrir la app pide el PIN (1234); se puede escribir con las flechas y OK o con los números del control.
 
-La lista está pensada para La Plata: solo canales nacionales, de noticias, locales de La Plata/CABA y las repetidoras de Telefe. Las señales oficiales que no responden fuera de Argentina (la verificación corre en EE.UU.) se incluyen igual y la app pasa a otra si no anda.
+Categorías: ★ Favoritos · Todos · Aire · Noticias.
+
+La lista tiene solo los canales principales de aire y de noticias. Para cada canal la primera señal es la que respondió más rápido en la verificación, y si una señal tarda más de 9 segundos la app pasa sola a la siguiente. Las señales oficiales que no responden fuera de Argentina (la verificación corre en EE.UU.) se incluyen igual y la app pasa a otra si no anda.
 La app recuerda la última categoría y el último canal visto.
 
 ## Usar la lista sin la app
