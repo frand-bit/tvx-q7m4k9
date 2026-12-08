@@ -315,6 +315,12 @@ class MainActivity : Activity() {
 
     private fun borrados(): Set<String> = prefs.getStringSet("borrados", emptySet()).orEmpty()
 
+    /* Cambios del admin que todavia no se confirmaron en la base de datos (p. ej. la tele estaba sin internet).
+       Mientras esten pendientes, la sincronizacion no los pisa y los vuelve a mandar hasta que queden guardados. */
+    private fun pend(clave: String): Set<String> = prefs.getStringSet(clave, emptySet()).orEmpty()
+    private fun ponerPend(clave: String, n: String) = prefs.edit().putStringSet(clave, pend(clave) + n).apply()
+    private fun sacarPend(clave: String, n: String) = prefs.edit().putStringSet(clave, pend(clave) - n).apply()
+
     /** Manda un cambio al servidor (en orden, en segundo plano). */
     private fun subir(ruta: String, metodo: String, cuerpo: String? = null) {
         val url = servidor() ?: return
@@ -360,11 +366,32 @@ class MainActivity : Activity() {
         enLinea = true
         dispositivos = raiz.optJSONObject("dispositivos") ?: JSONObject()
         val c = raiz.optJSONObject("canales") ?: JSONObject()
-        val nuevos = c.keys().asSequence().mapNotNull { k ->
+        var nuevos = c.keys().asSequence().mapNotNull { k ->
             c.optJSONObject(k)?.let { Triple(it.optString("n"), it.optString("u"), it.optString("g", MIS)) }
         }.filter { it.first.isNotEmpty() && it.second.isNotEmpty() }.sortedBy { it.first.lowercase() }.toList()
         val b = raiz.optJSONObject("borrados") ?: JSONObject()
-        val nuevosBorrados = b.keys().asSequence().map { b.optString(it) }.toSet()
+        val enNube = b.keys().asSequence().map { b.optString(it) }.toSet()
+
+        // Lo que esta tele cambio y la nube todavia no tiene: se conserva y se vuelve a mandar.
+        val locales = propios()
+        pend("pend_alta").forEach { n ->
+            val l = locales.find { it.first == n }
+            when {
+                l == null -> sacarPend("pend_alta", n)
+                nuevos.any { it == l } -> sacarPend("pend_alta", n)
+                else -> subir("canales/${Nube.clave(n)}", "PUT", JSONObject().put("n", n).put("u", l.second).put("g", l.third).toString())
+            }
+        }
+        pend("pend_baja").forEach { n ->
+            if (nuevos.none { it.first == n }) sacarPend("pend_baja", n) else subir("canales/${Nube.clave(n)}", "DELETE")
+        }
+        pend("pend_borr").forEach { n ->
+            if (n in enNube) sacarPend("pend_borr", n) else subir("borrados/${Nube.clave(n)}", "PUT", JSONObject.quote(n))
+        }
+        val altas = pend("pend_alta"); val bajas = pend("pend_baja")
+        nuevos = (nuevos.filter { it.first !in altas && it.first !in bajas } + locales.filter { it.first in altas })
+            .sortedBy { it.first.lowercase() }
+        val nuevosBorrados = enNube + pend("pend_borr")
         if (nuevos != propios() || nuevosBorrados != borrados()) {
             guardarPropios(nuevos)
             prefs.edit().putStringSet("borrados", nuevosBorrados).apply()
@@ -572,7 +599,7 @@ class MainActivity : Activity() {
                     0 -> agregarCanal()
                     1 -> borrarCanal()
                     2 -> {
-                        prefs.edit().remove("borrados").apply()
+                        prefs.edit().remove("borrados").remove("pend_borr").apply()
                         subir("borrados", "DELETE")
                         actualizarLista("Canales restaurados")
                     }
@@ -598,6 +625,7 @@ class MainActivity : Activity() {
                 }
                 dialogo().setTitle("¿En qué categoría va $n?").setItems(GRUPOS.toTypedArray()) { _, g ->
                     guardarPropios(propios().filter { it.first != n } + Triple(n, u, GRUPOS[g]))
+                    sacarPend("pend_baja", n); ponerPend("pend_alta", n)
                     subir("canales/${Nube.clave(n)}", "PUT", JSONObject().put("n", n).put("u", u).put("g", GRUPOS[g]).toString())
                     actualizarLista("$n agregado a ${GRUPOS[g]}")
                 }.show()
@@ -614,9 +642,11 @@ class MainActivity : Activity() {
                 .setPositiveButton("Borrar") { _, _ ->
                     if (propios().any { it.first == n }) {
                         guardarPropios(propios().filter { it.first != n })
+                        sacarPend("pend_alta", n); ponerPend("pend_baja", n)
                         subir("canales/${Nube.clave(n)}", "DELETE")
                     } else {
                         prefs.edit().putStringSet("borrados", borrados() + n).apply()
+                        ponerPend("pend_borr", n)
                         subir("borrados/${Nube.clave(n)}", "PUT", JSONObject.quote(n))
                     }
                     if (actual?.nombre == n) { player?.stop(); actual = null; mostrarEstadoVideo("Canal borrado") }
