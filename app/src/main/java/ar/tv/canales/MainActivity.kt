@@ -323,6 +323,7 @@ class MainActivity : Activity() {
     private val ciclo = object : Runnable {
         override fun run() {
             sincronizar()
+            if (!bloqueado) Actualizador.buscarCadaTanto(this@MainActivity)
             handler.postDelayed(this, 20_000)
         }
     }

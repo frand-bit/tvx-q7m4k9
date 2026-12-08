@@ -21,19 +21,37 @@ object Actualizador {
     private val BASE = "https://github.com/${BuildConfig.REPO}/releases/download/ultima"
 
     /** [avisarSiNoHay]: true cuando lo pide el admin a mano. */
+    /** Para no mostrar dos carteles iguales ni insistir si el usuario dijo "Despues". */
+    private var mostrando = false
+    private var pospuesta = 0
+    private var ultimaBusqueda = 0L
+
+    /** Busca si paso un rato desde la ultima vez (para llamarlo seguido sin gastar datos). */
+    fun buscarCadaTanto(act: Activity) {
+        if (System.currentTimeMillis() - ultimaBusqueda > 30 * 60_000L) buscar(act)
+    }
+
     fun buscar(act: Activity, avisarSiNoHay: Boolean = false) {
+        ultimaBusqueda = System.currentTimeMillis()
         Thread {
-            val nueva = try {
-                JSONObject(bajarTexto("$BASE/version.json")).optInt("version", 0)
-            } catch (e: Exception) {
-                -1
+            var nueva = -1
+            var error = ""
+            // Hasta 3 intentos: al prender la tele el wifi a veces tarda en conectar.
+            for (intento in 1..3) {
+                try {
+                    nueva = JSONObject(bajarTexto("$BASE/version.json?t=${System.currentTimeMillis()}")).optInt("version", 0)
+                    break
+                } catch (e: Exception) {
+                    error = e.javaClass.simpleName + (e.message?.let { ": $it" } ?: "")
+                    Thread.sleep(4000L * intento)
+                }
             }
             act.runOnUiThread {
                 if (act.isFinishing) return@runOnUiThread
                 when {
-                    nueva > BuildConfig.VERSION_CODE -> ofrecer(act, nueva)
+                    nueva > BuildConfig.VERSION_CODE && (avisarSiNoHay || nueva > pospuesta) -> ofrecer(act, nueva)
                     !avisarSiNoHay -> {}
-                    nueva < 0 -> Toast.makeText(act, "No se pudo buscar la actualización", Toast.LENGTH_LONG).show()
+                    nueva < 0 -> Toast.makeText(act, "No se pudo buscar la actualización ($error)", Toast.LENGTH_LONG).show()
                     else -> Toast.makeText(act, "Ya tenés la última versión (${BuildConfig.VERSION_NAME})", Toast.LENGTH_LONG).show()
                 }
             }
@@ -41,11 +59,14 @@ object Actualizador {
     }
 
     private fun ofrecer(act: Activity, nueva: Int) {
+        if (mostrando) return
+        mostrando = true
         AlertDialog.Builder(act, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle("⬆ Hay una versión nueva")
             .setMessage("Tenés la versión ${BuildConfig.VERSION_NAME} y está la 1.$nueva.\n¿La instalo ahora? (tarda menos de un minuto)")
             .setPositiveButton("Actualizar") { _, _ -> descargar(act) }
-            .setNegativeButton("Después", null)
+            .setNegativeButton("Después") { _, _ -> pospuesta = nueva }
+            .setOnDismissListener { mostrando = false }
             .show()
     }
 
