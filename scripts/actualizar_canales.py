@@ -97,7 +97,7 @@ GRUPOS = [
     ("Noticias", re.compile(r"^(tn|c5n|a24|canal 26|cr[oó]nica( tv)?|ln\+|ip noticias|\+perfil)$", re.I)),
     ("Aire", re.compile(r"^(telefe|el trece|am[eé]rica( tv)?|tv p[uú]blica|el nueve|net tv|telemax|tierram[ií]a( tv)?)$", re.I)),
     ("Deportes", re.compile(r"^(deportv)$", re.I)),
-    ("Radios", re.compile(r"^(red 92)$", re.I)),
+    ("Radios", re.compile(r"^(red 92|radio disney|los 40|radio mitre|la 100|cadena 3|aspen|metro|rock & pop|radio nacional|radio 10|continental|la red|mega|vale|blue|urbana play|pop|cnn radio|rivadavia|la 990|radio uno|infobae fm|vorterix|mucha radio|d sports radio)$", re.I)),
     ("Música", re.compile(r"^(music ?top|radio latina( tv)?)$", re.I)),
 ]
 # Telefe Buenos Aires no tiene senal publica oficial: estas pasan la misma programacion nacional.
@@ -194,7 +194,7 @@ def motivo_exclusion(e):
         return "panel IPTV"
     if TOKEN.search(url):
         return "token"
-    if PAGO.search(nombre):
+    if PAGO.search(nombre) and not (e.get("oficial") and e.get("grupo") == "Radios"):
         return "cable/pago"
     if EXTRANJ.search(nombre) and not e.get("oficial"):
         return "extranjero"
@@ -234,11 +234,11 @@ def probar(e):
     """OK si la playlist HLS (y su primera variante) tiene segmentos que responden."""
     t0 = time.monotonic()
     try:
+        if es_audio(e):  # radio en vivo (Icecast/Shoutcast): alcanza con que mande audio
+            e["demora"] = time.monotonic() - t0
+            return e, True, "OK"
         final, cuerpo = bajar(e["url"], e)
         if "#EXTM3U" not in cuerpo:
-            if es_audio(e):  # radio en vivo (Icecast/Shoutcast): alcanza con que mande audio
-                e["demora"] = time.monotonic() - t0
-                return e, True, "OK"
             return e, False, "no es HLS: " + re.sub(r"\s+", " ", cuerpo[:60])
         # Resolucion mas alta que ofrece la señal (para poner primero la de mejor calidad)
         altos = [int(m) for m in re.findall(r"RESOLUTION=\d+x(\d+)", cuerpo)]

@@ -39,7 +39,8 @@ jobs:
           RAIZ_TELES: ${{ secrets.RAIZ_TELES }}
           FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
         run: |
-          [ -n "$FIRMA_CLAVE" ] || echo "::warning::Falta el secret FIRMA_CLAVE: el APK sale con firma temporal y no se puede actualizar encima"
+          # Sin la firma fija el APK no se instala encima de la version anterior ("No se instalo la app"): mejor no publicar.
+          [ -n "$FIRMA_CLAVE" ] || { echo "::error::Falta el secret FIRMA_CLAVE"; exit 1; }
           chmod +x gradlew && ./gradlew --no-daemon assembleRelease
       - name: Verificar firma del APK
         continue-on-error: true

@@ -278,3 +278,87 @@ http://5fb24b460df87.streamlock.net/live-cont.ar/pakapaka/playlist.m3u8
 http://5fb24b460df87.streamlock.net:1935/live-cont.ar/pakapaka/playlist.m3u8
 #EXTINF:-1 tvg-id="Red92.ar",Red 92
 https://radios.solumedia.com/6426/stream
+
+# Radios argentinas (streams de las propias emisoras)
+#EXTINF:-1 tvg-id="RadioDisney.ar",Radio Disney
+https://playerservices.streamtheworld.com/api/livestream-redirect/DISNEY_ARG_BA_ADP.m3u8
+#EXTINF:-1 tvg-id="RadioDisney.ar",Radio Disney
+https://edge-np.cdn.mdstrm.com/5a9ee26311c043ae48e40bcd.mp3
+#EXTINF:-1 tvg-id="Los40.ar",Los 40
+https://radios.solumedia.com:6158/stream
+#EXTINF:-1 tvg-id="Los40.ar",Los 40
+https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_ARGENTINA_SC
+#EXTINF:-1 tvg-id="RadioMitre.ar",Radio Mitre
+https://playerservices.streamtheworld.com/api/livestream-redirect/AM790_56AAC.aac
+#EXTINF:-1 tvg-id="La100.ar",La 100
+https://playerservices.streamtheworld.com/api/livestream-redirect/FM999_56.mp3
+#EXTINF:-1 tvg-id="La100.ar",La 100
+http://buecrplb01.cienradios.com.ar/la100.aac
+#EXTINF:-1 tvg-id="Cadena3.ar",Cadena 3
+https://playerservices.streamtheworld.com/api/livestream-redirect/AM700.mp3
+#EXTINF:-1 tvg-id="Cadena3.ar",Cadena 3
+https://c3ny1.mediainbox.net/cadena3.mp3
+#EXTINF:-1 tvg-id="Cadena3.ar",Cadena 3
+https://liveradio.mediainbox.net/radio3.mp3
+#EXTINF:-1 tvg-id="Aspen.ar",Aspen
+https://playerservices.streamtheworld.com/api/livestream-redirect/ASPEN.mp3
+#EXTINF:-1 tvg-id="Aspen.ar",Aspen
+https://playerservices.streamtheworld.com/api/livestream-redirect/ASPENAAC_SC
+#EXTINF:-1 tvg-id="Metro.ar",Metro
+https://playerservices.streamtheworld.com/api/livestream-redirect/METRO.mp3
+#EXTINF:-1 tvg-id="Metro.ar",Metro
+https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_ADP.m3u8
+#EXTINF:-1 tvg-id="Metro.ar",Metro
+http://mp3.metroaudio1.stream.avstreaming.net:7200/metro
+#EXTINF:-1 tvg-id="RockPop.ar",Rock & Pop
+https://playerservices.streamtheworld.com/api/livestream-redirect/ROCKANDPOPAAC.aac
+#EXTINF:-1 tvg-id="RockPop.ar",Rock & Pop
+https://playerservices.streamtheworld.com/api/livestream-redirect/ROCKANDPOP_SC
+#EXTINF:-1 tvg-id="RadioNacional.ar",Radio Nacional
+https://sa.mp3.icecast.magma.edge-access.net/sc_rad1
+#EXTINF:-1 tvg-id="Radio10.ar",Radio 10
+https://radio10.stweb.tv/radio10/live/playlist.m3u8
+#EXTINF:-1 tvg-id="Radio10.ar",Radio 10
+https://radio10.stweb.tv/radio10/live/chunks.m3u8
+#EXTINF:-1 tvg-id="Continental.ar",Continental
+https://frontend.radiohdvivo.com/continental/live
+#EXTINF:-1 tvg-id="Continental.ar",Continental
+https://edge01.radiohdvivo.com/continental
+#EXTINF:-1 tvg-id="Continental.ar",Continental
+https://playerservices.streamtheworld.com/api/livestream-redirect/CONTINENTAL_SC
+#EXTINF:-1 tvg-id="LaRed.ar",La Red
+https://playerservices.streamtheworld.com/api/livestream-redirect/LA_RED_AM910AAC.aac
+#EXTINF:-1 tvg-id="Mega.ar",Mega
+https://mega.stweb.tv/mega983/live/playlist.m3u8
+#EXTINF:-1 tvg-id="Mega.ar",Mega
+https://mega.stweb.tv/mega983/live/chunks.m3u8
+#EXTINF:-1 tvg-id="Vale.ar",Vale
+https://vale.stweb.tv/vale/live/playlist.m3u8
+#EXTINF:-1 tvg-id="Vale.ar",Vale
+https://vale.stweb.tv/vale/live/chunks.m3u8
+#EXTINF:-1 tvg-id="Blue.ar",Blue
+https://playerservices.streamtheworld.com/api/livestream-redirect/BLUE_FM_100_7AAC.aac
+#EXTINF:-1 tvg-id="UrbanaPlay.ar",Urbana Play
+https://cdn.instream.audio:9660/stream
+#EXTINF:-1 tvg-id="Pop.ar",Pop
+https://popradio.stweb.tv/popradio/live/playlist.m3u8
+#EXTINF:-1 tvg-id="Pop.ar",Pop
+https://popradio.stweb.tv/popradio/live/chunks.m3u8
+#EXTINF:-1 tvg-id="CNNRadio.ar",CNN Radio
+https://unlimited2-ar.dps.live/cnn-ar/aac/icecast.audio
+#EXTINF:-1 tvg-id="CNNRadio.ar",CNN Radio
+http://estudio.cnnradioargentina.com.ar:8000/stream
+#EXTINF:-1 tvg-id="Rivadavia.ar",Rivadavia
+https://playerservices.streamtheworld.com/api/livestream-redirect/RIVADAVIAAAC.aac
+#EXTINF:-1 tvg-id="La990.ar",La 990
+https://playerservices.streamtheworld.com/api/livestream-redirect/AM990AAC.aac
+#EXTINF:-1 tvg-id="RadioUno.ar",Radio Uno
+https://playerservices.streamtheworld.com/api/livestream-redirect/UNOAAC.aac
+#EXTINF:-1 tvg-id="InfobaeFM.ar",Infobae FM
+https://playerservices.streamtheworld.com/api/livestream-redirect/INFOBAEAAC.aac
+#EXTINF:-1 tvg-id="Vorterix.ar",Vorterix
+https://ice2.edge-apps.net/radio1_high-20057.audio
+#EXTINF:-1 tvg-id="MuchaRadio.ar",Mucha Radio
+https://playerservices.streamtheworld.com/api/livestream-redirect/MUCHA_RADIO.mp3
+#EXTINF:-1 tvg-id="DSportsRadio.ar",D Sports Radio
+https://playerservices.streamtheworld.com/api/livestream-redirect/DSPORTSRADIOAAC_SC
