@@ -41,6 +41,12 @@ jobs:
         run: |
           [ -n "$FIRMA_CLAVE" ] || echo "::warning::Falta el secret FIRMA_CLAVE: el APK sale con firma temporal y no se puede actualizar encima"
           chmod +x gradlew && ./gradlew --no-daemon assembleRelease
+      - name: Verificar firma del APK
+        continue-on-error: true
+        run: |
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
+          "$bt/aapt" dump badging app/build/outputs/apk/release/app-release.apk | head -5
       - name: Renombrar y version.json
         run: |
           cp app/build/outputs/apk/release/app-release.apk CanalesAR.apk
