@@ -13,7 +13,7 @@ data class Canal(val nombre: String, val grupo: String?, val fuentes: List<Fuent
 /** Carga y guarda en memoria la lista de canales. */
 object Canales {
     /** Lista verificada a diario por GitHub Actions (rama por defecto del repo). */
-    private const val URL_LISTA = "https://raw.githubusercontent.com/frand-bit/prueba/HEAD/playlist/canales.m3u"
+    private val URL_LISTA = "https://raw.githubusercontent.com/${BuildConfig.REPO}/HEAD/playlist/canales.m3u"
     private const val ARCHIVO = "canales.m3u"
 
     var lista: List<Canal> = emptyList()

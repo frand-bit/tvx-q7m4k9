@@ -70,6 +70,10 @@ La primera vez que se abre, la app pide un nombre para el dispositivo (ej. "Livi
 
 1. Entrar a https://console.firebase.google.com con una cuenta de Google → **Crear proyecto** (sin Analytics).
 2. En el menú **Compilación → Realtime Database → Crear base de datos** → elegir ubicación → **Modo bloqueado**.
-3. En la pestaña **Reglas**, pegar el contenido de [`firebase-reglas.json`](firebase-reglas.json) y **Publicar**.
+3. En la pestaña **Reglas**, pegar el contenido de [`firebase-reglas.json`](firebase-reglas.json), reemplazando `PEGAR-ACA-EL-VALOR-DE-RAIZ_TELES` por la carpeta secreta, y **Publicar**.
 4. Copiar el link de la base que aparece arriba (ej. `https://mi-proyecto-default-rtdb.firebaseio.com`).
-5. En cada tele: **⚙ Admin → 🌐 Conectar teles** y pegar ese link (o mandarlo para que venga ya puesto en el APK).
+5. En GitHub, **Settings → Secrets and variables → Actions**, crear los secrets `SERVIDOR_TELES` (el link), `RAIZ_TELES` (la carpeta secreta) y `FIRMA_CLAVE` (contraseña de `app/firma.p12`). Así esos datos no quedan en el código.
+
+## Actualizaciones
+
+Cada APK lleva un número de versión. Al poner el PIN, la app consulta `version.json` del release y, si hay una más nueva, ofrece **Actualizar**: la baja y abre el instalador (un toque). También desde **⚙ Admin → ⬆ Buscar actualización**.

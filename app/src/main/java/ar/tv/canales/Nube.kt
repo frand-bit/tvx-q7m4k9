@@ -15,10 +15,11 @@ import java.net.URL
  *   quitados/{id}         true        dispositivos que el admin quito (vuelven a pedir el nombre)
  */
 object Nube {
-    private const val RAIZ = "canalesar-0b88a21b0ca7b97c"
+    /** Carpeta secreta: viene del secret RAIZ_TELES al compilar. */
+    private val RAIZ = BuildConfig.RAIZ_TELES.ifEmpty { "canalesar" }
 
-    /** Servidor que viene en el APK; el admin lo puede cambiar desde la app. */
-    const val SERVIDOR_DEF = "https://canales-576dc-default-rtdb.firebaseio.com"
+    /** Servidor que viene en el APK (secret SERVIDOR_TELES); el admin lo puede cambiar desde la app. */
+    val SERVIDOR_DEF: String = BuildConfig.SERVIDOR_TELES
 
     fun pedir(servidor: String, ruta: String, metodo: String, cuerpo: String? = null): String {
         val base = servidor.trim().trimEnd('/') + "/" + RAIZ

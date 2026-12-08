@@ -11,15 +11,36 @@ android {
         applicationId = "ar.tv.canales"
         minSdk = 21
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        // Cada compilacion de GitHub sube el numero: la app compara con version.json para actualizarse.
+        val numero = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+        versionCode = numero
+        versionName = "1.$numero"
+        // Datos que vienen de los secrets / variables de GitHub (no quedan escritos en el codigo).
+        fun campo(nombre: String, valor: String?) = buildConfigField("String", nombre, "\"${valor ?: ""}\"")
+        campo("SERVIDOR_TELES", System.getenv("SERVIDOR_TELES"))
+        campo("RAIZ_TELES", System.getenv("RAIZ_TELES"))
+        campo("REPO", System.getenv("GITHUB_REPOSITORY") ?: "frand-bit/prueba")
+    }
+
+    buildFeatures { buildConfig = true }
+
+    // Firma fija para que cada version se instale encima de la anterior.
+    // firma.p12 esta cifrado (AES-256); la contraseña esta solo en el secret FIRMA_CLAVE.
+    val claveFirma = System.getenv("FIRMA_CLAVE")
+    signingConfigs {
+        create("canales") {
+            storeFile = file("firma.p12")
+            storeType = "PKCS12"
+            storePassword = claveFirma
+            keyAlias = "canales"
+            keyPassword = claveFirma
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Firmado con la clave debug para poder instalarlo directo en la TV.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (claveFirma.isNullOrEmpty()) "debug" else "canales")
         }
     }
 
@@ -39,4 +60,5 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-ui:$media3")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
+    implementation("androidx.core:core:1.13.1")
 }

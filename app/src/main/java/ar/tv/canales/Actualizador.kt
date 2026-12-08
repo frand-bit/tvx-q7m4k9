@@ -1,0 +1,123 @@
+package ar.tv.canales
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.widget.Toast
+import androidx.core.content.FileProvider
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * Actualizacion de la app sin Downloader: GitHub publica version.json junto al APK.
+ * Si hay una version mas nueva, la baja y abre el instalador de Android (un solo toque).
+ */
+object Actualizador {
+    private val BASE = "https://github.com/${BuildConfig.REPO}/releases/download/ultima"
+
+    /** [avisarSiNoHay]: true cuando lo pide el admin a mano. */
+    fun buscar(act: Activity, avisarSiNoHay: Boolean = false) {
+        Thread {
+            val nueva = try {
+                JSONObject(bajarTexto("$BASE/version.json")).optInt("version", 0)
+            } catch (e: Exception) {
+                -1
+            }
+            act.runOnUiThread {
+                if (act.isFinishing) return@runOnUiThread
+                when {
+                    nueva > BuildConfig.VERSION_CODE -> ofrecer(act, nueva)
+                    !avisarSiNoHay -> {}
+                    nueva < 0 -> Toast.makeText(act, "No se pudo buscar la actualización", Toast.LENGTH_LONG).show()
+                    else -> Toast.makeText(act, "Ya tenés la última versión (${BuildConfig.VERSION_NAME})", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun ofrecer(act: Activity, nueva: Int) {
+        AlertDialog.Builder(act, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle("⬆ Hay una versión nueva")
+            .setMessage("Tenés la versión ${BuildConfig.VERSION_NAME} y está la 1.$nueva.\n¿La instalo ahora? (tarda menos de un minuto)")
+            .setPositiveButton("Actualizar") { _, _ -> descargar(act) }
+            .setNegativeButton("Después", null)
+            .show()
+    }
+
+    private fun descargar(act: Activity) {
+        if (Build.VERSION.SDK_INT >= 26 && !act.packageManager.canRequestPackageInstalls()) {
+            Toast.makeText(act, "Activá \"Permitir de esta fuente\" y volvé a la app", Toast.LENGTH_LONG).show()
+            act.startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${act.packageName}"))
+            )
+            return
+        }
+        Toast.makeText(act, "Descargando actualización…", Toast.LENGTH_LONG).show()
+        Thread {
+            // En Android 7+ se comparte con FileProvider; antes, el instalador lee un archivo publico.
+            val dir = if (Build.VERSION.SDK_INT >= 24) act.cacheDir else (act.externalCacheDir ?: act.cacheDir)
+            val apk = File(dir, "actualizacion.apk")
+            val ok = try {
+                bajarArchivo("$BASE/CanalesAR.apk", apk)
+                true
+            } catch (e: Exception) {
+                false
+            }
+            act.runOnUiThread {
+                if (!ok) {
+                    Toast.makeText(act, "No se pudo descargar la actualización", Toast.LENGTH_LONG).show()
+                    return@runOnUiThread
+                }
+                val uri = if (Build.VERSION.SDK_INT >= 24)
+                    FileProvider.getUriForFile(act, "${act.packageName}.archivos", apk)
+                else Uri.fromFile(apk)
+                act.startActivity(
+                    Intent(Intent.ACTION_VIEW)
+                        .setDataAndType(uri, "application/vnd.android.package-archive")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }
+        }.start()
+    }
+
+    private fun abrir(url: String): HttpURLConnection {
+        var actual = url
+        repeat(5) {
+            val c = URL(actual).openConnection() as HttpURLConnection
+            c.connectTimeout = 10_000
+            c.readTimeout = 30_000
+            c.instanceFollowRedirects = false
+            val codigo = c.responseCode
+            if (codigo in 300..399) {
+                actual = c.getHeaderField("Location") ?: throw IllegalStateException("redireccion sin destino")
+                c.disconnect()
+            } else if (codigo in 200..299) {
+                return c
+            } else {
+                c.disconnect()
+                throw IllegalStateException("HTTP $codigo")
+            }
+        }
+        throw IllegalStateException("demasiadas redirecciones")
+    }
+
+    private fun bajarTexto(url: String): String {
+        val c = abrir(url)
+        return try { c.inputStream.bufferedReader().readText() } finally { c.disconnect() }
+    }
+
+    private fun bajarArchivo(url: String, destino: File) {
+        val c = abrir(url)
+        try {
+            destino.outputStream().use { out -> c.inputStream.use { it.copyTo(out) } }
+            destino.setReadable(true, false)
+        } finally {
+            c.disconnect()
+        }
+    }
+}

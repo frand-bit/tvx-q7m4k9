@@ -222,6 +222,7 @@ class MainActivity : Activity() {
         bloqueo.visibility = View.GONE
         panel.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
         sincronizar()
+        Actualizador.buscar(this)
         enfocarUltimo()  // al enfocar el ultimo canal arranca solo en la vista previa
     }
 
@@ -528,7 +529,8 @@ class MainActivity : Activity() {
         dialogo().setTitle("Administrador")
             .setItems(arrayOf(
                 "➕  Agregar canal", "🗑  Borrar canal", "↺  Restaurar canales borrados",
-                "📺  Dispositivos", "🌐  Conectar teles (servidor)", "🔗  Lista compartida (.m3u)", "Salir del modo admin",
+                "📺  Dispositivos", "🌐  Conectar teles (servidor)", "🔗  Lista compartida (.m3u)",
+                "⬆  Buscar actualización (versión ${BuildConfig.VERSION_NAME})", "Salir del modo admin",
             )) { _, i ->
                 when (i) {
                     0 -> agregarCanal()
@@ -541,7 +543,8 @@ class MainActivity : Activity() {
                     3 -> menuDispositivos()
                     4 -> conectarTeles()
                     5 -> listaCompartida()
-                    6 -> { esAdmin = false; armarTodos() }
+                    6 -> Actualizador.buscar(this, avisarSiNoHay = true)
+                    7 -> { esAdmin = false; armarTodos() }
                 }
             }.show()
     }
