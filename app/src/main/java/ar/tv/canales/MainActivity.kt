@@ -22,7 +22,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 import java.util.concurrent.Executors
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -48,9 +50,10 @@ class MainActivity : Activity() {
         private const val AIRE = "Aire"
         private const val NOTICIAS = "Noticias"
         private const val MUSICA = "Música"
+        private const val DEPORTES = "Deportes"
         private const val MIS = "Mis canales"
         private const val ADMIN = "⚙ Admin"
-        private val GRUPOS = listOf(AIRE, NOTICIAS, MUSICA, MIS)
+        private val GRUPOS = listOf(AIRE, NOTICIAS, DEPORTES, MUSICA, MIS)
         private val CATEGORIAS = listOf(FAVORITOS, TODOS) + GRUPOS + ADMIN
         private const val CLAVE_ADMIN = "321"
         private const val PIN = "1234"
@@ -769,6 +772,7 @@ class MainActivity : Activity() {
         val item = MediaItem.Builder().setUri(Uri.parse(f.url))
         if (f.url.contains(".m3u8", ignoreCase = true)) item.setMimeType(MimeTypes.APPLICATION_M3U8)
 
+        aplicarCalidad(p)
         p.setMediaSource(DefaultMediaSourceFactory(http).createMediaSource(item.build()))
         p.prepare()
         p.playWhenReady = true
@@ -806,7 +810,7 @@ class MainActivity : Activity() {
         val alto = player?.videoSize?.height ?: 0
         val res = if (alto > 0) "  ·  ${alto}p" else ""
         return "$n. ${item.nombre}" + (if (f > 1) "  ·  señal ${fuente + 1}/$f" else "") + res +
-            "\nCalidad: " + (if (calidadMaxima) "máxima" else "automática") + "   (◄ para cambiar)"
+            "\nCalidad: " + (calidadFija ?: if (calidadMaxima) "máxima" else "automática") + "   (◄ para cambiar)"
     }
 
     // ---------- Logos ----------
@@ -855,16 +859,51 @@ class MainActivity : Activity() {
         get() = prefs.getBoolean("calidad_maxima", true)
         set(v) { prefs.edit().putBoolean("calidad_maxima", v).apply() }
 
+    private var calidadFija: String? = null  // "720p" si el usuario eligio una a mano
+
     private fun aplicarCalidad(p: ExoPlayer) {
+        calidadFija = null
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
             .setForceHighestSupportedBitrate(calidadMaxima)
             .build()
     }
 
+    /** Calidades (alto en pixeles) que ofrece la señal que se esta viendo. */
+    private fun calidades(p: ExoPlayer): List<Triple<androidx.media3.common.Tracks.Group, Int, Int>> =
+        p.currentTracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
+            .flatMap { g -> (0 until g.length).filter { g.isTrackSupported(it) }.map { Triple(g, it, g.getTrackFormat(it).height) } }
+            .filter { it.third > 0 }
+            .distinctBy { it.third }
+            .sortedByDescending { it.third }
+
+    /** ◄ en pantalla completa: elegir la calidad entre las que de verdad tiene la señal. */
     private fun cambiarCalidad() {
-        calidadMaxima = !calidadMaxima
-        player?.let { aplicarCalidad(it) }
-        mostrarInfo(textoCanal(), 4000)
+        val p = player ?: return
+        val lista = calidades(p)
+        if (lista.size <= 1) {
+            val alto = lista.firstOrNull()?.third ?: p.videoSize.height
+            val otra = (actual?.canal?.fuentes?.size ?: 0) > 1
+            mostrarInfo(textoCanal() + "\nEsta señal viene en una sola calidad" + (if (alto > 0) " (${alto}p)" else "") +
+                (if (otra) ". Probá ► para otra señal del canal" else ""), 5000)
+            return
+        }
+        val textos = listOf("Automática (según la conexión)", "Máxima siempre") + lista.map { "${it.third}p" }
+        dialogo().setTitle("Calidad de ${actual?.nombre.orEmpty()}")
+            .setItems(textos.toTypedArray()) { _, i ->
+                when (i) {
+                    0 -> { calidadMaxima = false; aplicarCalidad(p) }
+                    1 -> { calidadMaxima = true; aplicarCalidad(p) }
+                    else -> {
+                        val (g, pista, alto) = lista[i - 2]
+                        calidadFija = "${alto}p"
+                        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+                            .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, pista))
+                            .build()
+                    }
+                }
+                mostrarInfo(textoCanal(), 4000)
+            }.show()
     }
 
     private fun mostrarEstadoVideo(texto: String) {
@@ -1004,6 +1043,7 @@ class MainActivity : Activity() {
                 AIRE -> "📡  $cat"
                 NOTICIAS -> "📰  $cat"
                 MUSICA -> "🎵  $cat"
+                DEPORTES -> "⚽  $cat"
                 MIS -> "✚  $cat"
                 else -> cat
             }

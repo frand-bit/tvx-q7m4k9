@@ -77,7 +77,7 @@ GRANDES = re.compile(
 )
 OFICIAL = re.compile(
     r"(\.edge-access\.net|\.vodgc\.net|\.qaotic\.net|mdstrm\.com|\.dps\.live|\.telecentro\.net\.ar|"
-    r"telefeviacom1\.akamaized\.net|d1nmqgphjn0y4\.cloudfront\.net|5fb24b460df87\.streamlock\.net|"
+    r"telefeviacom1\.akamaized\.net|d1nmqgphjn0y4\.cloudfront\.net|5fb24b460df87\.streamlock\.net|538d0bde28ccf\.streamlock\.net|"
     r"\.clarotelevision\.com\.ar|\.clarotv\.com\.ar|^telefe\.com|\.cespi\.unlp\.edu\.ar)$"
 )
 # Paneles de IPTV pirata (Xtream Codes y similares): /live/usuario/clave/123.ts, get.php, etc.
@@ -96,6 +96,7 @@ ARG_GRUPO = re.compile(r"argent|\barg\b|nacional|provincia|aire|abierta", re.I)
 GRUPOS = [
     ("Noticias", re.compile(r"^(tn|c5n|a24|canal 26|cr[oó]nica( tv)?|ln\+|ip noticias|\+perfil)$", re.I)),
     ("Aire", re.compile(r"^(telefe|el trece|am[eé]rica( tv)?|tv p[uú]blica|el nueve|net tv|telemax|tierram[ií]a( tv)?)$", re.I)),
+    ("Deportes", re.compile(r"^(deportv)$", re.I)),
     ("Música", re.compile(r"^(music ?top|radio latina( tv)?)$", re.I)),
 ]
 # Telefe Buenos Aires no tiene senal publica oficial: estas pasan la misma programacion nacional.
@@ -226,6 +227,9 @@ def probar(e):
         final, cuerpo = bajar(e["url"], e)
         if "#EXTM3U" not in cuerpo:
             return e, False, "no es HLS: " + re.sub(r"\s+", " ", cuerpo[:60])
+        # Resolucion mas alta que ofrece la señal (para poner primero la de mejor calidad)
+        altos = [int(m) for m in re.findall(r"RESOLUTION=\d+x(\d+)", cuerpo)]
+        e["alto"] = max(altos) if altos else 0
         for _ in range(3):  # master -> variante -> ...
             lineas = [l.strip() for l in cuerpo.splitlines()]
             uris = [l for l in lineas if l and not l.startswith("#")]
@@ -286,8 +290,8 @@ def main():
         return r[0].get("oficial") and not r[1] and re.search(r"403|451|timed out|Forbidden", r[2])
     resultados = [(e, True, "oficial, posible bloqueo fuera de Argentina") if geo((e, ok_, m)) else (e, ok_, m)
                   for e, ok_, m in resultados]
-    # Por canal, primero la senal que responde mas rapido (la app arranca por la primera).
-    ok = sorted([r for r in resultados if r[1]], key=lambda r: (re.sub(r"\s*[\(\[].*", "", r[0]["nombre"]).lower(), r[0].get("demora", 99)))
+    # Por canal, primero la de mayor resolucion y entre iguales la que responde mas rapido (la app arranca por la primera).
+    ok = sorted([r for r in resultados if r[1]], key=lambda r: (re.sub(r"\s*[\(\[].*", "", r[0]["nombre"]).lower(), -r[0].get("alto", 0), r[0].get("demora", 99)))
     mal = sorted([r for r in resultados if not r[1]], key=lambda r: r[0]["nombre"].lower())
     os.makedirs(SALIDA, exist_ok=True)
     with open(os.path.join(SALIDA, "canales.m3u"), "w", encoding="utf-8") as fh:
