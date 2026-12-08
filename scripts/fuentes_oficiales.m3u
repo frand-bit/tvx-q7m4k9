@@ -252,3 +252,27 @@ https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.
 https://538d0bde28ccf.streamlock.net/live-cont.ar/deportv/playlist.m3u8
 #EXTINF:-1 tvg-id="DeporTV.ar",DeporTV
 https://5fb24b460df87.streamlock.net/live-cont.ar/deportv/playlist.m3u8
+#EXTINF:-1 tvg-id="DeporTV.ar",DeporTV
+http://538d0bde28ccf.streamlock.net/live-cont.ar/deportv/playlist.m3u8
+#EXTINF:-1 tvg-id="DeporTV.ar",DeporTV
+http://538d0bde28ccf.streamlock.net:1935/live-cont.ar/deportv/playlist.m3u8
+#EXTINF:-1 tvg-id="Encuentro.ar",Encuentro
+http://538d0bde28ccf.streamlock.net/live-cont.ar/encuentro/playlist.m3u8
+#EXTINF:-1 tvg-id="Encuentro.ar",Encuentro
+http://538d0bde28ccf.streamlock.net:1935/live-cont.ar/encuentro/playlist.m3u8
+#EXTINF:-1 tvg-id="Pakapaka.ar",Pakapaka
+http://538d0bde28ccf.streamlock.net/live-cont.ar/pakapaka/playlist.m3u8
+#EXTINF:-1 tvg-id="Pakapaka.ar",Pakapaka
+http://538d0bde28ccf.streamlock.net:1935/live-cont.ar/pakapaka/playlist.m3u8
+#EXTINF:-1 tvg-id="DeporTV.ar",DeporTV
+http://5fb24b460df87.streamlock.net/live-cont.ar/deportv/playlist.m3u8
+#EXTINF:-1 tvg-id="DeporTV.ar",DeporTV
+http://5fb24b460df87.streamlock.net:1935/live-cont.ar/deportv/playlist.m3u8
+#EXTINF:-1 tvg-id="Encuentro.ar",Encuentro
+http://5fb24b460df87.streamlock.net/live-cont.ar/encuentro/playlist.m3u8
+#EXTINF:-1 tvg-id="Encuentro.ar",Encuentro
+http://5fb24b460df87.streamlock.net:1935/live-cont.ar/encuentro/playlist.m3u8
+#EXTINF:-1 tvg-id="Pakapaka.ar",Pakapaka
+http://5fb24b460df87.streamlock.net/live-cont.ar/pakapaka/playlist.m3u8
+#EXTINF:-1 tvg-id="Pakapaka.ar",Pakapaka
+http://5fb24b460df87.streamlock.net:1935/live-cont.ar/pakapaka/playlist.m3u8
