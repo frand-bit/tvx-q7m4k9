@@ -287,7 +287,7 @@ class MainActivity : Activity() {
             enLinea -> " · 🟢 conectado"
             else -> " · 🔴 sin conexión"
         }
-        estado.text = "$tele${todos.size} canales$red" + (if (esAdmin) " · modo admin" else "") +
+        estado.text = "$tele${todos.size} canales$red · v${BuildConfig.VERSION_NAME}" + (if (esAdmin) " · modo admin" else "") +
             if (servidor() == null) " · $origenLista" else ""
     }
 

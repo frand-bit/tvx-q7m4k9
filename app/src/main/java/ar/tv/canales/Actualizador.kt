@@ -73,6 +73,15 @@ object Actualizador {
                     Toast.makeText(act, "No se pudo descargar la actualización", Toast.LENGTH_LONG).show()
                     return@runOnUiThread
                 }
+                if (!mismaFirma(act, apk)) {
+                    AlertDialog.Builder(act, android.R.style.Theme_Material_Dialog_Alert)
+                        .setTitle("No se puede actualizar encima")
+                        .setMessage("Esta app se instaló desde una versión vieja con otra firma.\n\n" +
+                            "Desinstalala una sola vez e instalá la nueva con Downloader:\n$BASE/CanalesAR.apk\n\n" +
+                            "Desde esa vez, las actualizaciones se instalan solas desde acá.")
+                        .setPositiveButton("Entendido", null).show()
+                    return@runOnUiThread
+                }
                 val uri = if (Build.VERSION.SDK_INT >= 24)
                     FileProvider.getUriForFile(act, "${act.packageName}.archivos", apk)
                 else Uri.fromFile(apk)
@@ -83,6 +92,17 @@ object Actualizador {
                 )
             }
         }.start()
+    }
+
+    /** Android solo deja actualizar si la version nueva esta firmada con la misma clave que la instalada. */
+    @Suppress("DEPRECATION")
+    private fun mismaFirma(act: Activity, apk: File): Boolean = try {
+        val pm = act.packageManager
+        val nueva = pm.getPackageArchiveInfo(apk.path, android.content.pm.PackageManager.GET_SIGNATURES)?.signatures
+        val actual = pm.getPackageInfo(act.packageName, android.content.pm.PackageManager.GET_SIGNATURES).signatures
+        nueva == null || actual == null || nueva.map { it.toCharsString() }.toSet() == actual.map { it.toCharsString() }.toSet()
+    } catch (e: Exception) {
+        true  // si no se puede comprobar, se intenta igual
     }
 
     private fun abrir(url: String): HttpURLConnection {
