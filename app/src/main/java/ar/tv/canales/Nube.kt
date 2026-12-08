@@ -18,7 +18,7 @@ object Nube {
     private const val RAIZ = "canalesar-0b88a21b0ca7b97c"
 
     /** Servidor que viene en el APK; el admin lo puede cambiar desde la app. */
-    const val SERVIDOR_DEF = ""
+    const val SERVIDOR_DEF = "https://canales-576dc-default-rtdb.firebaseio.com"
 
     fun pedir(servidor: String, ruta: String, metodo: String, cuerpo: String? = null): String {
         val base = servidor.trim().trimEnd('/') + "/" + RAIZ

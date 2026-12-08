@@ -18,6 +18,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Probar servidor de las teles (Firebase)
+        continue-on-error: true
+        run: |
+          base=$(grep -o 'https://[^"]*firebaseio.com' app/src/main/java/ar/tv/canales/Nube.kt)
+          raiz=$(grep -o 'canalesar-[0-9a-f]*' app/src/main/java/ar/tv/canales/Nube.kt)
+          echo "Lectura:";   curl -s -w " [%{http_code}]\n" "$base/$raiz/prueba.json"
+          echo "Escritura:"; curl -s -w " [%{http_code}]\n" -X PUT -d '"ok"' "$base/$raiz/prueba.json"
+          echo "Borrado:";   curl -s -w " [%{http_code}]\n" -X DELETE "$base/$raiz/prueba.json"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
