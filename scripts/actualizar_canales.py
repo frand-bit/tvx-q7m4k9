@@ -97,6 +97,7 @@ GRUPOS = [
     ("Noticias", re.compile(r"^(tn|c5n|a24|canal 26|cr[oó]nica( tv)?|ln\+|ip noticias|\+perfil)$", re.I)),
     ("Aire", re.compile(r"^(telefe|el trece|am[eé]rica( tv)?|tv p[uú]blica|el nueve|net tv|telemax|tierram[ií]a( tv)?)$", re.I)),
     ("Deportes", re.compile(r"^(deportv)$", re.I)),
+    ("Radios", re.compile(r"^(red 92)$", re.I)),
     ("Música", re.compile(r"^(music ?top|radio latina( tv)?)$", re.I)),
 ]
 # Telefe Buenos Aires no tiene senal publica oficial: estas pasan la misma programacion nacional.
@@ -220,12 +221,24 @@ def bajar(url, e, limite=200_000):
         return r.geturl(), r.read(limite).decode("utf-8", "ignore")
 
 
+def es_audio(e):
+    h = {"User-Agent": e["ua"] or UA_DEF}
+    try:
+        with urllib.request.urlopen(urllib.request.Request(e["url"], headers=h), timeout=15) as r:
+            return (r.headers.get("Content-Type") or "").lower().startswith(("audio/", "application/ogg"))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def probar(e):
     """OK si la playlist HLS (y su primera variante) tiene segmentos que responden."""
     t0 = time.monotonic()
     try:
         final, cuerpo = bajar(e["url"], e)
         if "#EXTM3U" not in cuerpo:
+            if es_audio(e):  # radio en vivo (Icecast/Shoutcast): alcanza con que mande audio
+                e["demora"] = time.monotonic() - t0
+                return e, True, "OK"
             return e, False, "no es HLS: " + re.sub(r"\s+", " ", cuerpo[:60])
         # Resolucion mas alta que ofrece la señal (para poner primero la de mejor calidad)
         altos = [int(m) for m in re.findall(r"RESOLUTION=\d+x(\d+)", cuerpo)]

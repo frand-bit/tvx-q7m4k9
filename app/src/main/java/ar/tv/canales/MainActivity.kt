@@ -51,9 +51,10 @@ class MainActivity : Activity() {
         private const val NOTICIAS = "Noticias"
         private const val MUSICA = "Música"
         private const val DEPORTES = "Deportes"
+        private const val RADIOS = "Radios"
         private const val MIS = "Mis canales"
         private const val ADMIN = "⚙ Admin"
-        private val GRUPOS = listOf(AIRE, NOTICIAS, DEPORTES, MUSICA, MIS)
+        private val GRUPOS = listOf(AIRE, NOTICIAS, DEPORTES, MUSICA, RADIOS, MIS)
         private val CATEGORIAS = listOf(FAVORITOS, TODOS) + GRUPOS + ADMIN
         private const val CLAVE_ADMIN = "321"
         private const val PIN = "1234"
@@ -747,7 +748,12 @@ class MainActivity : Activity() {
                 when (state) {
                     Player.STATE_READY -> {
                         handler.removeCallbacks(senalLenta)
-                        espera.animate().alpha(0f).setDuration(250).withEndAction { espera.visibility = View.GONE }.start()
+                        if (p.videoFormat == null) {
+                            // Radio: no hay imagen, se muestra un cartel en vez de la pantalla negra
+                            mostrarEstadoVideo("📻  ${actual?.nombre.orEmpty()}\nRadio en vivo")
+                        } else {
+                            espera.animate().alpha(0f).setDuration(250).withEndAction { espera.visibility = View.GONE }.start()
+                        }
                         vivo.visibility = View.VISIBLE
                         if (pantallaCompleta) mostrarInfo(textoCanal(), 3000)
                     }
@@ -1044,6 +1050,7 @@ class MainActivity : Activity() {
                 NOTICIAS -> "📰  $cat"
                 MUSICA -> "🎵  $cat"
                 DEPORTES -> "⚽  $cat"
+                RADIOS -> "📻  $cat"
                 MIS -> "✚  $cat"
                 else -> cat
             }
