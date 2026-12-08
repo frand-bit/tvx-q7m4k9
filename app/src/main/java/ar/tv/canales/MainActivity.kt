@@ -90,6 +90,11 @@ class MainActivity : Activity() {
     private lateinit var completa: View
     private lateinit var video: PlayerView
     private lateinit var info: TextView
+    private lateinit var barraInfo: View
+    private lateinit var logoInfo: TextView
+    private lateinit var logoPrevia: TextView
+    private lateinit var espera: View
+    private lateinit var cargando: View
     private lateinit var bloqueo: View
     private lateinit var panel: ViewGroup
     private lateinit var avisoBloqueo: View
@@ -117,7 +122,9 @@ class MainActivity : Activity() {
         val canal = actual?.canal
         if (canal != null && fuente + 1 < canal.fuentes.size && player?.playbackState != Player.STATE_READY) probarSiguienteFuente()
     }
-    private val ocultarInfo = Runnable { info.visibility = View.GONE }
+    private val ocultarInfo = Runnable {
+        barraInfo.animate().alpha(0f).translationY(40f).setDuration(250).withEndAction { barraInfo.visibility = View.GONE }.start()
+    }
     private val prefs by lazy { getSharedPreferences("canales", MODE_PRIVATE) }
 
     private val adaptadorCats = AdaptadorCategorias()
@@ -137,6 +144,13 @@ class MainActivity : Activity() {
         completa = findViewById(R.id.completa)
         video = findViewById(R.id.video)
         info = findViewById(R.id.info)
+        barraInfo = findViewById(R.id.barraInfo)
+        logoInfo = findViewById(R.id.logoInfo)
+        logoPrevia = findViewById(R.id.logoPrevia)
+        espera = findViewById(R.id.espera)
+        cargando = findViewById(R.id.cargando)
+        // Bordes redondeados reales en la vista previa
+        findViewById<View>(R.id.marco).clipToOutline = true
         bloqueo = findViewById(R.id.bloqueo)
         panel = findViewById(R.id.panel)
         // Mientras esta el PIN, la lista de atras no puede tomar el foco.
@@ -174,7 +188,8 @@ class MainActivity : Activity() {
 
     // ---------- PIN ----------
 
-    private val bloqueado get() = bloqueo.visibility == View.VISIBLE
+    private var pinPendiente = true
+    private val bloqueado get() = pinPendiente
 
     private fun armarTeclado() {
         val teclado = findViewById<GridLayout>(R.id.teclado)
@@ -189,6 +204,7 @@ class MainActivity : Activity() {
                 isFocusable = true
                 isClickable = true
                 setOnClickListener { teclaPin(t) }
+                setOnFocusChangeListener { v, foco -> zoom(v, foco, 1.12f) }
             }
             val lp = GridLayout.LayoutParams().apply {
                 width = (64 * d).toInt(); height = (64 * d).toInt()
@@ -214,12 +230,26 @@ class MainActivity : Activity() {
                 pinPuntos.text = "○".repeat(PIN.length)
                 pinTitulo.text = "PIN incorrecto, probá de nuevo"
                 pinTitulo.setTextColor(0xFFE57373.toInt())
+                temblar(pinPuntos)
             }
         }
     }
 
+    private fun temblar(v: View) {
+        val d = resources.displayMetrics.density * 10
+        v.animate().translationX(d).setDuration(50).withEndAction {
+            v.animate().translationX(-d).setDuration(70).withEndAction {
+                v.animate().translationX(d / 2).setDuration(60).withEndAction {
+                    v.animate().translationX(0f).setDuration(50).start()
+                }.start()
+            }.start()
+        }.start()
+    }
+
     private fun desbloquear() {
-        bloqueo.visibility = View.GONE
+        pinPendiente = false
+        // Se desvanece la pantalla del PIN
+        bloqueo.animate().alpha(0f).setDuration(300).withEndAction { bloqueo.visibility = View.GONE; bloqueo.alpha = 1f }.start()
         panel.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
         sincronizar()
         Actualizador.buscar(this)
@@ -655,6 +685,8 @@ class MainActivity : Activity() {
         if (bloqueado) return
         nombre.text = item.nombre
         detalle.text = descripcion(item)
+        pintarLogo(logoPrevia, item.nombre)
+        logoPrevia.visibility = View.VISIBLE
         // Espera un instante: si el usuario sigue bajando rapido no arranca cada canal.
         previaPendiente?.let { handler.removeCallbacks(it) }
         if (item === actual) return
@@ -710,7 +742,7 @@ class MainActivity : Activity() {
                 when (state) {
                     Player.STATE_READY -> {
                         handler.removeCallbacks(senalLenta)
-                        estadoVideo.visibility = View.GONE
+                        espera.animate().alpha(0f).setDuration(250).withEndAction { espera.visibility = View.GONE }.start()
                         vivo.visibility = View.VISIBLE
                         if (pantallaCompleta) mostrarInfo(textoCanal(), 3000)
                     }
@@ -775,6 +807,44 @@ class MainActivity : Activity() {
             "\nCalidad: " + (if (calidadMaxima) "máxima" else "automática") + "   (◄ para cambiar)"
     }
 
+    // ---------- Logos ----------
+
+    /** Color propio para los canales conocidos; el resto, uno fijo segun el nombre. */
+    private val COLOR_CANAL = mapOf(
+        "tn" to 0xFF1E5FB4.toInt(), "a24" to 0xFFE0532A.toInt(), "cronica" to 0xFFD32F2F.toInt(),
+        "canal 26" to 0xFF2952A3.toInt(), "+perfil" to 0xFFC62828.toInt(), "america" to 0xFFB71C1C.toInt(),
+        "el trece" to 0xFFEF7D00.toInt(), "telefe" to 0xFF1976D2.toInt(), "tv publica" to 0xFF3E8ED0.toInt(),
+        "net tv" to 0xFFF57C00.toInt(), "telemax" to 0xFF6A3FB5.toInt(), "ln+" to 0xFF0D47A1.toInt(),
+    )
+
+    private fun colorDe(nombre: String): Int {
+        val base = java.text.Normalizer.normalize(nombre.substringBefore(" (").lowercase(), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "").removeSuffix(" tv").trim()
+        COLOR_CANAL.entries.firstOrNull { base == it.key || base.startsWith(it.key + " ") }?.let { return it.value }
+        return COLORES[base.hashCode().mod(COLORES.size)]
+    }
+
+    /** Circulo con degradado y las iniciales del canal. */
+    private fun pintarLogo(v: TextView, nombre: String) {
+        val c = colorDe(nombre)
+        v.text = iniciales(nombre)
+        v.background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(aclarar(c), c),
+        ).apply { shape = GradientDrawable.OVAL }
+    }
+
+    private fun aclarar(c: Int): Int {
+        fun m(x: Int) = (x + (255 - x) * 0.35).toInt().coerceAtMost(255)
+        return (0xFF shl 24) or (m(c shr 16 and 0xFF) shl 16) or (m(c shr 8 and 0xFF) shl 8) or m(c and 0xFF)
+    }
+
+    /** Agranda un poco lo que tiene el foco (estilo TV). */
+    private fun zoom(v: View, foco: Boolean, escala: Float = 1.04f) {
+        v.animate().scaleX(if (foco) escala else 1f).scaleY(if (foco) escala else 1f)
+            .translationZ(if (foco) 8f else 0f).setDuration(150).start()
+    }
+
     // ---------- Calidad ----------
 
     /** Maxima: siempre la mejor resolucion que ofrece la señal. Automatica: se adapta a la conexion. */
@@ -797,6 +867,12 @@ class MainActivity : Activity() {
     private fun mostrarEstadoVideo(texto: String) {
         estadoVideo.text = texto
         estadoVideo.visibility = View.VISIBLE
+        cargando.visibility = if (texto.endsWith("…") || texto.contains("Conectando")) View.VISIBLE else View.GONE
+        if (espera.visibility != View.VISIBLE) {
+            espera.alpha = 0f
+            espera.visibility = View.VISIBLE
+            espera.animate().alpha(1f).setDuration(200).start()
+        }
     }
 
     // ---------- Pantalla completa ----------
@@ -832,7 +908,13 @@ class MainActivity : Activity() {
     private fun mostrarInfo(texto: String, ms: Long) {
         handler.removeCallbacks(ocultarInfo)
         info.text = texto
-        info.visibility = View.VISIBLE
+        actual?.let { pintarLogo(logoInfo, it.nombre) }
+        if (barraInfo.visibility != View.VISIBLE) {
+            barraInfo.alpha = 0f
+            barraInfo.translationY = 40f
+            barraInfo.visibility = View.VISIBLE
+        }
+        barraInfo.animate().alpha(1f).translationY(0f).setDuration(220).start()
         if (ms > 0) handler.postDelayed(ocultarInfo, ms)
     }
 
@@ -913,10 +995,22 @@ class MainActivity : Activity() {
 
         override fun onBindViewHolder(h: VH, pos: Int) {
             val cat = CATEGORIAS[pos]
-            h.t.text = if (cat == FAVORITOS) "★ $cat" else cat
+            h.t.text = when (cat) {
+                FAVORITOS -> "★  $cat"
+                TODOS -> "☰  $cat"
+                AIRE -> "📡  $cat"
+                NOTICIAS -> "📰  $cat"
+                MIS -> "✚  $cat"
+                else -> cat
+            }
             h.t.isSelected = cat == categoria
+            h.t.setTextColor(if (h.t.isFocused) 0xFF0A111D.toInt() else 0xFFF2F5F8.toInt())
             // Como pestañas: al pasar por encima ya se filtra la lista.
-            h.t.setOnFocusChangeListener { _, foco -> if (foco && cat != categoria && cat != ADMIN) filtrar(cat) }
+            h.t.setOnFocusChangeListener { v, foco ->
+                zoom(v, foco, 1.06f)
+                (v as TextView).setTextColor(if (foco) 0xFF0A111D.toInt() else 0xFFF2F5F8.toInt())
+                if (foco && cat != categoria && cat != ADMIN) filtrar(cat)
+            }
             h.t.setOnClickListener {
                 if (cat == ADMIN) return@setOnClickListener pedirAdmin()
                 if (cat != categoria) filtrar(cat)
@@ -943,18 +1037,18 @@ class MainActivity : Activity() {
             val item = visibles[pos]
             h.numero.text = (pos + 1).toString()
             h.nombre.text = item.nombre
-            h.logo.text = iniciales(item.nombre)
-            h.logo.background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(COLORES[item.nombre.substringBefore(" (").lowercase().hashCode().mod(COLORES.size)])
-            }
-            h.detalle.text = if (item === actual) "● Reproduciendo" else item.categoria
+            pintarLogo(h.logo, item.nombre)
+            if (!h.itemView.isFocused) { h.itemView.scaleX = 1f; h.itemView.scaleY = 1f; h.itemView.translationZ = 0f }
+            h.detalle.text = if (item === actual) "● En vivo ahora" else item.categoria
             h.detalle.setTextColor(if (item === actual) 0xFF74ACDF.toInt() else 0xFF9AA8B8.toInt())
             h.estrella.visibility = if (item.nombre in favoritos) View.VISIBLE else View.GONE
             h.itemView.isActivated = item === actual
 
             fun itemActual() = h.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let { visibles[it] }
-            h.itemView.setOnFocusChangeListener { _, foco -> if (foco) itemActual()?.let { alEnfocar(it) } }
+            h.itemView.setOnFocusChangeListener { v, foco ->
+                zoom(v, foco, 1.03f)
+                if (foco) itemActual()?.let { alEnfocar(it) }
+            }
             h.itemView.setOnClickListener { itemActual()?.let { alElegir(it) } }
             h.itemView.setOnLongClickListener { itemActual()?.let { alternarFavorito(it) }; true }
         }

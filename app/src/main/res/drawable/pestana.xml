@@ -3,20 +3,21 @@
     <item android:state_focused="true">
         <shape>
             <solid android:color="@color/celeste" />
-            <corners android:radius="18dp" />
+            <corners android:radius="22dp" />
         </shape>
     </item>
     <item android:state_selected="true">
         <shape>
-            <solid android:color="#FF2B4A6B" />
+            <solid android:color="#FF22385A" />
             <stroke android:width="2dp" android:color="@color/celeste" />
-            <corners android:radius="18dp" />
+            <corners android:radius="22dp" />
         </shape>
     </item>
     <item>
         <shape>
-            <solid android:color="@color/tarjeta" />
-            <corners android:radius="18dp" />
+            <solid android:color="#CC141F31" />
+            <stroke android:width="1dp" android:color="@color/borde" />
+            <corners android:radius="22dp" />
         </shape>
     </item>
 </selector>

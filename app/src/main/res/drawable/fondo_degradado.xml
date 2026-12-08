@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <gradient
-        android:angle="315"
-        android:endColor="#FF0A1018"
-        android:startColor="#FF16283F"
-        android:type="linear" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient android:angle="300" android:startColor="#FF13243D" android:centerColor="#FF0B1524" android:endColor="#FF070C15" />
+        </shape>
+    </item>
+    <!-- Brillo celeste arriba a la izquierda -->
+    <item>
+        <shape>
+            <gradient android:type="radial" android:centerX="0.1" android:centerY="0.0" android:gradientRadius="900"
+                android:startColor="#3374ACDF" android:endColor="#0074ACDF" />
+        </shape>
+    </item>
+</layer-list>

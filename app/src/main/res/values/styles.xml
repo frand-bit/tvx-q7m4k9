@@ -3,10 +3,35 @@
         <item name="android:windowBackground">@color/fondo</item>
         <item name="android:colorAccent">@color/celeste</item>
     </style>
-    <color name="fondo">#FF0E1621</color>
-    <color name="tarjeta">#FF1C2836</color>
+    <color name="fondo">#FF0A111D</color>
+    <color name="tarjeta">#FF141F31</color>
+    <color name="tarjeta2">#FF1C2A42</color>
+    <color name="borde">#FF26364F</color>
     <color name="celeste">#FF74ACDF</color>
     <color name="texto">#FFF2F5F8</color>
     <color name="sol">#FFF6B40E</color>
-    <color name="tenue">#FF9AA8B8</color>
+    <color name="tenue">#FF8C9AB0</color>
+    <color name="rojo">#FFE53935</color>
+
+    <!-- Botoncito con el nombre de una tecla del control -->
+    <style name="Tecla">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">6dp</item>
+        <item name="android:background">@drawable/chip</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
+        <item name="android:textColor">@color/texto</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TeclaTexto">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">22dp</item>
+        <item name="android:textColor">@color/tenue</item>
+        <item name="android:textSize">13sp</item>
+    </style>
 </resources>
