@@ -71,3 +71,29 @@ https://stream.arcast.com.ar/c7nq/ngrp:c7nq_all/playlist.m3u8
 https://nd106.republicaservers.com:4433/hls/canal2misioness/index.m3u8
 #EXTINF:-1 tvg-id="Canal9Televida.ar",Canal 9 Televida
 https://unlimited1-buenosaires.dps.live/televidaar/televidaar.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+https://g1.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/a24-100056_720p.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/playlist.m3u8?sense=true
+#EXTINF:-1 tvg-id="A24.ar",A24
+https://g3.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8?sense=true
+#EXTINF:-1 tvg-id="Canal26.ar",Canal 26
+https://live-edge01.telecentro.net.ar/live/c26.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="Canal26.ar",Canal 26
+https://live-edge01.telecentro.net.ar/live/26hd-720/playlist.m3u8
+#EXTINF:-1 tvg-id="Telemax.ar",Telemax
+https://live-edge01.telecentro.net.ar/live/tlx.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="Telemax.ar",Telemax
+https://live-edge01.telecentro.net.ar/live/tlxhd-720/playlist.m3u8
+#EXTINF:-1 tvg-id="CronicaTV.ar",Crónica TV
+https://live-edge01.telecentro.net.ar/live/cronica.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="TierramiaTV.ar",Tierramía TV
+https://stream-gtlc.telecentro.net.ar/hls/tierramiahls/main.m3u8
+#EXTINF:-1 tvg-id="MusicTop.ar",Music Top
+https://stream-gtlc.telecentro.net.ar/hls/musictophls/main.m3u8
+#EXTINF:-1 tvg-id="MusicTop.ar",Music Top
+https://live-edge01.telecentro.net.ar/live/musictop.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="RadioLatinaTV.ar",Radio Latina TV
+https://stream-gtlc.telecentro.net.ar/hls/radiolatinahls/main.m3u8
+#EXTINF:-1 tvg-id="RadioLatinaTV.ar",Radio Latina TV
+https://live-edge01.telecentro.net.ar/live/rltn.smil/playlist.m3u8

@@ -95,7 +95,8 @@ ARG_GRUPO = re.compile(r"argent|\barg\b|nacional|provincia|aire|abierta", re.I)
 # y las repetidoras de Telefe del interior (pasan la programacion de Telefe).
 GRUPOS = [
     ("Noticias", re.compile(r"^(tn|c5n|a24|canal 26|cr[oó]nica( tv)?|ln\+|ip noticias|\+perfil)$", re.I)),
-    ("Aire", re.compile(r"^(telefe|el trece|am[eé]rica( tv)?|tv p[uú]blica|el nueve|net tv|telemax)$", re.I)),
+    ("Aire", re.compile(r"^(telefe|el trece|am[eé]rica( tv)?|tv p[uú]blica|el nueve|net tv|telemax|tierram[ií]a( tv)?)$", re.I)),
+    ("Música", re.compile(r"^(music ?top|radio latina( tv)?)$", re.I)),
 ]
 # Telefe Buenos Aires no tiene senal publica oficial: estas pasan la misma programacion nacional.
 REPETIDORAS_TELEFE = [
@@ -193,9 +194,9 @@ def motivo_exclusion(e):
         return "token"
     if PAGO.search(nombre):
         return "cable/pago"
-    if EXTRANJ.search(nombre):
+    if EXTRANJ.search(nombre) and not e.get("oficial"):
         return "extranjero"
-    if MUSICA.search(nombre):
+    if MUSICA.search(nombre) and not e.get("oficial"):
         return "radio/musica"
     if GRANDES.search(nombre) and not OFICIAL.search(h):
         return "canal grande fuera de servidor oficial"

@@ -47,9 +47,10 @@ class MainActivity : Activity() {
         private const val TODOS = "Todos"
         private const val AIRE = "Aire"
         private const val NOTICIAS = "Noticias"
+        private const val MUSICA = "Música"
         private const val MIS = "Mis canales"
         private const val ADMIN = "⚙ Admin"
-        private val GRUPOS = listOf(AIRE, NOTICIAS, MIS)
+        private val GRUPOS = listOf(AIRE, NOTICIAS, MUSICA, MIS)
         private val CATEGORIAS = listOf(FAVORITOS, TODOS) + GRUPOS + ADMIN
         private const val CLAVE_ADMIN = "321"
         private const val PIN = "1234"
@@ -815,7 +816,8 @@ class MainActivity : Activity() {
         "tn" to 0xFF1E5FB4.toInt(), "a24" to 0xFFE0532A.toInt(), "cronica" to 0xFFD32F2F.toInt(),
         "canal 26" to 0xFF2952A3.toInt(), "+perfil" to 0xFFC62828.toInt(), "america" to 0xFFB71C1C.toInt(),
         "el trece" to 0xFFEF7D00.toInt(), "telefe" to 0xFF1976D2.toInt(), "tv publica" to 0xFF3E8ED0.toInt(),
-        "net tv" to 0xFFF57C00.toInt(), "telemax" to 0xFF6A3FB5.toInt(), "ln+" to 0xFF0D47A1.toInt(),
+        "net tv" to 0xFFF57C00.toInt(), "music top" to 0xFFE91E63.toInt(), "tierramia" to 0xFF43A047.toInt(),
+        "radio latina" to 0xFFFF6F00.toInt(), "telemax" to 0xFF6A3FB5.toInt(), "ln+" to 0xFF0D47A1.toInt(),
     )
 
     private fun colorDe(nombre: String): Int {
@@ -1001,6 +1003,7 @@ class MainActivity : Activity() {
                 TODOS -> "☰  $cat"
                 AIRE -> "📡  $cat"
                 NOTICIAS -> "📰  $cat"
+                MUSICA -> "🎵  $cat"
                 MIS -> "✚  $cat"
                 else -> cat
             }
