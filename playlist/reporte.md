@@ -1,4 +1,4 @@
-# Reporte de canales (2026-12-08 20:24 UTC)
+# Reporte de canales (2026-12-08 21:22 UTC)
 
 - Fuentes: 16 (0 con error)
 - Streams unicos: 736
@@ -23,14 +23,14 @@
 | Canal 26 | Noticias | `https://live-edge01.telecentro.net.ar/live/smil:c26.smil/playlist.m3u8` | oficial, posible bloqueo fuera de Argentina |
 | Canal 26 | Noticias | `https://live-edge01.telecentro.net.ar/live/c26.smil/playlist.m3u8` | oficial, posible bloqueo fuera de Argentina |
 | Canal 26 | Noticias | `https://live-edge01.telecentro.net.ar/live/26hd-720/playlist.m3u8` | oficial, posible bloqueo fuera de Argentina |
-| Continental | Radios | `https://frontend.radiohdvivo.com/continental/live` |  |
+| Continental | Radios | `https://frontend.radiohdvivo.com/continental/live` | oficial, posible bloqueo fuera de Argentina |
 | Crónica TV | Noticias | `https://g1.vxral-hor.transport.edge-access.net/a14/ngrp:cronicatv_video1-100044_all/playlist.m3u8` |  |
 | Crónica TV | Noticias | `https://live-edge01.telecentro.net.ar/live/smil:cronica.smil/playlist.m3u8` | oficial, posible bloqueo fuera de Argentina |
 | Crónica TV | Noticias | `https://live-edge01.telecentro.net.ar/live/cronica.smil/playlist.m3u8` | oficial, posible bloqueo fuera de Argentina |
 | D Sports Radio | Radios | `https://playerservices.streamtheworld.com/api/livestream-redirect/DSPORTSRADIOAAC_SC` |  |
 | El Trece | Aire | `http://livetrx01.vodgc.net/eltrecetv/index.m3u8` |  |
-| El Trece | Aire | `https://live-01-02-eltrece.vodgc.net/eltrecetv/index.m3u8` |  |
 | El Trece (1080p) | Aire | `https://livetrx01.vodgc.net/eltrecetv/index.m3u8` |  |
+| El trece | Aire | `https://live-01-02-eltrece.vodgc.net/eltrecetv/tracks-v3a1/mono.m3u8` |  |
 | La 100 | Radios | `https://playerservices.streamtheworld.com/api/livestream-redirect/FM999_56.mp3` |  |
 | La 100 | Radios | `http://buecrplb01.cienradios.com.ar/la100.aac` | oficial, posible bloqueo fuera de Argentina |
 | La 990 | Radios | `https://playerservices.streamtheworld.com/api/livestream-redirect/AM990AAC.aac` |  |
@@ -71,9 +71,9 @@
 | Tierramia TV | Aire | `http://stream-gtlc.telecentro.net.ar/hls/tierramiahls/main.m3u8` |  |
 | Tierramía TV | Aire | `https://stream-gtlc.telecentro.net.ar/hls/tierramiahls/main.m3u8` |  |
 | TN | Noticias | `https://live-01-01-tn.vodgc.net/TN_DAI_Beta/index.m3u8` |  |
+| TV Pública | Aire | `https://g1.proy-slo.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8` |  |
 | TV Pública | Aire | `https://g3.proy-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8` |  |
 | TV Pública | Aire | `https://g5.mc-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8` |  |
-| TV Pública | Aire | `https://g1.proy-slo.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8` |  |
 | TV Pública | Aire | `https://g2.vxral-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8` |  |
 | Urbana Play | Radios | `https://cdn.instream.audio:9660/stream` | oficial, posible bloqueo fuera de Argentina |
 | Vale | Radios | `https://vale.stweb.tv/vale/live/chunks.m3u8` |  |
@@ -155,8 +155,8 @@
 | DeporTV | HTTP Error 404: Not Found |
 | DeporTV | HTTP Error 404: Not Found |
 | DeporTV | HTTP Error 404: Not Found |
-| El Trece | no es HLS:        n0 W ;n"P-#qC]M @4S&=8gv﫤L {ƭ/g/κ$#lQMc՜qe |
-| El trece | no es HLS:        n0 9v6r BnD ѨOAx8gv+LÄ5xf3Z/e*[՜̲t./L/Y   |
+| El Trece | URL can't contain control characters. '/eltrecetv/tracks-v4a1/n0\x10E\x06[&H\x12 |
+| El Trece | no es HLS:        n0EN`%YEY$ V["VPAe5GΙڭv2 /llղ7֭o }ږ][-3X~on |
 | Infobae FM | HTTP Error 404: Not Found |
 | IP Noticias | <urlopen error [Errno -5] No address associated with hostname> |
 | LN+ | <urlopen error [Errno -5] No address associated with hostname> |
