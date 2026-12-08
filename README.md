@@ -42,6 +42,7 @@ al pasar por un canal se empieza a ver solo.
 | OK | Pantalla completa | Mostrar el nombre del canal |
 | Mantener OK | Agregar / quitar de ★ Favoritos | — |
 | ► | Probar otra señal del mismo canal | Probar otra señal |
+| ◄ | — | Calidad: máxima ↔ automática |
 | Atrás | Salir | Volver a la lista |
 
 Al abrir la app pide el PIN (1234); se puede escribir con las flechas y OK o con los números del control.

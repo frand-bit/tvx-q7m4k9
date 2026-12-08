@@ -29,6 +29,7 @@ import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -694,9 +695,12 @@ class MainActivity : Activity() {
     private fun asegurarPlayer(): ExoPlayer = player ?: ExoPlayer.Builder(this)
         // Arranca a reproducir con 1 s de buffer en vez de 2,5 s: los canales cargan mas rapido.
         .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(8_000, 30_000, 1_000, 2_000).build())
+        // Arranca suponiendo buena conexion (8 Mbps): asi no empieza en la calidad mas baja.
+        .setBandwidthMeter(DefaultBandwidthMeter.Builder(this).setInitialBitrateEstimate(8_000_000L).build())
         .build().also { p ->
         player = p
         (if (pantallaCompleta) video else previa).player = p
+        aplicarCalidad(p)
         p.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) = probarSiguienteFuente()
             override fun onPlaybackStateChanged(state: Int) {
@@ -762,7 +766,29 @@ class MainActivity : Activity() {
         val item = actual ?: return ""
         val n = visibles.indexOf(item) + 1
         val f = item.canal.fuentes.size
-        return "$n. ${item.nombre}" + if (f > 1) "  ·  señal ${fuente + 1}/$f" else ""
+        val alto = player?.videoSize?.height ?: 0
+        val res = if (alto > 0) "  ·  ${alto}p" else ""
+        return "$n. ${item.nombre}" + (if (f > 1) "  ·  señal ${fuente + 1}/$f" else "") + res +
+            "\nCalidad: " + (if (calidadMaxima) "máxima" else "automática") + "   (◄ para cambiar)"
+    }
+
+    // ---------- Calidad ----------
+
+    /** Maxima: siempre la mejor resolucion que ofrece la señal. Automatica: se adapta a la conexion. */
+    private var calidadMaxima: Boolean
+        get() = prefs.getBoolean("calidad_maxima", true)
+        set(v) { prefs.edit().putBoolean("calidad_maxima", v).apply() }
+
+    private fun aplicarCalidad(p: ExoPlayer) {
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+            .setForceHighestSupportedBitrate(calidadMaxima)
+            .build()
+    }
+
+    private fun cambiarCalidad() {
+        calidadMaxima = !calidadMaxima
+        player?.let { aplicarCalidad(it) }
+        mostrarInfo(textoCanal(), 4000)
     }
 
     private fun mostrarEstadoVideo(texto: String) {
@@ -833,8 +859,9 @@ class MainActivity : Activity() {
                 KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> { if (abajo) cambiarCanal(+1); return true }
                 KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> { if (abajo) cambiarCanal(-1); return true }
                 KeyEvent.KEYCODE_DPAD_RIGHT -> { if (abajo) otraSenal(); return true }
-                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_INFO,
-                KeyEvent.KEYCODE_DPAD_LEFT -> { if (abajo) mostrarInfo(textoCanal(), 3000); return true }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_INFO ->
+                    { if (abajo) mostrarInfo(textoCanal(), 4000); return true }
+                KeyEvent.KEYCODE_DPAD_LEFT -> { if (abajo) cambiarCalidad(); return true }
             }
             return super.dispatchKeyEvent(event)
         }
