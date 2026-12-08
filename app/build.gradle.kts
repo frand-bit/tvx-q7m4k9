@@ -8,7 +8,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "ar.tv.canales"
+        applicationId = "ar.tv.canalesar"
         minSdk = 21
         targetSdk = 35
         // Cada compilacion de GitHub sube el numero: la app compara con version.json para actualizarse.
