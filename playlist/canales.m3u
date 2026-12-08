@@ -38,11 +38,11 @@ https://live-edge01.telecentro.net.ar/live/cronica.smil/playlist.m3u8
 https://playerservices.streamtheworld.com/api/livestream-redirect/DSPORTSRADIOAAC_SC
 #EXTINF:-1 tvg-id="Canal.13.de.Argentina.(El.Trece).ar" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/argentina/eltrece-ar.png?raw=true" group-title="Aire",El Trece
 http://livetrx01.vodgc.net/eltrecetv/index.m3u8
-#EXTINF:-1 tvg-id="ElTrece.ar" group-title="Aire",El Trece
-https://live-01-02-eltrece.vodgc.net/eltrecetv/index.m3u8
 #EXTINF:-1 tvg-id="ElTrece.ar@SD" group-title="Aire",El Trece (1080p)
 #EXTVLCOPT:http-referrer=https://vodgc.net
 https://livetrx01.vodgc.net/eltrecetv/index.m3u8
+#EXTINF:-1 group-title="Aire",El trece
+https://live-01-02-eltrece.vodgc.net/eltrecetv/tracks-v3a1/mono.m3u8
 #EXTINF:-1 tvg-id="La100.ar" group-title="Radios",La 100
 https://playerservices.streamtheworld.com/api/livestream-redirect/FM999_56.mp3
 #EXTINF:-1 tvg-id="La100.ar" group-title="Radios",La 100
@@ -124,11 +124,11 @@ https://stream-gtlc.telecentro.net.ar/hls/tierramiahls/main.m3u8
 #EXTINF:-1 tvg-id="TN.ar" group-title="Noticias",TN
 https://live-01-01-tn.vodgc.net/TN_DAI_Beta/index.m3u8
 #EXTINF:-1 tvg-id="TelevisionPublica.ar" group-title="Aire",TV Pública
+https://g1.proy-slo.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
+#EXTINF:-1 tvg-id="TelevisionPublica.ar" group-title="Aire",TV Pública
 https://g3.proy-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
 #EXTINF:-1 tvg-id="TelevisionPublica.ar" group-title="Aire",TV Pública
 https://g5.mc-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
-#EXTINF:-1 tvg-id="TelevisionPublica.ar" group-title="Aire",TV Pública
-https://g1.proy-slo.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
 #EXTINF:-1 tvg-id="TelevisionPublica.ar" group-title="Aire",TV Pública
 https://g2.vxral-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
 #EXTINF:-1 tvg-id="UrbanaPlay.ar" group-title="Radios",Urbana Play
