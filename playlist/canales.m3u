@@ -3,11 +3,6 @@
 https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/perfiltv/livestream2/chunks.m3u8
 #EXTINF:-1 tvg-id="0964" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/6/60/%2BPerfil_Logo_2026.png" group-title="Noticias",+Perfil
 https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="ar0016" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/A24_%282025%29.svg/3840px-A24_%282025%29.svg.png" group-title="Noticias",A24
-https://g3.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8?sense=true
-#EXTINF:-1 tvg-id="A24.ar@SD" group-title="Noticias",A24 (720p)
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, como Gecko) Chrome/112.0.0.0 Mobile Safari/537.36
-https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/playlist.m3u8?sense=true
 #EXTINF:-1 tvg-id="AmericaTV.ar" group-title="Aire",America TV
 https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_540p.m3u8
 #EXTINF:-1 tvg-id="AmericaTV.ar@SD" group-title="Aire",America TV (720p)
@@ -17,15 +12,27 @@ https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8
 https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8
 #EXTINF:-1 tvg-id="Canal26.ar" group-title="Noticias",Canal 26
 https://live-edge01.telecentro.net.ar/live/smil:c26.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="Canal26.ar" group-title="Noticias",Canal 26
+https://live-edge01.telecentro.net.ar/live/c26.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="Canal26.ar" group-title="Noticias",Canal 26
+https://live-edge01.telecentro.net.ar/live/26hd-720/playlist.m3u8
 #EXTINF:-1 tvg-id="CronicaTV.ar" group-title="Noticias",Crónica TV
 https://g1.vxral-hor.transport.edge-access.net/a14/ngrp:cronicatv_video1-100044_all/playlist.m3u8
 #EXTINF:-1 tvg-id="CronicaTV.ar" group-title="Noticias",Crónica TV
 https://live-edge01.telecentro.net.ar/live/smil:cronica.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="CronicaTV.ar" group-title="Noticias",Crónica TV
+https://live-edge01.telecentro.net.ar/live/cronica.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="ElTrece.ar" group-title="Aire",El Trece
+https://live-01-02-eltrece.vodgc.net/eltrecetv/index.m3u8
 #EXTINF:-1 tvg-id="Canal.13.de.Argentina.(El.Trece).ar" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/argentina/eltrece-ar.png?raw=true" group-title="Aire",El Trece
 http://livetrx01.vodgc.net/eltrecetv/index.m3u8
 #EXTINF:-1 tvg-id="ElTrece.ar@SD" group-title="Aire",El Trece (1080p)
 #EXTVLCOPT:http-referrer=https://vodgc.net
 https://livetrx01.vodgc.net/eltrecetv/index.m3u8
+#EXTINF:-1 tvg-id="MusicTop.ar" group-title="Música",Music Top
+https://stream-gtlc.telecentro.net.ar/hls/musictophls/main.m3u8
+#EXTINF:-1 tvg-id="MusicTop.ar" group-title="Música",Music Top
+https://live-edge01.telecentro.net.ar/live/musictop.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/a/a5/Net_TV_logo.png" group-title="Aire",Net TV
 https://unlimited1-us.dps.live/nettv/nettv.smil/nettv/livestream2/chunks.m3u8
 #EXTINF:-1 tvg-id="ar0006" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/a/a5/Net_TV_logo.png" group-title="Aire",Net TV
@@ -36,19 +43,31 @@ https://unlimited1-us.dps.live/nettv/nettv.smil/playlist.m3u8
 https://unlimited1-buenosaires.dps.live/nettv/nettv.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="NETTV.ar@SD" group-title="Aire",NET TV (720p)
 https://unlimited6-cl.dps.live/nettv/nettv.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="RadioLatinaTV.ar" group-title="Música",Radio Latina TV
+https://stream-gtlc.telecentro.net.ar/hls/radiolatinahls/main.m3u8
+#EXTINF:-1 tvg-id="RadioLatinaTV.ar" group-title="Música",Radio Latina TV
+https://live-edge01.telecentro.net.ar/live/rltn.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="TelefeTucuman.ar@SD" group-title="Aire",Telefe (señal Tucumán)
 https://g2.mc-hor.transport.edge-access.net/a05/ngrp:elochotv-100168_all/Playlist.m3u8?sense=true
 #EXTINF:-1 tvg-id="Canal9Televida.ar" group-title="Aire",Telefe (señal Mendoza)
 https://unlimited1-buenosaires.dps.live/televidaar/televidaar.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="Telemax.ar" group-title="Aire",Telemax
 https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8
+#EXTINF:-1 tvg-id="Telemax.ar" group-title="Aire",Telemax
+https://live-edge01.telecentro.net.ar/live/tlx.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="Telemax.ar" group-title="Aire",Telemax
+https://live-edge01.telecentro.net.ar/live/tlxhd-720/playlist.m3u8
+#EXTINF:-1 tvg-id="TierraMiaTV.ar" tvg-logo="https://telechancho.github.io/tvlogos/TierramiaTV.jpg" group-title="Aire",Tierramia TV
+http://stream-gtlc.telecentro.net.ar/hls/tierramiahls/main.m3u8
+#EXTINF:-1 tvg-id="TierraMia.ar" group-title="Aire",Tierramía TV
+https://stream-gtlc.telecentro.net.ar/hls/tierramiahls/main.m3u8
 #EXTINF:-1 tvg-id="TN.ar" group-title="Noticias",TN
 https://live-01-01-tn.vodgc.net/TN_DAI_Beta/index.m3u8
 #EXTINF:-1 tvg-id="TelevisionPublica.ar" group-title="Aire",TV Pública
 https://g2.vxral-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
 #EXTINF:-1 tvg-id="TelevisionPublica.ar" group-title="Aire",TV Pública
-https://g5.mc-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
-#EXTINF:-1 tvg-id="TelevisionPublica.ar" group-title="Aire",TV Pública
 https://g3.proy-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
+#EXTINF:-1 tvg-id="TelevisionPublica.ar" group-title="Aire",TV Pública
+https://g5.mc-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
 #EXTINF:-1 tvg-id="TelevisionPublica.ar" group-title="Aire",TV Pública
 https://g1.proy-slo.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
