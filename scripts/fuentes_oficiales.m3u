@@ -97,3 +97,154 @@ https://live-edge01.telecentro.net.ar/live/musictop.smil/playlist.m3u8
 https://stream-gtlc.telecentro.net.ar/hls/radiolatinahls/main.m3u8
 #EXTINF:-1 tvg-id="RadioLatinaTV.ar",Radio Latina TV
 https://live-edge01.telecentro.net.ar/live/rltn.smil/playlist.m3u8
+# A24: el reproductor oficial (edge-apps) pide este Referer; se prueban los nodos y gana el que responda
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.proy-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.proy-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.vxral-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.proy-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.proy-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.vxral-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g3.proy-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g3.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g3.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g3.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g3.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g3.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g3.proy-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g3.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g3.vxral-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g3.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g4.proy-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g4.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g4.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g4.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g4.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g4.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g4.proy-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g4.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g4.vxral-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g4.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.proy-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.proy-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.vxral-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
