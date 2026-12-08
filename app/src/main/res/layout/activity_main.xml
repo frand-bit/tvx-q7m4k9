@@ -471,7 +471,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Poné tu nombre o el de esta tele (ej. Francisco, Living, Pieza)"
+                android:text="Poné tu nombre o el de esta tele (ej. Living, Pieza)"
                 android:textColor="@color/tenue"
                 android:textSize="15sp" />
 
