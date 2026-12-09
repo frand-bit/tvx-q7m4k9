@@ -591,25 +591,59 @@ class MainActivity : Activity() {
     private fun menuAdmin() {
         dialogo().setTitle("Administrador")
             .setItems(arrayOf(
-                "➕  Agregar canal", "🗑  Borrar canal", "↺  Restaurar canales borrados",
+                "➕  Agregar canal", "🗑  Borrar canal", "📋  Ver canales con links", "↺  Restaurar canales borrados",
                 "📺  Dispositivos", "🌐  Conectar teles (servidor)", "🔗  Lista compartida (.m3u)",
                 "⬆  Buscar actualización (versión ${BuildConfig.VERSION_NAME})", "Salir del modo admin",
             )) { _, i ->
                 when (i) {
                     0 -> agregarCanal()
                     1 -> borrarCanal()
-                    2 -> {
+                    2 -> verLinks()
+                    3 -> {
                         prefs.edit().remove("borrados").remove("pend_borr").apply()
                         subir("borrados", "DELETE")
                         actualizarLista("Canales restaurados")
                     }
-                    3 -> menuDispositivos()
-                    4 -> conectarTeles()
-                    5 -> listaCompartida()
-                    6 -> Actualizador.buscar(this, avisarSiNoHay = true)
-                    7 -> { esAdmin = false; armarTodos() }
+                    4 -> menuDispositivos()
+                    5 -> conectarTeles()
+                    6 -> listaCompartida()
+                    7 -> Actualizador.buscar(this, avisarSiNoHay = true)
+                    8 -> { esAdmin = false; armarTodos() }
                 }
             }.show()
+    }
+
+    /** Canales que agrego el admin (a mano o con una lista .m3u): ver su link y copiarlo. */
+    private fun verLinks() {
+        val borrados = borrados()
+        val canales = (propios().map { (n, u, g) -> Canal(n, g, listOf(Fuente(u, null, null))) } +
+            Canales.compartidos.filter { it.nombre !in borrados })
+            .filter { it.fuentes.isNotEmpty() }.sortedBy { it.nombre.lowercase() }
+        if (canales.isEmpty()) {
+            Toast.makeText(this, "Todavía no agregaste canales", Toast.LENGTH_LONG).show(); return
+        }
+        dialogo().setTitle("Canales agregados (${canales.size})")
+            .setItems(canales.map { "${it.nombre}   ·  ${it.grupo ?: MIS}" }.toTypedArray()) { _, i -> mostrarLink(canales[i]) }
+            .setNegativeButton("Cerrar", null).show()
+    }
+
+    private fun mostrarLink(c: Canal) {
+        val links = c.fuentes.map { it.url }
+        val texto = TextView(this).apply {
+            text = links.joinToString("\n\n")
+            setTextIsSelectable(true)
+            textSize = 15f
+            setTextColor(0xFFFFFFFF.toInt())
+            setPadding(48, 24, 48, 8)
+        }
+        dialogo().setTitle(c.nombre).setView(texto)
+            .setPositiveButton("📋 Copiar") { _, _ ->
+                val cb = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                cb.setPrimaryClip(android.content.ClipData.newPlainText(c.nombre, links.joinToString("\n")))
+                Toast.makeText(this, "Link de ${c.nombre} copiado al portapapeles", Toast.LENGTH_SHORT).show()
+            }
+            .setNeutralButton("Volver") { _, _ -> verLinks() }
+            .setNegativeButton("Cerrar", null).show()
     }
 
     private fun agregarCanal() {
