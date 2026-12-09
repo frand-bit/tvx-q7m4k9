@@ -43,7 +43,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName(if (claveFirma.isNullOrEmpty()) "debug" else "canales")
+            signingConfig = signingConfigs.getByName(if (claveFirma.isNullOrEmpty() || System.getenv("FIRMA_PRUEBA") == "1") "debug" else "canales")
         }
     }
 
