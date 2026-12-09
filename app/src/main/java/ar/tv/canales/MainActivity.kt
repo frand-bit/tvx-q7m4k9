@@ -826,14 +826,32 @@ class MainActivity : Activity() {
         .setBandwidthMeter(DefaultBandwidthMeter.Builder(this).setInitialBitrateEstimate(8_000_000L).build())
         .build().also { p ->
         player = p
+        p.setWakeMode(C.WAKE_MODE_NETWORK)  // que el Wi-Fi no se duerma mientras suena
         (if (pantallaCompleta) video else previa).player = p
         aplicarCalidad(p)
         p.addListener(object : Player.Listener {
-            override fun onPlayerError(error: PlaybackException) = probarSiguienteFuente()
+            override fun onPlayerError(error: PlaybackException) {
+                if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                    p.seekToDefaultPosition(); p.prepare(); return
+                }
+                // Si ya estaba sonando y se corto (la radio/canal cerro la conexion), se reconecta a la misma señal
+                if (yaSono) reconectar() else probarSiguienteFuente()
+            }
+
+            // Mientras suena algo la pantalla no se apaga (si se apaga, Android frena la app y se corta el audio)
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (isPlaying) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+
             override fun onPlaybackStateChanged(state: Int) {
                 when (state) {
+                    Player.STATE_ENDED -> reconectar()  // en vivo nunca "termina": se corto la conexion
                     Player.STATE_READY -> {
                         handler.removeCallbacks(senalLenta)
+                        yaSono = true
+                        reintentos = 0
+                        handler.removeCallbacks(trabado)
                         if (p.videoFormat == null) {
                             // Radio: no hay imagen, se muestra un cartel en vez de la pantalla negra
                             mostrarEstadoVideo("📻  ${actual?.nombre.orEmpty()}\nRadio en vivo")
@@ -843,16 +861,41 @@ class MainActivity : Activity() {
                         vivo.visibility = View.VISIBLE
                         if (pantallaCompleta) mostrarInfo(textoCanal(), 3000)
                     }
-                    Player.STATE_BUFFERING -> if (!p.isPlaying) mostrarEstadoVideo("Cargando…")
+                    Player.STATE_BUFFERING -> {
+                        if (!p.isPlaying) mostrarEstadoVideo("Cargando…")
+                        // Si estaba sonando y queda trabado cargando, se reconecta
+                        if (yaSono) { handler.removeCallbacks(trabado); handler.postDelayed(trabado, 12_000) }
+                    }
                     else -> {}
                 }
             }
         })
     }
 
-    private fun reproducir() {
+    private var yaSono = false
+    private var reintentos = 0
+    private var reconectando = false
+    private val reconexion = Runnable { reproducir(reintento = true) }
+    private val trabado = Runnable { if (player?.playbackState == Player.STATE_BUFFERING) reconectar() }
+
+    /** Vuelve a conectar la misma señal (hasta 5 veces seguidas); si no se recupera, pasa a la siguiente. */
+    private fun reconectar() {
+        if (actual == null || reconectando) return
+        reconectando = true
+        if (reintentos >= 5) { probarSiguienteFuente(); return }
+        reintentos++
+        mostrarEstadoVideo("Reconectando…")
+        handler.postDelayed(reconexion, 1_000L * reintentos)
+    }
+
+    private fun reproducir(reintento: Boolean = false) {
         val canal = actual?.canal ?: return
         val p = asegurarPlayer()
+        handler.removeCallbacks(reconexion)
+        handler.removeCallbacks(trabado)
+        reconectando = false
+        yaSono = false
+        if (!reintento) reintentos = 0
         val f = canal.fuentes[fuente]
         val http = DefaultHttpDataSource.Factory()
             .setUserAgent(f.userAgent ?: UA_DEF)
@@ -1100,6 +1143,9 @@ class MainActivity : Activity() {
         super.onStop()
         handler.removeCallbacks(ciclo)
         handler.removeCallbacks(senalLenta)
+        handler.removeCallbacks(reconexion)
+        handler.removeCallbacks(trabado)
+        reconectando = false
         player?.release()
         player = null
     }
