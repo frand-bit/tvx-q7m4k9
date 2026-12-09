@@ -42,27 +42,33 @@ jobs:
           # Sin la firma fija el APK no se instala encima de la version anterior ("No se instalo la app"): mejor no publicar.
           [ -n "$FIRMA_CLAVE" ] || { echo "::error::Falta el secret FIRMA_CLAVE"; exit 1; }
           chmod +x gradlew && ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk CanalesAR.apk
+          # Version para celular (otro identificador): se instala aunque el telefono tenga restos de una instalacion vieja
+          SUFIJO_ID=.cel NOMBRE_APK=CanalesAR-celular.apk ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk CanalesAR-celular.apk
       - name: Verificar firma del APK
         continue-on-error: true
         run: |
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$bt/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
-          "$bt/aapt" dump badging app/build/outputs/apk/release/app-release.apk | head -5
+          for f in CanalesAR.apk CanalesAR-celular.apk; do
+            "$bt/apksigner" verify --print-certs "$f" | head -3
+            "$bt/aapt" dump badging "$f" | head -2
+          done
       - name: Renombrar y version.json
         run: |
-          cp app/build/outputs/apk/release/app-release.apk CanalesAR.apk
           echo "{\"version\": ${GITHUB_RUN_NUMBER}}" > version.json
       - uses: actions/upload-artifact@v4
         with:
           name: CanalesAR-apk
-          path: CanalesAR.apk
+          path: CanalesAR*.apk
       - name: Publicar en Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ultima
           name: Canales AR (ultima version)
-          body: Descarga CanalesAR.apk e instalalo en tu Android TV / Google TV / Fire TV.
+          body: CanalesAR.apk para la tele (Android TV / Google TV / Fire TV) y CanalesAR-celular.apk para el celular.
           files: |
             CanalesAR.apk
+            CanalesAR-celular.apk
             version.json
           make_latest: true

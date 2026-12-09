@@ -9,6 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "ar.tv.canalesar"
+        // Version de celular: otro identificador (Android la trata como una app nueva) y su propio APK para actualizarse.
+        System.getenv("SUFIJO_ID")?.takeIf { it.isNotBlank() }?.let { applicationIdSuffix = it }
         minSdk = 21
         targetSdk = 35
         // Cada compilacion de GitHub sube el numero: la app compara con version.json para actualizarse.
@@ -19,6 +21,7 @@ android {
         fun campo(nombre: String, valor: String?) = buildConfigField("String", nombre, "\"${valor ?: ""}\"")
         campo("SERVIDOR_TELES", System.getenv("SERVIDOR_TELES"))
         campo("RAIZ_TELES", System.getenv("RAIZ_TELES"))
+        campo("APK", System.getenv("NOMBRE_APK") ?: "CanalesAR.apk")
         campo("REPO", System.getenv("GITHUB_REPOSITORY") ?: "frand-bit/prueba")
     }
 

@@ -84,7 +84,7 @@ object Actualizador {
             val dir = if (Build.VERSION.SDK_INT >= 24) act.cacheDir else (act.externalCacheDir ?: act.cacheDir)
             val apk = File(dir, "actualizacion.apk")
             val ok = try {
-                bajarArchivo("$BASE/CanalesAR.apk", apk)
+                bajarArchivo("$BASE/${BuildConfig.APK}", apk)
                 true
             } catch (e: Exception) {
                 false
@@ -98,7 +98,7 @@ object Actualizador {
                     AlertDialog.Builder(act, android.R.style.Theme_Material_Dialog_Alert)
                         .setTitle("No se puede actualizar encima")
                         .setMessage("Esta app se instaló desde una versión vieja con otra firma.\n\n" +
-                            "Desinstalala una sola vez e instalá la nueva con Downloader:\n$BASE/CanalesAR.apk\n\n" +
+                            "Desinstalala una sola vez e instalá la nueva con Downloader:\n$BASE/${BuildConfig.APK}\n\n" +
                             "Desde esa vez, las actualizaciones se instalan solas desde acá.")
                         .setPositiveButton("Entendido", null).show()
                     return@runOnUiThread
