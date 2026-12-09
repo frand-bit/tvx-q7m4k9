@@ -3,6 +3,76 @@
 https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/3wZdPwN.png" tvg-id="MasPerfil.ar" group-title="Noticias",+Perfil
 https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/perfiltv/livestream2/chunks.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g3.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g3.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g4.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g4.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g3.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g4.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g4.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+https://g3.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8?sense=true
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g4.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/playlist.m3u8?sense=true
 #EXTINF:-1 tvg-id="AmericaTV.ar@SD" group-title="Aire",America TV (720p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, como Gecko) Chrome/112.0.0.0 Mobile Safari/537.36
 https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8
@@ -12,12 +82,6 @@ https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_540p.m3u8
 https://playerservices.streamtheworld.com/api/livestream-redirect/ASPEN.mp3
 #EXTINF:-1 tvg-id="Aspen.ar" group-title="Radios",Aspen
 https://playerservices.streamtheworld.com/api/livestream-redirect/ASPENAAC_SC
-#EXTINF:-1 tvg-id="Blue.ar" group-title="Radios",Blue
-https://playerservices.streamtheworld.com/api/livestream-redirect/BLUE_FM_100_7AAC.aac
-#EXTINF:-1 tvg-id="Cadena3.ar" group-title="Radios",Cadena 3
-https://liveradio.mediainbox.net/radio3.mp3
-#EXTINF:-1 tvg-id="Cadena3.ar" group-title="Radios",Cadena 3
-https://playerservices.streamtheworld.com/api/livestream-redirect/AM700.mp3
 #EXTINF:-1 tvg-id="Canal26.ar" group-title="Noticias",Canal 26
 https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8
 #EXTINF:-1 tvg-id="Canal26.ar" group-title="Noticias",Canal 26
@@ -26,31 +90,25 @@ https://live-edge01.telecentro.net.ar/live/smil:c26.smil/playlist.m3u8
 https://live-edge01.telecentro.net.ar/live/c26.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="Canal26.ar" group-title="Noticias",Canal 26
 https://live-edge01.telecentro.net.ar/live/26hd-720/playlist.m3u8
-#EXTINF:-1 tvg-id="Continental.ar" group-title="Radios",Continental
-https://frontend.radiohdvivo.com/continental/live
 #EXTINF:-1 tvg-id="CronicaTV.ar" group-title="Noticias",Crónica TV
 https://g1.vxral-hor.transport.edge-access.net/a14/ngrp:cronicatv_video1-100044_all/playlist.m3u8
 #EXTINF:-1 tvg-id="CronicaTV.ar" group-title="Noticias",Crónica TV
 https://live-edge01.telecentro.net.ar/live/smil:cronica.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="CronicaTV.ar" group-title="Noticias",Crónica TV
 https://live-edge01.telecentro.net.ar/live/cronica.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="DSportsRadio.ar" group-title="Radios",D Sports Radio
-https://playerservices.streamtheworld.com/api/livestream-redirect/DSPORTSRADIOAAC_SC
 #EXTINF:-1 tvg-id="Canal.13.de.Argentina.(El.Trece).ar" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/argentina/eltrece-ar.png?raw=true" group-title="Aire",El Trece
 http://livetrx01.vodgc.net/eltrecetv/index.m3u8
+#EXTINF:-1 tvg-id="ElTrece.ar" group-title="Aire",El Trece
+https://live-01-02-eltrece.vodgc.net/eltrecetv/index.m3u8
 #EXTINF:-1 tvg-id="ElTrece.ar@SD" group-title="Aire",El Trece (1080p)
 #EXTVLCOPT:http-referrer=https://vodgc.net
 https://livetrx01.vodgc.net/eltrecetv/index.m3u8
-#EXTINF:-1 group-title="Aire",El trece
-https://live-01-02-eltrece.vodgc.net/eltrecetv/tracks-v3a1/mono.m3u8
 #EXTINF:-1 tvg-id="La100.ar" group-title="Radios",La 100
 https://playerservices.streamtheworld.com/api/livestream-redirect/FM999_56.mp3
 #EXTINF:-1 tvg-id="La100.ar" group-title="Radios",La 100
+https://playerservices.streamtheworld.com/api/livestream-redirect/FM999_56AAC.aac
+#EXTINF:-1 tvg-id="La100.ar" group-title="Radios",La 100
 http://buecrplb01.cienradios.com.ar/la100.aac
-#EXTINF:-1 tvg-id="La990.ar" group-title="Radios",La 990
-https://playerservices.streamtheworld.com/api/livestream-redirect/AM990AAC.aac
-#EXTINF:-1 tvg-id="LaRed.ar" group-title="Radios",La Red
-https://playerservices.streamtheworld.com/api/livestream-redirect/LA_RED_AM910AAC.aac
 #EXTINF:-1 tvg-id="Los40.ar" group-title="Radios",Los 40
 https://radios.solumedia.com:6158/stream
 #EXTINF:-1 tvg-id="Mega.ar" group-title="Radios",Mega
@@ -63,8 +121,6 @@ https://playerservices.streamtheworld.com/api/livestream-redirect/METRO.mp3
 https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_ADP.m3u8
 #EXTINF:-1 tvg-id="Metro.ar" group-title="Radios",Metro
 http://mp3.metroaudio1.stream.avstreaming.net:7200/metro
-#EXTINF:-1 tvg-id="MuchaRadio.ar" group-title="Radios",Mucha Radio
-https://playerservices.streamtheworld.com/api/livestream-redirect/MUCHA_RADIO.mp3
 #EXTINF:-1 tvg-id="MusicTop.ar" group-title="Música",Music Top
 https://stream-gtlc.telecentro.net.ar/hls/musictophls/main.m3u8
 #EXTINF:-1 tvg-id="MusicTop.ar" group-title="Música",Music Top
@@ -79,14 +135,16 @@ https://unlimited6-cl.dps.live/nettv/nettv.smil/playlist.m3u8
 https://unlimited1-us.dps.live/nettv/nettv.smil/nettv/livestream1/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/a/a5/Net_TV_logo.png" group-title="Aire",Net TV
 https://unlimited1-us.dps.live/nettv/nettv.smil/nettv/livestream2/chunks.m3u8
-#EXTINF:-1 tvg-id="Pop.ar" group-title="Radios",Pop
-https://popradio.stweb.tv/popradio/live/chunks.m3u8
-#EXTINF:-1 tvg-id="Pop.ar" group-title="Radios",Pop
-https://popradio.stweb.tv/popradio/live/playlist.m3u8
 #EXTINF:-1 tvg-id="Radio10.ar" group-title="Radios",Radio 10
 https://radio10.stweb.tv/radio10/live/chunks.m3u8
 #EXTINF:-1 tvg-id="Radio10.ar" group-title="Radios",Radio 10
 https://radio10.stweb.tv/radio10/live/playlist.m3u8
+#EXTINF:-1 tvg-id="RadioDisney.ar" group-title="Radios",Radio Disney
+https://playerservices.streamtheworld.com/api/livestream-redirect/DISNEY_ARG_BA_SC
+#EXTINF:-1 tvg-id="RadioDisney.ar" group-title="Radios",Radio Disney
+https://playerservices.streamtheworld.com/api/livestream-redirect/DISNEY_ARG_BA.mp3
+#EXTINF:-1 tvg-id="RadioDisney.ar" group-title="Radios",Radio Disney
+https://playerservices.streamtheworld.com/api/livestream-redirect/DISNEY_ARG_BAAAC.aac
 #EXTINF:-1 tvg-id="RadioDisney.ar" group-title="Radios",Radio Disney
 https://playerservices.streamtheworld.com/api/livestream-redirect/DISNEY_ARG_BA_ADP.m3u8
 #EXTINF:-1 tvg-id="RadioLatinaTV.ar" group-title="Música",Radio Latina TV
@@ -94,15 +152,11 @@ https://stream-gtlc.telecentro.net.ar/hls/radiolatinahls/main.m3u8
 #EXTINF:-1 tvg-id="RadioLatinaTV.ar" group-title="Música",Radio Latina TV
 https://live-edge01.telecentro.net.ar/live/rltn.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="RadioMitre.ar" group-title="Radios",Radio Mitre
+https://playerservices.streamtheworld.com/api/livestream-redirect/AM790_56.mp3
+#EXTINF:-1 tvg-id="RadioMitre.ar" group-title="Radios",Radio Mitre
 https://playerservices.streamtheworld.com/api/livestream-redirect/AM790_56AAC.aac
-#EXTINF:-1 tvg-id="RadioNacional.ar" group-title="Radios",Radio Nacional
-https://sa.mp3.icecast.magma.edge-access.net/sc_rad1
-#EXTINF:-1 tvg-id="RadioUno.ar" group-title="Radios",Radio Uno
-https://playerservices.streamtheworld.com/api/livestream-redirect/UNOAAC.aac
 #EXTINF:-1 tvg-id="Red92.ar" group-title="Radios",Red 92
 https://radios.solumedia.com/6426/stream
-#EXTINF:-1 tvg-id="Rivadavia.ar" group-title="Radios",Rivadavia
-https://playerservices.streamtheworld.com/api/livestream-redirect/RIVADAVIAAAC.aac
 #EXTINF:-1 tvg-id="RockPop.ar" group-title="Radios",Rock & Pop
 https://playerservices.streamtheworld.com/api/livestream-redirect/ROCKANDPOP_SC
 #EXTINF:-1 tvg-id="RockPop.ar" group-title="Radios",Rock & Pop
@@ -131,11 +185,3 @@ https://g3.proy-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-2000
 https://g5.mc-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
 #EXTINF:-1 tvg-id="TelevisionPublica.ar" group-title="Aire",TV Pública
 https://g2.vxral-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
-#EXTINF:-1 tvg-id="UrbanaPlay.ar" group-title="Radios",Urbana Play
-https://cdn.instream.audio:9660/stream
-#EXTINF:-1 tvg-id="Vale.ar" group-title="Radios",Vale
-https://vale.stweb.tv/vale/live/chunks.m3u8
-#EXTINF:-1 tvg-id="Vale.ar" group-title="Radios",Vale
-https://vale.stweb.tv/vale/live/playlist.m3u8
-#EXTINF:-1 tvg-id="Vorterix.ar" group-title="Radios",Vorterix
-https://ice2.edge-apps.net/radio1_high-20057.audio
