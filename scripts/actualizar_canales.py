@@ -97,7 +97,7 @@ GRUPOS = [
     ("Noticias", re.compile(r"^(tn|c5n|a24|canal 26|cr[oó]nica( tv)?|ln\+|ip noticias|\+perfil)$", re.I)),
     ("Aire", re.compile(r"^(telefe|el trece|am[eé]rica( tv)?|tv p[uú]blica|el nueve|net tv|telemax|tierram[ií]a( tv)?)$", re.I)),
     ("Deportes", re.compile(r"^(deportv)$", re.I)),
-    ("Radios", re.compile(r"^(red 92|radio disney|los 40|radio mitre|la 100|cadena 3|aspen|metro|rock & pop|radio nacional|radio 10|continental|la red|mega|vale|blue|urbana play|pop|cnn radio|rivadavia|la 990|radio uno|infobae fm|vorterix|mucha radio|d sports radio)$", re.I)),
+    ("Radios", re.compile(r"^(red 92|radio disney|radio mitre|la 100|los 40|aspen|metro|rock & pop|radio 10|mega)$", re.I)),
     ("Música", re.compile(r"^(music ?top|radio latina( tv)?)$", re.I)),
 ]
 # Telefe Buenos Aires no tiene senal publica oficial: estas pasan la misma programacion nacional.
@@ -225,7 +225,9 @@ def es_audio(e):
     h = {"User-Agent": e["ua"] or UA_DEF}
     try:
         with urllib.request.urlopen(urllib.request.Request(e["url"], headers=h), timeout=15) as r:
-            return (r.headers.get("Content-Type") or "").lower().startswith(("audio/", "application/ogg"))
+            if not (r.headers.get("Content-Type") or "").lower().startswith(("audio/", "application/ogg")):
+                return False
+            return len(r.read(16_384)) >= 4096  # que de verdad este mandando sonido, no solo la cabecera
     except Exception:  # noqa: BLE001
         return False
 
