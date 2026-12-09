@@ -10,16 +10,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q imageio-ffmpeg && ln -s "$(python -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg && ffmpeg -version | head -1
-      - name: Escuchar cada radio 75 s
+      - name: Escuchar cada radio 120 s
         run: |
           awk '/group-title="Radios"/{n=$0; sub(/.*,/, "", n); getline u; print n "|" u}' playlist/canales.m3u > radios.txt
           cat radios.txt
           probar() {
             n="${1%%|*}"; u="${1#*|}"
             ini=$(date +%s)
-            timeout 100 ffmpeg -hide_banner -nostdin -loglevel error -user_agent "Mozilla/5.0" -i "$u" -t 75 -f null - 2> err.$$ ; rc=$?
+            # Escucha 120 s de reloj y cuenta cuanto audio llego (si la radio corta, llega menos)
+            timeout -s INT 120 ffmpeg -hide_banner -nostdin -user_agent "Mozilla/5.0" -i "$u" -f null - 2> err.$$ ; rc=$?
             dur=$(( $(date +%s) - ini ))
-            echo "$n | ${dur}s | rc=$rc | $u | $(head -c 200 err.$$ | tr '\n' ' ')"
+            audio=$(tr '\r' '\n' < err.$$ | grep -o 'time=[0-9:.]*' | tail -1)
+            echo "$n | reloj ${dur}s | audio $audio | rc=$rc | $u | $(grep -iE 'error|fail|end of file|reconnect' err.$$ | head -3 | tr '\n' ' ' | cut -c1-200)"
           }
           export -f probar
           tr '\n' '\0' < radios.txt | xargs -0 -P 30 -I{} bash -c 'probar "$@"' _ {} | sort
