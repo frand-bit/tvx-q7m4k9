@@ -171,6 +171,13 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.botonRegistro).setOnClickListener { registrar() }
         nombreDispositivo.setOnEditorActionListener { _, _, _ -> registrar(); true }
         if (prefs.getString("nombre", null) == null) mostrarRegistro()
+        // El admin le saco el PIN a esta tele: entra directo
+        if (prefs.getBoolean("sinPin", false)) {
+            pinPendiente = false
+            bloqueo.visibility = View.GONE
+            if (registro.visibility != View.VISIBLE) panel.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+            handler.post { Actualizador.buscar(this) }
+        }
 
         favoritos += prefs.getStringSet("favoritos", emptySet()).orEmpty()
         categoria = prefs.getString("categoria", TODOS)?.takeIf { it in CATEGORIAS } ?: TODOS
@@ -401,6 +408,11 @@ class MainActivity : Activity() {
             adaptador.notifyDataSetChanged()
         } else armarTodos()
         bloqueadoPorAdmin(dispositivos.optJSONObject(idDispositivo)?.optBoolean("bloqueado") == true)
+        val sinPin = dispositivos.optJSONObject(idDispositivo)?.optBoolean("sinPin") == true
+        if (sinPin != prefs.getBoolean("sinPin", false)) prefs.edit().putBoolean("sinPin", sinPin).apply()
+        if (sinPin && pinPendiente) {
+            if (registro.visibility == View.VISIBLE) { pinPendiente = false; bloqueo.visibility = View.GONE } else desbloquear()
+        }
     }
 
     private fun bloqueadoPorAdmin(si: Boolean) {
@@ -472,7 +484,8 @@ class MainActivity : Activity() {
             }
             val viendo = d.optString("canal").takeIf { it.isNotEmpty() && min < 2 }?.let { " · viendo $it" }.orEmpty()
             (if (id == idDispositivo) "📍 " else "📺 ") + d.optString("nombre") + (if (id == idDispositivo) " (esta tele)" else "") +
-                "\n      $estado$viendo" + if (d.optBoolean("bloqueado")) " · 🔒 bloqueado" else ""
+                "\n      $estado$viendo" + (if (d.optBoolean("bloqueado")) " · 🔒 bloqueado" else "") +
+                (if (d.optBoolean("sinPin")) " · 🔑 sin PIN" else "")
         }
         dialogo().setTitle("Dispositivos (${ids.size})").setItems(textos.toTypedArray()) { _, i -> opcionesDispositivo(ids[i]) }.show()
     }
@@ -480,16 +493,25 @@ class MainActivity : Activity() {
     private fun opcionesDispositivo(id: String) {
         val d = dispositivos.optJSONObject(id) ?: return
         val bloq = d.optBoolean("bloqueado")
+        val sinPin = d.optBoolean("sinPin")
         val nombre = d.optString("nombre")
         dialogo().setTitle(nombre)
             .setItems(arrayOf(
                 if (bloq) "🔓  Desbloquear" else "🔒  Bloquear (no puede ver canales)",
+                if (sinPin) "🔑  Volver a pedir el PIN al entrar" else "🔑  Sacarle el PIN de entrada",
                 "✏  Cambiarle el nombre",
                 "🚫  Quitar dispositivo (vuelve a pedir el nombre)",
             )) { _, i ->
                 when (i) {
                     0 -> subir("dispositivos/$id", "PATCH", JSONObject().put("bloqueado", !bloq).toString())
                     1 -> {
+                        subir("dispositivos/$id", "PATCH", JSONObject().put("sinPin", !sinPin).toString())
+                        Toast.makeText(this, if (sinPin) "$nombre va a pedir el PIN la próxima vez que se abra"
+                            else "$nombre ya no pide PIN (se aplica en unos segundos)", Toast.LENGTH_LONG).show()
+                        sincronizar()
+                        return@setItems
+                    }
+                    2 -> {
                         val campoNombre = campo("Nombre", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
                         campoNombre.setText(nombre)
                         dialogo().setTitle("Nombre del dispositivo").setView(conMargen(campoNombre))
@@ -503,7 +525,7 @@ class MainActivity : Activity() {
                             }.setNegativeButton("Cancelar", null).show()
                         return@setItems
                     }
-                    2 -> {
+                    3 -> {
                         subir("dispositivos/$id", "DELETE")
                         subir("quitados/$id", "PUT", "true")
                     }
