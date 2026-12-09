@@ -32,7 +32,7 @@ android {
     val claveFirma = System.getenv("FIRMA_CLAVE")
     signingConfigs {
         create("canales") {
-            storeFile = file("firma.p12")
+            storeFile = file(System.getenv("FIRMA_ARCHIVO") ?: "firma.p12")  // el celular usa firma_celular.p12 (RSA 2048)
             storeType = "PKCS12"
             storePassword = claveFirma
             keyAlias = "canales"

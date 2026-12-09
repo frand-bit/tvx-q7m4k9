@@ -43,17 +43,14 @@ jobs:
           [ -n "$FIRMA_CLAVE" ] || { echo "::error::Falta el secret FIRMA_CLAVE"; exit 1; }
           chmod +x gradlew && ./gradlew --no-daemon assembleRelease
           cp app/build/outputs/apk/release/app-release.apk CanalesAR.apk
-          # Version para celular (otro identificador): se instala aunque el telefono tenga restos de una instalacion vieja
-          SUFIJO_ID=.cel NOMBRE_APK=CanalesAR-celular.apk ./gradlew --no-daemon assembleRelease
+          # Version para celular: otro identificador y su propia firma RSA 2048 (algunos celulares rechazan la de 3072 de la tele)
+          FIRMA_ARCHIVO=firma_celular.p12 SUFIJO_ID=.cel NOMBRE_APK=CanalesAR-celular.apk ./gradlew --no-daemon assembleRelease
           cp app/build/outputs/apk/release/app-release.apk CanalesAR-celular.apk
-          # Diagnostico: misma app con la firma de prueba de Android (para ver si el celular rechaza la firma fija)
-          FIRMA_PRUEBA=1 SUFIJO_ID=.prueba NOMBRE_APK=CanalesAR-prueba.apk ./gradlew --no-daemon assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk CanalesAR-prueba.apk
       - name: Verificar firma del APK
         continue-on-error: true
         run: |
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          for f in CanalesAR.apk CanalesAR-celular.apk CanalesAR-prueba.apk; do
+          for f in CanalesAR.apk CanalesAR-celular.apk; do
             "$bt/apksigner" verify --print-certs "$f" | head -3
             "$bt/aapt" dump badging "$f" | head -2
           done
@@ -73,6 +70,5 @@ jobs:
           files: |
             CanalesAR.apk
             CanalesAR-celular.apk
-            CanalesAR-prueba.apk
             version.json
           make_latest: true
