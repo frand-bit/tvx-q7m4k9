@@ -1,0 +1,24 @@
+name: Probar radios (escucha larga)
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/probar-radios.yml"]
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: Escuchar cada radio 75 s
+        run: |
+          awk '/group-title="Radios"/{n=$0; sub(/.*,/, "", n); getline u; print n "|" u}' playlist/canales.m3u > radios.txt
+          cat radios.txt
+          probar() {
+            n="${1%%|*}"; u="${1#*|}"
+            ini=$(date +%s)
+            timeout 100 ffmpeg -hide_banner -nostdin -loglevel error -user_agent "Mozilla/5.0" -i "$u" -t 75 -f null - 2> err.$$ ; rc=$?
+            dur=$(( $(date +%s) - ini ))
+            echo "$n | ${dur}s | rc=$rc | $u | $(head -c 200 err.$$ | tr '\n' ' ')"
+          }
+          export -f probar
+          tr '\n' '\0' < radios.txt | xargs -0 -P 30 -I{} bash -c 'probar "$@"' _ {} | sort
