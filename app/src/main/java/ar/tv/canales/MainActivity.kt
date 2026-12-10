@@ -183,8 +183,8 @@ class MainActivity : Activity() {
         prefs.edit().putString("cierre_visto", t).apply()
         handler.postDelayed({
             if (isFinishing) return@postDelayed
-            dialogo().setTitle("La app se cerró la última vez")
-                .setMessage("Sacale una foto a este cartel y mandásela a Claude para arreglarlo:\n\n" + t.take(900))
+            dialogo().setTitle("Error la última vez que se abrió la app")
+                .setMessage(t.take(900))
                 .setPositiveButton("Entendido", null).show()
         }, 1_500)
     }
