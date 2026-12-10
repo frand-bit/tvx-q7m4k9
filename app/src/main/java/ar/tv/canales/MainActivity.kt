@@ -54,16 +54,15 @@ class MainActivity : Activity() {
         private const val RADIOS = "Radios"
         private const val MIS = "Mis canales"
         private const val ADMIN = "⚙ Admin"
-        private val GRUPOS = listOf(AIRE, NOTICIAS, DEPORTES, MUSICA, RADIOS, MIS)
-        private val CATEGORIAS = listOf(FAVORITOS, TODOS) + GRUPOS + ADMIN
+        /** Categorias fijas; las que crea el admin se agregan antes de "Mis canales". */
+        private val GRUPOS_BASE = listOf(AIRE, NOTICIAS, DEPORTES, MUSICA, RADIOS)
+        private val ICONOS = listOf("⭐", "🎬", "⚽", "🏀", "📺", "🎵", "👶", "🍳", "🌎", "🔥", "📚", "🎮", "⛪", "🐾", "🚗", "💬")
         private const val CLAVE_ADMIN = "321"
         private const val PIN = "1234"
 
         /** Si una señal no arranca en este tiempo se prueba la siguiente del canal. */
         private const val ESPERA_SENAL_MS = 12_000L
 
-        /** La categoria viene en group-title de la lista; si falta, va a Aire. */
-        fun categoria(grupo: String?) = grupo?.takeIf { it in GRUPOS } ?: AIRE
 
         /** Colores para el circulo con las iniciales de cada canal. */
         private val COLORES = intArrayOf(
@@ -133,6 +132,36 @@ class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("canales", MODE_PRIVATE) }
 
     private val adaptadorCats = AdaptadorCategorias()
+
+    // ---------- Categorias creadas por el admin ----------
+
+    /** Categorias creadas por el admin: nombre -> icono (orden de creacion). */
+    private fun catsPropias(): List<Pair<String, String>> = try {
+        val a = JSONArray(prefs.getString("cats", "[]"))
+        (0 until a.length()).map { a.getJSONObject(it).let { o -> o.getString("n") to o.optString("i", "⭐") } }
+    } catch (e: Exception) { emptyList() }
+
+    private fun guardarCats(l: List<Pair<String, String>>) {
+        val a = JSONArray()
+        l.forEach { (n, i) -> a.put(JSONObject().put("n", n).put("i", i)) }
+        prefs.edit().putString("cats", a.toString()).apply()
+    }
+
+    /** Canal -> categoria elegida por el admin (pisa la que trae la lista). */
+    private fun asignados(): Map<String, String> = try {
+        val o = JSONObject(prefs.getString("asignados", "{}"))
+        o.keys().asSequence().associateWith { o.getString(it) }
+    } catch (e: Exception) { emptyMap() }
+
+    private fun guardarAsignados(m: Map<String, String>) {
+        prefs.edit().putString("asignados", JSONObject(m).toString()).apply()
+    }
+
+    private val grupos: List<String> get() = GRUPOS_BASE + catsPropias().map { it.first }.filter { it !in GRUPOS_BASE && it != MIS } + MIS
+    private val categorias: List<String> get() = listOf(FAVORITOS, TODOS) + grupos + ADMIN
+
+    /** La categoria viene en group-title de la lista; si falta, va a Aire. */
+    private fun categoria(grupo: String?) = grupo?.takeIf { it in grupos } ?: AIRE
     private val adaptador = AdaptadorCanales()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -180,7 +209,7 @@ class MainActivity : Activity() {
         }
 
         favoritos += prefs.getStringSet("favoritos", emptySet()).orEmpty()
-        categoria = prefs.getString("categoria", TODOS)?.takeIf { it in CATEGORIAS } ?: TODOS
+        categoria = prefs.getString("categoria", TODOS)?.takeIf { it in categorias } ?: TODOS
 
         listaCats.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         listaCats.adapter = adaptadorCats
@@ -289,10 +318,12 @@ class MainActivity : Activity() {
     /** Lista de la app = canales verificados - los borrados por el admin + los agregados por el admin. */
     private fun armarTodos() {
         val borrados = borrados()
+        val asig = asignados().filterValues { it in grupos }
         todos = (Canales.lista.filter { it.nombre !in borrados }.map { Item(it.nombre, categoria(it.grupo), it) } +
             propios().map { (n, u, g) -> Item(n, categoria(g), Canal(n, g, listOf(Fuente(u, null, null)))) } +
-            Canales.compartidos.filter { it.nombre !in borrados }.map { Item(it.nombre, it.grupo?.takeIf { g -> g in GRUPOS } ?: MIS, it) })
-            .sortedBy { GRUPOS.indexOf(it.categoria) }
+            Canales.compartidos.filter { it.nombre !in borrados }.map { Item(it.nombre, it.grupo?.takeIf { g -> g in grupos } ?: MIS, it) })
+            .map { if (it.nombre in asig) Item(it.nombre, asig.getValue(it.nombre), it.canal) else it }
+            .sortedBy { grupos.indexOf(it.categoria) }
         val tele = prefs.getString("nombre", null)?.let { "📺 $it · " }.orEmpty()
         val red = when {
             servidor() == null -> ""
@@ -407,6 +438,19 @@ class MainActivity : Activity() {
             recalcularVisibles()
             adaptador.notifyDataSetChanged()
         } else armarTodos()
+        // Categorias creadas y canales asignados (iguales en todas las teles)
+        val co = raiz.optJSONObject("categorias") ?: JSONObject()
+        val catsNube = co.keys().asSequence().mapNotNull { k -> co.optJSONObject(k)?.let { it.optString("n") to it.optString("i", "⭐") } }
+            .filter { it.first.isNotEmpty() }.sortedBy { it.first.lowercase() }.toList()
+        val ao = raiz.optJSONObject("asignados") ?: JSONObject()
+        val asigNube = ao.keys().asSequence().mapNotNull { k -> ao.optJSONObject(k)?.let { it.optString("n") to it.optString("c") } }
+            .filter { it.first.isNotEmpty() && it.second.isNotEmpty() }.toMap()
+        if (catsNube.toSet() != catsPropias().toSet() || asigNube != asignados()) {
+            val orden = catsPropias().map { it.first }
+            guardarCats(catsNube.sortedBy { orden.indexOf(it.first).let { i -> if (i < 0) Int.MAX_VALUE else i } })
+            guardarAsignados(asigNube)
+            categoriasCambiaron(null)
+        }
         bloqueadoPorAdmin(dispositivos.optJSONObject(idDispositivo)?.optBoolean("bloqueado") == true)
         val sinPin = dispositivos.optJSONObject(idDispositivo)?.optBoolean("sinPin") == true
         if (sinPin != prefs.getBoolean("sinPin", false)) prefs.edit().putBoolean("sinPin", sinPin).apply()
@@ -613,7 +657,7 @@ class MainActivity : Activity() {
     private fun menuAdmin() {
         dialogo().setTitle("Administrador")
             .setItems(arrayOf(
-                "➕  Agregar canal", "🗑  Borrar canal", "📋  Ver canales con links", "↺  Restaurar canales borrados",
+                "➕  Agregar canal", "🗑  Borrar canal", "📋  Ver canales con links", "🗂  Categorías", "↺  Restaurar canales borrados",
                 "📺  Dispositivos", "🌐  Conectar teles (servidor)", "🔗  Lista compartida (.m3u)",
                 "⬆  Buscar actualización (versión ${BuildConfig.VERSION_NAME})", "Salir del modo admin",
             )) { _, i ->
@@ -621,18 +665,163 @@ class MainActivity : Activity() {
                     0 -> agregarCanal()
                     1 -> borrarCanal()
                     2 -> verLinks()
-                    3 -> {
+                    3 -> menuCategorias()
+                    4 -> {
                         prefs.edit().remove("borrados").remove("pend_borr").apply()
                         subir("borrados", "DELETE")
                         actualizarLista("Canales restaurados")
                     }
-                    4 -> menuDispositivos()
-                    5 -> conectarTeles()
-                    6 -> listaCompartida()
-                    7 -> Actualizador.buscar(this, avisarSiNoHay = true)
-                    8 -> { esAdmin = false; armarTodos() }
+                    5 -> menuDispositivos()
+                    6 -> conectarTeles()
+                    7 -> listaCompartida()
+                    8 -> Actualizador.buscar(this, avisarSiNoHay = true)
+                    9 -> { esAdmin = false; armarTodos() }
                 }
             }.show()
+    }
+
+    // ---------- Categorias (admin) ----------
+
+    private fun menuCategorias() {
+        dialogo().setTitle("Categorías")
+            .setItems(arrayOf(
+                "➕  Crear categoría nueva",
+                "📥  Poner canales en una categoría",
+                "↩  Sacar canales de una categoría",
+                "🗑  Borrar una categoría que creé",
+            )) { _, i ->
+                when (i) {
+                    0 -> crearCategoria()
+                    1 -> elegirCategoria("¿A qué categoría van?") { cat -> ponerEnCategoria(cat) }
+                    2 -> elegirCategoria("¿De qué categoría los sacás?") { cat -> sacarDeCategoria(cat) }
+                    3 -> borrarCategoria()
+                }
+            }.setNegativeButton("Volver") { _, _ -> menuAdmin() }.show()
+    }
+
+    private fun elegirCategoria(titulo: String, alElegir: (String) -> Unit) {
+        val l = grupos
+        dialogo().setTitle(titulo).setItems(l.map { textoCategoria(it) }.toTypedArray()) { _, i -> alElegir(l[i]) }
+            .setNegativeButton("Volver") { _, _ -> menuCategorias() }.show()
+    }
+
+    private fun textoCategoria(cat: String) = when (cat) {
+        AIRE -> "📡  $cat"; NOTICIAS -> "📰  $cat"; MUSICA -> "🎵  $cat"; DEPORTES -> "⚽  $cat"
+        RADIOS -> "📻  $cat"; MIS -> "✚  $cat"
+        else -> catsPropias().find { it.first == cat }?.let { "${it.second}  $cat" } ?: cat
+    }
+
+    private fun crearCategoria() {
+        val nombre = campo("Nombre (ej. Películas, Infantiles)", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
+        dialogo().setTitle("Nueva categoría").setView(conMargen(nombre))
+            .setPositiveButton("Siguiente") { _, _ ->
+                val n = nombre.text.toString().trim()
+                when {
+                    n.isEmpty() -> Toast.makeText(this, "Escribí un nombre", Toast.LENGTH_SHORT).show()
+                    grupos.any { it.equals(n, true) } || n.equals(FAVORITOS, true) || n.equals(TODOS, true) ->
+                        Toast.makeText(this, "Ya hay una categoría \"$n\"", Toast.LENGTH_LONG).show()
+                    else -> dialogo().setTitle("Elegí un ícono para $n").setItems(ICONOS.toTypedArray()) { _, i ->
+                        guardarCats(catsPropias() + (n to ICONOS[i]))
+                        subir("categorias/${Nube.clave(n)}", "PUT", JSONObject().put("n", n).put("i", ICONOS[i]).toString())
+                        categoriasCambiaron("Categoría ${ICONOS[i]} $n creada")
+                        dialogo().setTitle("¿Le ponés canales ahora?")
+                            .setPositiveButton("Sí, elegir canales") { _, _ -> ponerEnCategoria(n) }
+                            .setNegativeButton("Después", null).show()
+                    }.show()
+                }
+            }.setNegativeButton("Cancelar", null).show()
+    }
+
+    private fun borrarCategoria() {
+        val propias = catsPropias()
+        if (propias.isEmpty()) {
+            Toast.makeText(this, "Todavía no creaste categorías", Toast.LENGTH_LONG).show(); return
+        }
+        dialogo().setTitle("¿Qué categoría borrás?").setItems(propias.map { "${it.second}  ${it.first}" }.toTypedArray()) { _, i ->
+            val n = propias[i].first
+            dialogo().setTitle("¿Borrar $n?").setMessage("Los canales que tenía vuelven a su categoría de siempre.")
+                .setPositiveButton("Borrar") { _, _ ->
+                    guardarCats(catsPropias().filter { it.first != n })
+                    subir("categorias/${Nube.clave(n)}", "DELETE")
+                    val sacar = asignados().filterValues { it == n }.keys
+                    guardarAsignados(asignados() - sacar)
+                    sacar.forEach { subir("asignados/${Nube.clave(it)}", "DELETE") }
+                    if (categoria == n) categoria = TODOS
+                    categoriasCambiaron("Categoría $n borrada")
+                }.setNegativeButton("Cancelar", null).show()
+        }.setNegativeButton("Volver") { _, _ -> menuCategorias() }.show()
+    }
+
+    /** Buscador: se escribe parte del nombre, se tildan los canales y se mandan a la categoria. */
+    private fun ponerEnCategoria(cat: String) {
+        val canales = todos.filter { it.categoria != cat }.map { it.nombre to it.categoria }.distinctBy { it.first }
+            .sortedBy { it.first.lowercase() }
+        if (canales.isEmpty()) { Toast.makeText(this, "No hay canales para agregar", Toast.LENGTH_SHORT).show(); return }
+        elegirCanales("Canales para ${textoCategoria(cat)}", canales, "Agregar") { elegidos ->
+            guardarAsignados(asignados() + elegidos.associateWith { cat })
+            elegidos.forEach { subir("asignados/${Nube.clave(it)}", "PUT", JSONObject().put("n", it).put("c", cat).toString()) }
+            categoriasCambiaron("${elegidos.size} canal(es) agregados a $cat")
+        }
+    }
+
+    private fun sacarDeCategoria(cat: String) {
+        val asig = asignados()
+        val canales = todos.filter { it.categoria == cat && asig[it.nombre] == cat }.map { it.nombre to cat }.distinctBy { it.first }
+        if (canales.isEmpty()) {
+            Toast.makeText(this, "En $cat no hay canales que hayas puesto vos", Toast.LENGTH_LONG).show(); return
+        }
+        elegirCanales("Sacar de $cat", canales, "Sacar") { elegidos ->
+            guardarAsignados(asignados() - elegidos)
+            elegidos.forEach { subir("asignados/${Nube.clave(it)}", "DELETE") }
+            categoriasCambiaron("${elegidos.size} canal(es) volvieron a su categoría de siempre")
+        }
+    }
+
+    /** Lista con buscador y casillas. canales = (nombre, categoria actual). */
+    private fun elegirCanales(titulo: String, canales: List<Pair<String, String>>, boton: String, alTerminar: (Set<String>) -> Unit) {
+        val elegidos = linkedSetOf<String>()
+        val d = resources.displayMetrics.density
+        val buscar = campo("🔍  Buscar canal…", InputType.TYPE_CLASS_TEXT)
+        val listaV = android.widget.ListView(this).apply {
+            choiceMode = android.widget.ListView.CHOICE_MODE_MULTIPLE
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (300 * d).toInt())
+        }
+        var filtrados = canales
+        fun sinTildes(t: CharSequence) = java.text.Normalizer.normalize(t.toString().lowercase(), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "")
+        fun pintar() {
+            val q = sinTildes(buscar.text).trim()
+            filtrados = canales.filter { q.isEmpty() || sinTildes(it.first).contains(q) }
+            listaV.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_list_item_multiple_choice,
+                filtrados.map { "${it.first}   ·  ${it.second}" })
+            filtrados.forEachIndexed { i, c -> listaV.setItemChecked(i, c.first in elegidos) }
+        }
+        listaV.setOnItemClickListener { _, _, i, _ ->
+            val n = filtrados[i].first
+            if (listaV.isItemChecked(i)) elegidos += n else elegidos -= n
+        }
+        buscar.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(e: android.text.Editable?) = pintar()
+        })
+        pintar()
+        dialogo().setTitle(titulo).setView(conMargen(buscar, listaV))
+            .setPositiveButton(boton) { _, _ ->
+                if (elegidos.isEmpty()) Toast.makeText(this, "No elegiste ningún canal", Toast.LENGTH_SHORT).show()
+                else alTerminar(elegidos.toSet())
+            }
+            .setNegativeButton("Cancelar", null).show()
+    }
+
+    /** Despues de cambiar categorias: rearma pestañas y lista. */
+    private fun categoriasCambiaron(aviso: String?) {
+        aviso?.let { Toast.makeText(this, it, Toast.LENGTH_LONG).show() }
+        if (categoria !in categorias) categoria = TODOS
+        armarTodos()
+        recalcularVisibles()
+        adaptadorCats.notifyDataSetChanged()
+        adaptador.notifyDataSetChanged()
     }
 
     /** Canales que agrego el admin (a mano o con una lista .m3u): ver su link y copiarlo. */
@@ -679,11 +868,11 @@ class MainActivity : Activity() {
                     Toast.makeText(this, "Falta el nombre o el link no empieza con http", Toast.LENGTH_LONG).show()
                     return@setPositiveButton
                 }
-                dialogo().setTitle("¿En qué categoría va $n?").setItems(GRUPOS.toTypedArray()) { _, g ->
-                    guardarPropios(propios().filter { it.first != n } + Triple(n, u, GRUPOS[g]))
+                dialogo().setTitle("¿En qué categoría va $n?").setItems(grupos.toTypedArray()) { _, g ->
+                    guardarPropios(propios().filter { it.first != n } + Triple(n, u, grupos[g]))
                     sacarPend("pend_baja", n); ponerPend("pend_alta", n)
-                    subir("canales/${Nube.clave(n)}", "PUT", JSONObject().put("n", n).put("u", u).put("g", GRUPOS[g]).toString())
-                    actualizarLista("$n agregado a ${GRUPOS[g]}")
+                    subir("canales/${Nube.clave(n)}", "PUT", JSONObject().put("n", n).put("u", u).put("g", grupos[g]).toString())
+                    actualizarLista("$n agregado a ${grupos[g]}")
                 }.show()
             }
             .setNegativeButton("Cancelar", null).show()
@@ -762,13 +951,13 @@ class MainActivity : Activity() {
     }
 
     private fun filtrar(cat: String) {
-        val antes = CATEGORIAS.indexOf(categoria)
+        val antes = categorias.indexOf(categoria)
         categoria = cat
         prefs.edit().putString("categoria", cat).apply()
         recalcularVisibles()
         // notifyItemChanged (y no DataSetChanged) para no perder el foco de la pestaña
         if (antes >= 0) adaptadorCats.notifyItemChanged(antes)
-        adaptadorCats.notifyItemChanged(CATEGORIAS.indexOf(cat))
+        adaptadorCats.notifyItemChanged(categorias.indexOf(cat))
         adaptador.notifyDataSetChanged()
         lista.scrollToPosition(0)
     }
@@ -1217,10 +1406,10 @@ class MainActivity : Activity() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
             VH(LayoutInflater.from(parent.context).inflate(R.layout.item_categoria, parent, false) as TextView)
 
-        override fun getItemCount() = CATEGORIAS.size
+        override fun getItemCount() = categorias.size
 
         override fun onBindViewHolder(h: VH, pos: Int) {
-            val cat = CATEGORIAS[pos]
+            val cat = categorias[pos]
             h.t.text = when (cat) {
                 FAVORITOS -> "★  $cat"
                 TODOS -> "☰  $cat"
@@ -1230,7 +1419,7 @@ class MainActivity : Activity() {
                 DEPORTES -> "⚽  $cat"
                 RADIOS -> "📻  $cat"
                 MIS -> "✚  $cat"
-                else -> cat
+                else -> catsPropias().find { it.first == cat }?.let { "${it.second}  $cat" } ?: cat
             }
             h.t.isSelected = cat == categoria
             h.t.setTextColor(if (h.t.isFocused) 0xFF0A111D.toInt() else 0xFFF2F5F8.toInt())
