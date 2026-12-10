@@ -473,7 +473,7 @@ class MainActivity : Activity() {
             if (actual != null && actual!!.nombre in nuevosBorrados) { player?.stop(); actual = null; mostrarEstadoVideo("Canal borrado por el administrador") }
             armarTodos()
             recalcularVisibles()
-            adaptador.notifyDataSetChanged()
+            cuandoSePueda(lista) { adaptador.notifyDataSetChanged() }
         } else armarTodos()
         // Categorias creadas y canales asignados (iguales en todas las teles)
         val co = raiz.optJSONObject("categorias") ?: JSONObject()
@@ -872,8 +872,8 @@ class MainActivity : Activity() {
         if (categoria !in categorias) categoria = TODOS
         armarTodos()
         recalcularVisibles()
-        adaptadorCats.notifyDataSetChanged()
-        adaptador.notifyDataSetChanged()
+        cuandoSePueda(listaCats) { adaptadorCats.notifyDataSetChanged() }
+        cuandoSePueda(lista) { adaptador.notifyDataSetChanged() }
     }
 
     /** Canales que agrego el admin (a mano o con una lista .m3u): ver su link y copiarlo. */
@@ -991,7 +991,12 @@ class MainActivity : Activity() {
 
     private fun refrescar(item: Item?) {
         val i = visibles.indexOf(item)
-        if (i >= 0) adaptador.notifyItemChanged(i)
+        if (i >= 0) cuandoSePueda(lista) { adaptador.notifyItemChanged(i) }
+    }
+
+    /** RecyclerView no deja avisar cambios mientras acomoda o se desplaza: en ese caso se avisa en el proximo cuadro. */
+    private fun cuandoSePueda(rv: RecyclerView, accion: () -> Unit) {
+        if (rv.isComputingLayout) rv.post { cuandoSePueda(rv, accion) } else accion()
     }
 
     private fun recalcularVisibles() {
@@ -1008,9 +1013,12 @@ class MainActivity : Activity() {
         prefs.edit().putString("categoria", cat).apply()
         recalcularVisibles()
         // notifyItemChanged (y no DataSetChanged) para no perder el foco de la pestaña
-        if (antes >= 0) adaptadorCats.notifyItemChanged(antes)
-        adaptadorCats.notifyItemChanged(categorias.indexOf(cat))
-        adaptador.notifyDataSetChanged()
+        val ahora = categorias.indexOf(cat)
+        cuandoSePueda(listaCats) {
+            if (antes >= 0) adaptadorCats.notifyItemChanged(antes)
+            if (ahora >= 0) adaptadorCats.notifyItemChanged(ahora)
+        }
+        cuandoSePueda(lista) { adaptador.notifyDataSetChanged() }
         lista.scrollToPosition(0)
     }
 
@@ -1489,7 +1497,8 @@ class MainActivity : Activity() {
             h.t.setOnFocusChangeListener { v, foco ->
                 zoom(v, foco, 1.06f)
                 (v as TextView).setTextColor(if (foco) 0xFF0A111D.toInt() else 0xFFF2F5F8.toInt())
-                if (foco && cat != categoria && cat != ADMIN) filtrar(cat)
+                // Se deja para despues del layout: cambiar la lista en medio del movimiento del foco cerraba la app
+                if (foco && cat != categoria && cat != ADMIN) listaCats.post { if (cat != categoria && v.hasFocus()) filtrar(cat) }
             }
             h.t.setOnClickListener {
                 if (cat == ADMIN) return@setOnClickListener pedirAdmin()
