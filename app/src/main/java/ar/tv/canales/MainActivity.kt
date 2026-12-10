@@ -812,7 +812,9 @@ class MainActivity : Activity() {
     private fun mostrar(item: Item) {
         val anterior = actual
         actual = item
-        fuente = 0
+        val buena = prefs.getString("buena_" + item.nombre, null)
+        fuente = item.canal.fuentes.indexOfFirst { it.url == buena }.coerceAtLeast(0)
+        vueltas = 0
         prefs.edit().putString("ultimo", item.nombre).apply()
         refrescar(anterior)
         refrescar(item)
@@ -841,8 +843,7 @@ class MainActivity : Activity() {
                     PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> "el servidor del canal falló"
                     else -> error.errorCodeName
                 }
-                // Si ya estaba sonando y se corto, se reconecta a la misma señal
-                if (yaSono) reconectar() else probarSiguienteFuente()
+                if (yaSono) seCorto() else probarSiguienteFuente()
             }
 
             // Mientras suena algo la pantalla no se apaga (si se apaga, Android frena la app y se corta el audio)
@@ -853,9 +854,14 @@ class MainActivity : Activity() {
 
             override fun onPlaybackStateChanged(state: Int) {
                 when (state) {
-                    Player.STATE_ENDED -> { motivoCorte = "la señal se cortó"; reconectar() }  // en vivo nunca "termina"
+                    Player.STATE_ENDED -> { motivoCorte = "la señal se cortó"; seCorto() }  // en vivo nunca "termina"
                     Player.STATE_READY -> {
                         handler.removeCallbacks(senalLenta)
+                        if (!yaSono) {
+                            inicioSonido = android.os.SystemClock.elapsedRealtime()
+                            handler.removeCallbacks(senalBuena)
+                            handler.postDelayed(senalBuena, 180_000)
+                        }
                         yaSono = true
                         reintentos = 0
                         motivoCorte = null
@@ -886,7 +892,32 @@ class MainActivity : Activity() {
     private var motivoCorte: String? = null
     private val reconexion = Runnable { reproducir(reintento = true) }
     private val trabado = Runnable {
-        if (player?.playbackState == Player.STATE_BUFFERING) { motivoCorte = "la señal no llegaba"; reconectar() }
+        if (player?.playbackState == Player.STATE_BUFFERING) { motivoCorte = "la señal no llegaba"; seCorto() }
+    }
+
+    private var inicioSonido = 0L
+    private var vueltas = 0
+
+    /** La señal anduvo 3 minutos seguidos: se recuerda para la proxima vez que se abra el canal. */
+    private val senalBuena = Runnable {
+        val item = actual ?: return@Runnable
+        item.canal.fuentes.getOrNull(fuente)?.let { prefs.edit().putString("buena_" + item.nombre, it.url).apply() }
+        vueltas = 0
+    }
+
+    /**
+     * Se corto algo que ya estaba sonando. Si la señal venia andando bien hace rato (mas de 2 min) fue un corte
+     * pasajero: se reconecta a la misma. Si se corta seguido, se pasa a la siguiente señal del canal (dando la vuelta).
+     */
+    private fun seCorto() {
+        val canal = actual?.canal ?: return
+        val estable = android.os.SystemClock.elapsedRealtime() - inicioSonido > 120_000
+        if (estable || canal.fuentes.size == 1) { reconectar(); return }
+        handler.removeCallbacks(senalBuena)
+        if (prefs.getString("buena_" + actual!!.nombre, null) == canal.fuentes[fuente].url) prefs.edit().remove("buena_" + actual!!.nombre).apply()
+        if (++vueltas > canal.fuentes.size * 2) { vueltas = 0; reconectar(); return }
+        fuente = (fuente + 1) % canal.fuentes.size
+        reproducir(reintento = true)
     }
 
     /** Vuelve a conectar la misma señal (hasta 5 veces seguidas); si no se recupera, pasa a la siguiente. */
@@ -904,6 +935,7 @@ class MainActivity : Activity() {
         val p = asegurarPlayer()
         handler.removeCallbacks(reconexion)
         handler.removeCallbacks(trabado)
+        handler.removeCallbacks(senalBuena)
         reconectando = false
         yaSono = false
         if (!reintento) reintentos = 0
@@ -1158,6 +1190,7 @@ class MainActivity : Activity() {
         handler.removeCallbacks(senalLenta)
         handler.removeCallbacks(reconexion)
         handler.removeCallbacks(trabado)
+        handler.removeCallbacks(senalBuena)
         reconectando = false
         player?.release()
         player = null

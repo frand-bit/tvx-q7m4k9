@@ -306,7 +306,15 @@ def main():
     resultados = [(e, True, "oficial, posible bloqueo fuera de Argentina") if geo((e, ok_, m)) else (e, ok_, m)
                   for e, ok_, m in resultados]
     # Por canal, primero la de mayor resolucion y entre iguales la que responde mas rapido (la app arranca por la primera).
-    ok = sorted([r for r in resultados if r[1]], key=lambda r: (re.sub(r"\s*[\(\[].*", "", r[0]["nombre"]).lower(), -r[0].get("alto", 0), r[0].get("demora", 99)))
+    def preferencia_radio(e):
+        """En radios va primero el MP3 (el formato que mejor aguanta el reproductor de Android), despues HLS."""
+        if e.get("grupo") != "Radios":
+            return 0
+        u = e["url"].lower().split("?")[0]
+        return 0 if u.endswith((".mp3", "/stream")) else 1 if ".m3u8" in u else 2
+
+    ok = sorted([r for r in resultados if r[1]], key=lambda r: (re.sub(r"\s*[\(\[].*", "", r[0]["nombre"]).lower(),
+                -r[0].get("alto", 0), preferencia_radio(r[0]), r[0].get("demora", 99)))
     mal = sorted([r for r in resultados if not r[1]], key=lambda r: r[0]["nombre"].lower())
     os.makedirs(SALIDA, exist_ok=True)
     with open(os.path.join(SALIDA, "canales.m3u"), "w", encoding="utf-8") as fh:
