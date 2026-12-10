@@ -60,7 +60,7 @@ class MainActivity : Activity() {
         private const val PIN = "1234"
 
         /** Si una señal no arranca en este tiempo se prueba la siguiente del canal. */
-        private const val ESPERA_SENAL_MS = 9_000L
+        private const val ESPERA_SENAL_MS = 12_000L
 
         /** La categoria viene en group-title de la lista; si falta, va a Aire. */
         fun categoria(grupo: String?) = grupo?.takeIf { it in GRUPOS } ?: AIRE
@@ -820,8 +820,9 @@ class MainActivity : Activity() {
     }
 
     private fun asegurarPlayer(): ExoPlayer = player ?: ExoPlayer.Builder(this)
-        // Arranca a reproducir con 1 s de buffer en vez de 2,5 s: los canales cargan mas rapido.
-        .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(8_000, 30_000, 1_000, 2_000).build())
+        // Guarda hasta 50 s por adelantado (minimo 20 s) para aguantar bajones del Wi-Fi sin cortar.
+        // Arranca con 2,5 s y, si se traba, espera juntar 6 s antes de seguir (asi no corta a cada rato).
+        .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(20_000, 50_000, 2_500, 6_000).build())
         // Arranca suponiendo buena conexion (8 Mbps): asi no empieza en la calidad mas baja.
         .setBandwidthMeter(DefaultBandwidthMeter.Builder(this).setInitialBitrateEstimate(8_000_000L).build())
         .build().also { p ->
@@ -834,7 +835,13 @@ class MainActivity : Activity() {
                 if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
                     p.seekToDefaultPosition(); p.prepare(); return
                 }
-                // Si ya estaba sonando y se corto (la radio/canal cerro la conexion), se reconecta a la misma señal
+                motivoCorte = when (error.errorCode) {
+                    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+                    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> "se cortó internet un momento"
+                    PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> "el servidor del canal falló"
+                    else -> error.errorCodeName
+                }
+                // Si ya estaba sonando y se corto, se reconecta a la misma señal
                 if (yaSono) reconectar() else probarSiguienteFuente()
             }
 
@@ -846,11 +853,12 @@ class MainActivity : Activity() {
 
             override fun onPlaybackStateChanged(state: Int) {
                 when (state) {
-                    Player.STATE_ENDED -> reconectar()  // en vivo nunca "termina": se corto la conexion
+                    Player.STATE_ENDED -> { motivoCorte = "la señal se cortó"; reconectar() }  // en vivo nunca "termina"
                     Player.STATE_READY -> {
                         handler.removeCallbacks(senalLenta)
                         yaSono = true
                         reintentos = 0
+                        motivoCorte = null
                         handler.removeCallbacks(trabado)
                         if (p.videoFormat == null) {
                             // Radio: no hay imagen, se muestra un cartel en vez de la pantalla negra
@@ -864,7 +872,7 @@ class MainActivity : Activity() {
                     Player.STATE_BUFFERING -> {
                         if (!p.isPlaying) mostrarEstadoVideo("Cargando…")
                         // Si estaba sonando y queda trabado cargando, se reconecta
-                        if (yaSono) { handler.removeCallbacks(trabado); handler.postDelayed(trabado, 12_000) }
+                        if (yaSono) { handler.removeCallbacks(trabado); handler.postDelayed(trabado, 25_000) }
                     }
                     else -> {}
                 }
@@ -875,8 +883,11 @@ class MainActivity : Activity() {
     private var yaSono = false
     private var reintentos = 0
     private var reconectando = false
+    private var motivoCorte: String? = null
     private val reconexion = Runnable { reproducir(reintento = true) }
-    private val trabado = Runnable { if (player?.playbackState == Player.STATE_BUFFERING) reconectar() }
+    private val trabado = Runnable {
+        if (player?.playbackState == Player.STATE_BUFFERING) { motivoCorte = "la señal no llegaba"; reconectar() }
+    }
 
     /** Vuelve a conectar la misma señal (hasta 5 veces seguidas); si no se recupera, pasa a la siguiente. */
     private fun reconectar() {
@@ -884,7 +895,7 @@ class MainActivity : Activity() {
         reconectando = true
         if (reintentos >= 5) { probarSiguienteFuente(); return }
         reintentos++
-        mostrarEstadoVideo("Reconectando…")
+        mostrarEstadoVideo("Reconectando…" + (motivoCorte?.let { "\n($it)" } ?: ""))
         handler.postDelayed(reconexion, 1_000L * reintentos)
     }
 
@@ -905,6 +916,7 @@ class MainActivity : Activity() {
         f.referer?.let { http.setDefaultRequestProperties(mapOf("Referer" to it)) }
 
         val item = MediaItem.Builder().setUri(Uri.parse(f.url))
+            .setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(20_000).build())
         if (f.url.contains(".m3u8", ignoreCase = true)) item.setMimeType(MimeTypes.APPLICATION_M3U8)
 
         aplicarCalidad(p)
@@ -991,8 +1003,9 @@ class MainActivity : Activity() {
 
     /** Maxima: siempre la mejor resolucion que ofrece la señal. Automatica: se adapta a la conexion. */
     private var calidadMaxima: Boolean
-        get() = prefs.getBoolean("calidad_maxima", true)
-        set(v) { prefs.edit().putBoolean("calidad_maxima", v).apply() }
+        // Por defecto automatica: con "maxima" forzada, si la conexion baja se traba en vez de bajar la calidad.
+        get() = prefs.getBoolean("calidad_maxima_v2", false)
+        set(v) { prefs.edit().putBoolean("calidad_maxima_v2", v).apply() }
 
     private var calidadFija: String? = null  // "720p" si el usuario eligio una a mano
 
