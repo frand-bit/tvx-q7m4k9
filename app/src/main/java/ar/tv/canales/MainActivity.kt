@@ -58,6 +58,7 @@ class MainActivity : Activity() {
         private val GRUPOS_BASE = listOf(AIRE, NOTICIAS, DEPORTES, MUSICA, RADIOS)
         private val ICONOS = listOf("⭐", "🎬", "⚽", "🏀", "📺", "🎵", "👶", "🍳", "🌎", "🔥", "📚", "🎮", "⛪", "🐾", "🚗", "💬")
         private const val CLAVE_ADMIN = "321"
+        private var registroActivo = false
         private const val PIN = "1234"
 
         /** Si una señal no arranca en este tiempo se prueba la siguiente del canal. */
@@ -157,6 +158,24 @@ class MainActivity : Activity() {
         prefs.edit().putString("asignados", JSONObject(m).toString()).apply()
     }
 
+    // ---------- Registro de cierres ----------
+
+    /** Si la app se cierra sola, guarda el motivo; en la proxima sincronizacion queda en el panel de Dispositivos. */
+    private fun anotarCierres() {
+        if (registroActivo) return
+        registroActivo = true
+        val previo = Thread.getDefaultUncaughtExceptionHandler()
+        val p = getSharedPreferences("canales", MODE_PRIVATE)
+        Thread.setDefaultUncaughtExceptionHandler { hilo, e ->
+            try {
+                val cuando = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US).format(java.util.Date())
+                p.edit().putString("cierre", "v${BuildConfig.VERSION_NAME} · $cuando\n" +
+                    android.util.Log.getStackTraceString(e).take(1800)).putBoolean("cierre_pend", true).commit()
+            } catch (_: Throwable) {}
+            previo?.uncaughtException(hilo, e)
+        }
+    }
+
     private val grupos: List<String> get() = GRUPOS_BASE + catsPropias().map { it.first }.filter { it !in GRUPOS_BASE && it != MIS } + MIS
     private val categorias: List<String> get() = listOf(FAVORITOS, TODOS) + grupos + ADMIN
 
@@ -166,6 +185,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        anotarCierres()
         setContentView(R.layout.activity_main)
         estado = findViewById(R.id.estado)
         listaCats = findViewById(R.id.categorias)
@@ -390,10 +410,13 @@ class MainActivity : Activity() {
                     runOnUiThread { fueQuitado() }
                     return@execute
                 }
-                Nube.pedir(url, "dispositivos/$idDispositivo", "PATCH",
-                    JSONObject().put("nombre", nombre).put("canal", viendo)
-                        .put("visto", JSONObject().put(".sv", "timestamp")).toString())
-                runOnUiThread { aplicarNube(raiz) }
+                val datos = JSONObject().put("nombre", nombre).put("canal", viendo)
+                    .put("visto", JSONObject().put(".sv", "timestamp"))
+                val cierre = prefs.getString("cierre", null).takeIf { prefs.getBoolean("cierre_pend", false) }
+                if (cierre != null) datos.put("cierre", cierre)
+                Nube.pedir(url, "dispositivos/$idDispositivo", "PATCH", datos.toString())
+                if (cierre != null) prefs.edit().putBoolean("cierre_pend", false).apply()
+                runOnUiThread { try { aplicarNube(raiz) } catch (e: Exception) { /* dato raro en la nube: se ignora */ } }
             } catch (e: Exception) {
                 runOnUiThread { enLinea = false; armarTodos() }
             }
@@ -529,7 +552,8 @@ class MainActivity : Activity() {
             val viendo = d.optString("canal").takeIf { it.isNotEmpty() && min < 2 }?.let { " · viendo $it" }.orEmpty()
             (if (id == idDispositivo) "📍 " else "📺 ") + d.optString("nombre") + (if (id == idDispositivo) " (esta tele)" else "") +
                 "\n      $estado$viendo" + (if (d.optBoolean("bloqueado")) " · 🔒 bloqueado" else "") +
-                (if (d.optBoolean("sinPin")) " · 🔑 sin PIN" else "")
+                (if (d.optBoolean("sinPin")) " · 🔑 sin PIN" else "") +
+                (if (d.has("cierre")) " · ⚠ se cerró" else "")
         }
         dialogo().setTitle("Dispositivos (${ids.size})").setItems(textos.toTypedArray()) { _, i -> opcionesDispositivo(ids[i]) }.show()
     }
@@ -545,6 +569,7 @@ class MainActivity : Activity() {
                 if (sinPin) "🔑  Volver a pedir el PIN al entrar" else "🔑  Sacarle el PIN de entrada",
                 "✏  Cambiarle el nombre",
                 "🚫  Quitar dispositivo (vuelve a pedir el nombre)",
+                if (d.has("cierre")) "⚠  Ver por qué se cerró la app" else "✅  La app no se cerró sola",
             )) { _, i ->
                 when (i) {
                     0 -> subir("dispositivos/$id", "PATCH", JSONObject().put("bloqueado", !bloq).toString())
@@ -567,6 +592,19 @@ class MainActivity : Activity() {
                                     sincronizar()
                                 }
                             }.setNegativeButton("Cancelar", null).show()
+                        return@setItems
+                    }
+                    4 -> {
+                        val t = d.optString("cierre")
+                        if (t.isEmpty()) Toast.makeText(this, "No hay cierres anotados en $nombre", Toast.LENGTH_SHORT).show()
+                        else dialogo().setTitle("Último cierre de $nombre").setMessage(t)
+                            .setPositiveButton("Copiar") { _, _ ->
+                                (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                                    .setPrimaryClip(android.content.ClipData.newPlainText("cierre", t))
+                                Toast.makeText(this, "Copiado", Toast.LENGTH_SHORT).show()
+                            }
+                            .setNeutralButton("Borrar aviso") { _, _ -> subir("dispositivos/$id/cierre", "DELETE"); sincronizar() }
+                            .setNegativeButton("Cerrar", null).show()
                         return@setItems
                     }
                     3 -> {
@@ -1013,7 +1051,9 @@ class MainActivity : Activity() {
     private fun asegurarPlayer(): ExoPlayer = player ?: ExoPlayer.Builder(this)
         // Guarda hasta 50 s por adelantado (minimo 20 s) para aguantar bajones del Wi-Fi sin cortar.
         // Arranca con 2,5 s y, si se traba, espera juntar 6 s antes de seguir (asi no corta a cada rato).
-        .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(20_000, 50_000, 2_500, 6_000).build())
+        // Tope de 24 MB: las teles tienen poca memoria y con canales HD 50 s podian llenarla y cerrar la app.
+        .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(20_000, 50_000, 2_500, 6_000)
+            .setTargetBufferBytes(24 * 1024 * 1024).setPrioritizeTimeOverSizeThresholds(false).build())
         // Arranca suponiendo buena conexion (8 Mbps): asi no empieza en la calidad mas baja.
         .setBandwidthMeter(DefaultBandwidthMeter.Builder(this).setInitialBitrateEstimate(8_000_000L).build())
         .build().also { p ->
@@ -1103,7 +1143,8 @@ class MainActivity : Activity() {
         val estable = android.os.SystemClock.elapsedRealtime() - inicioSonido > 120_000
         if (estable || canal.fuentes.size == 1) { reconectar(); return }
         handler.removeCallbacks(senalBuena)
-        if (prefs.getString("buena_" + actual!!.nombre, null) == canal.fuentes[fuente].url) prefs.edit().remove("buena_" + actual!!.nombre).apply()
+        val nombreActual = actual?.nombre ?: return
+        if (prefs.getString("buena_$nombreActual", null) == canal.fuentes.getOrNull(fuente)?.url) prefs.edit().remove("buena_$nombreActual").apply()
         if (++vueltas > canal.fuentes.size * 2) { vueltas = 0; reconectar(); return }
         fuente = (fuente + 1) % canal.fuentes.size
         reproducir(reintento = true)
@@ -1128,6 +1169,8 @@ class MainActivity : Activity() {
         reconectando = false
         yaSono = false
         if (!reintento) reintentos = 0
+        if (canal.fuentes.isEmpty()) { mostrarEstadoVideo("Canal sin señal"); return }
+        if (fuente !in canal.fuentes.indices) fuente = 0
         val f = canal.fuentes[fuente]
         val http = DefaultHttpDataSource.Factory()
             .setUserAgent(f.userAgent ?: UA_DEF)

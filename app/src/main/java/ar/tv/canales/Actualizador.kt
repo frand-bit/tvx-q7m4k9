@@ -59,7 +59,7 @@ object Actualizador {
     }
 
     private fun ofrecer(act: Activity, nueva: Int) {
-        if (mostrando) return
+        if (mostrando || act.isFinishing) return
         mostrando = true
         AlertDialog.Builder(act, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle("⬆ Hay una versión nueva")
@@ -72,10 +72,13 @@ object Actualizador {
 
     private fun descargar(act: Activity) {
         if (Build.VERSION.SDK_INT >= 26 && !act.packageManager.canRequestPackageInstalls()) {
-            Toast.makeText(act, "Activá \"Permitir de esta fuente\" y volvé a la app", Toast.LENGTH_LONG).show()
-            act.startActivity(
-                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${act.packageName}"))
-            )
+            // Muchas Android TV no tienen esta pantalla de ajustes: si no existe, abrir otra no puede cerrar la app.
+            val abrio = abrirSiExiste(act, Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${act.packageName}")))
+                || abrirSiExiste(act, Intent(Settings.ACTION_SECURITY_SETTINGS))
+                || abrirSiExiste(act, Intent(Settings.ACTION_SETTINGS))
+            Toast.makeText(act,
+                if (abrio) "Activá \"Permitir de esta fuente\" (o \"Orígenes desconocidos\") para Canales AR y volvé a la app"
+                else "En Ajustes → Seguridad activá \"Orígenes desconocidos\" para Canales AR", Toast.LENGTH_LONG).show()
             return
         }
         Toast.makeText(act, "Descargando actualización…", Toast.LENGTH_LONG).show()
@@ -90,6 +93,7 @@ object Actualizador {
                 false
             }
             act.runOnUiThread {
+                if (act.isFinishing) return@runOnUiThread
                 if (!ok) {
                     Toast.makeText(act, "No se pudo descargar la actualización", Toast.LENGTH_LONG).show()
                     return@runOnUiThread
@@ -106,13 +110,19 @@ object Actualizador {
                 val uri = if (Build.VERSION.SDK_INT >= 24)
                     FileProvider.getUriForFile(act, "${act.packageName}.archivos", apk)
                 else Uri.fromFile(apk)
-                act.startActivity(
-                    Intent(Intent.ACTION_VIEW)
-                        .setDataAndType(uri, "application/vnd.android.package-archive")
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
+                val instalar = Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (!abrirSiExiste(act, instalar))
+                    Toast.makeText(act, "Este equipo no deja instalar desde la app: bajala con Downloader", Toast.LENGTH_LONG).show()
             }
         }.start()
+    }
+
+    private fun abrirSiExiste(act: Activity, i: Intent): Boolean = try {
+        act.startActivity(i); true
+    } catch (e: Exception) {
+        false
     }
 
     /** Android solo deja actualizar si la version nueva esta firmada con la misma clave que la instalada. */
