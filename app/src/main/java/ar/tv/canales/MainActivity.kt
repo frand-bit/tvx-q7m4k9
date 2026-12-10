@@ -176,6 +176,19 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Al abrir despues de un cierre: muestra el motivo una vez (asi no hace falta llegar al Admin para verlo). */
+    private fun mostrarCierreAnterior() {
+        val t = prefs.getString("cierre", null) ?: return
+        if (prefs.getString("cierre_visto", null) == t) return
+        prefs.edit().putString("cierre_visto", t).apply()
+        handler.postDelayed({
+            if (isFinishing) return@postDelayed
+            dialogo().setTitle("La app se cerró la última vez")
+                .setMessage("Sacale una foto a este cartel y mandásela a Claude para arreglarlo:\n\n" + t.take(900))
+                .setPositiveButton("Entendido", null).show()
+        }, 1_500)
+    }
+
     private val grupos: List<String> get() = GRUPOS_BASE + catsPropias().map { it.first }.filter { it !in GRUPOS_BASE && it != MIS } + MIS
     private val categorias: List<String> get() = listOf(FAVORITOS, TODOS) + grupos + ADMIN
 
@@ -186,6 +199,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         anotarCierres()
+        mostrarCierreAnterior()
         setContentView(R.layout.activity_main)
         estado = findViewById(R.id.estado)
         listaCats = findViewById(R.id.categorias)
@@ -1403,6 +1417,11 @@ class MainActivity : Activity() {
                 KeyEvent.KEYCODE_DPAD_LEFT -> { if (abajo) cambiarCalidad(); return true }
             }
             return super.dispatchKeyEvent(event)
+        }
+        // Atajo: el boton ≡ (menu / ajustes) del control abre el Admin sin recorrer las pestañas.
+        if (event.keyCode == KeyEvent.KEYCODE_MENU || event.keyCode == KeyEvent.KEYCODE_SETTINGS) {
+            if (abajo && event.repeatCount == 0) { if (esAdmin) menuAdmin() else pedirAdmin() }
+            return true
         }
         // En la lista, ► cambia la señal del canal que se ve en la vista previa.
         if (event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && lista.hasFocus()) {
