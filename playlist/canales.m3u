@@ -5,52 +5,37 @@ https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/playlist.m3u8
 https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/perfiltv/livestream2/chunks.m3u8
 #EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
 #EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g5.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
-#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
-#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g1.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
-#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
-#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
-#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
-#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g1.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
-#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
-#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g1.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
-#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
-#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g2.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
-#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
-#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g2.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
-#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
-#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g1.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
-#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
-#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g5.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
-#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
-#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g5.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+https://g4.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
 #EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
 #EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
 https://g3.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
 #EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
 #EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g2.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+https://g5.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
 #EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
 #EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g3.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+https://g1.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
 #EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
 #EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g4.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+https://g2.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
 #EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
 #EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g2.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+https://g4.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
 #EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
 #EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g1.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+https://g3.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g2.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g5.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
 #EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
 #EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
 https://g4.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
@@ -59,18 +44,25 @@ https://g4.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u
 https://g3.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
 #EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
 #EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g4.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+https://g2.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
 #EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
 #EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g4.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+https://g4.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g1.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
 #EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
 #EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
 https://g2.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
 #EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
-https://g3.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8?sense=true
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
+https://g3.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
 #EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
 #EXTVLCOPT:http-referrer=https://vmf.edge-apps.net/
-https://g4.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
+https://g5.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8
 #EXTINF:-1 tvg-id="A24.ar" group-title="Noticias",A24
 https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/playlist.m3u8?sense=true
 #EXTINF:-1 tvg-id="AmericaTV.ar@SD" group-title="Aire",America TV (720p)
@@ -98,11 +90,11 @@ https://live-edge01.telecentro.net.ar/live/smil:cronica.smil/playlist.m3u8
 https://live-edge01.telecentro.net.ar/live/cronica.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="Canal.13.de.Argentina.(El.Trece).ar" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/argentina/eltrece-ar.png?raw=true" group-title="Aire",El Trece
 http://livetrx01.vodgc.net/eltrecetv/index.m3u8
-#EXTINF:-1 tvg-id="ElTrece.ar" group-title="Aire",El Trece
-https://live-01-02-eltrece.vodgc.net/eltrecetv/index.m3u8
 #EXTINF:-1 tvg-id="ElTrece.ar@SD" group-title="Aire",El Trece (1080p)
 #EXTVLCOPT:http-referrer=https://vodgc.net
 https://livetrx01.vodgc.net/eltrecetv/index.m3u8
+#EXTINF:-1 group-title="Aire",El trece
+https://live-01-02-eltrece.vodgc.net/eltrecetv/tracks-v3a1/mono.m3u8
 #EXTINF:-1 tvg-id="La100.ar" group-title="Radios",La 100
 https://playerservices.streamtheworld.com/api/livestream-redirect/FM999_56.mp3
 #EXTINF:-1 tvg-id="La100.ar" group-title="Radios",La 100
@@ -158,9 +150,9 @@ https://playerservices.streamtheworld.com/api/livestream-redirect/AM790_56AAC.aa
 #EXTINF:-1 tvg-id="Red92.ar" group-title="Radios",Red 92
 https://radios.solumedia.com/6426/stream
 #EXTINF:-1 tvg-id="RockPop.ar" group-title="Radios",Rock & Pop
-https://playerservices.streamtheworld.com/api/livestream-redirect/ROCKANDPOP_SC
-#EXTINF:-1 tvg-id="RockPop.ar" group-title="Radios",Rock & Pop
 https://playerservices.streamtheworld.com/api/livestream-redirect/ROCKANDPOPAAC.aac
+#EXTINF:-1 tvg-id="RockPop.ar" group-title="Radios",Rock & Pop
+https://playerservices.streamtheworld.com/api/livestream-redirect/ROCKANDPOP_SC
 #EXTINF:-1 tvg-id="TelefeTucuman.ar@SD" group-title="Aire",Telefe (señal Tucumán)
 https://g2.mc-hor.transport.edge-access.net/a05/ngrp:elochotv-100168_all/Playlist.m3u8?sense=true
 #EXTINF:-1 tvg-id="Canal9Televida.ar" group-title="Aire",Telefe (señal Mendoza)
@@ -180,8 +172,8 @@ https://live-01-01-tn.vodgc.net/TN_DAI_Beta/index.m3u8
 #EXTINF:-1 tvg-id="TelevisionPublica.ar" group-title="Aire",TV Pública
 https://g1.proy-slo.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
 #EXTINF:-1 tvg-id="TelevisionPublica.ar" group-title="Aire",TV Pública
-https://g3.proy-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
+https://g2.vxral-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
 #EXTINF:-1 tvg-id="TelevisionPublica.ar" group-title="Aire",TV Pública
 https://g5.mc-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
 #EXTINF:-1 tvg-id="TelevisionPublica.ar" group-title="Aire",TV Pública
-https://g2.vxral-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
+https://g3.proy-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
