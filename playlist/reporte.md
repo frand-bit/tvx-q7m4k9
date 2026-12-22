@@ -1,8 +1,8 @@
-# Reporte de canales (2026-12-21 18:55 UTC)
+# Reporte de canales (2026-12-22 16:44 UTC)
 
 - Fuentes: 16 (0 con error)
-- Streams unicos: 703
-- Excluidos: 567 — IP suelta: 174, cable/pago: 31, canal grande fuera de servidor oficial: 22, extranjero: 14, fuera de zona: 230, no es http: 1, proxy / reventa: 61, radio/musica: 34
+- Streams unicos: 704
+- Excluidos: 568 — IP suelta: 175, cable/pago: 31, canal grande fuera de servidor oficial: 22, extranjero: 14, fuera de zona: 230, no es http: 1, proxy / reventa: 61, radio/musica: 34
 - **Funcionando: 108**
 - Caidos: 28
 
@@ -12,54 +12,54 @@
 |---|---|---|---|
 | +Perfil | Noticias | `https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/playlist.m3u8` |  |
 | +Perfil | Noticias | `https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/perfiltv/livestream2/chunks.m3u8` |  |
-| A24 | Noticias | `https://g1.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g5.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g5.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g5.vxral-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g1.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g5.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
 | A24 | Noticias | `https://g1.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/a24-100056.m3u8` |  |
-| A24 | Noticias | `https://g3.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g4.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g2.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g1.proy-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g4.proy-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g2.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g3.proy-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g4.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g3.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g2.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g2.vxral-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g2.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g2.proy-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g5.proy-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g3.proy-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g2.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g3.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g2.proy-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g4.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g3.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g4.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g3.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g3.vxral-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g4.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g3.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g1.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
 | A24 | Noticias | `https://g1.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/playlist.m3u8?sense=true` |  |
+| A24 | Noticias | `https://g2.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g4.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g5.vxral-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
 | A24 | Noticias | `https://g1.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g1.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g1.proy-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g3.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8?sense=true` |  |
+| A24 | Noticias | `https://g3.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g4.vxral-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
 | A24 | Noticias | `https://g1.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g3.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g5.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g3.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g2.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g3.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g1.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g3.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g1.proy-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g1.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
 | A24 | Noticias | `https://g1.vxral-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
 | A24 | Noticias | `https://g5.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g5.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g4.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g4.vxral-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
-| A24 | Noticias | `https://g2.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/playlist.m3u8?sense=true` |  |
+| A24 | Noticias | `https://g5.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g2.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g4.vxral-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g5.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g3.proy-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g2.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g4.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g2.proy-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g1.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
 | A24 | Noticias | `https://g2.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g4.proy-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g2.vxral-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g3.vxral-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g1.proy-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g2.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g4.proy-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g1.mc-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g5.proy-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g2.proy-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g4.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g3.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g3.proy-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g2.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g5.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g4.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
+| A24 | Noticias | `https://g3.mc-hor.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8?sense=true` |  |
 | A24 | Noticias | `https://g4.proy-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/Playlist.m3u8` |  |
 | A24 | Noticias | `https://g4.proy-slo.transport.edge-access.net/a15/ngrp:a24-100056_all/Playlist.m3u8` |  |
 | A24 | Noticias | `https://g1.vxral-hor.transport.edge-access.net/a15/ngrp:a24-100056_all/a24-100056_720p.m3u8` |  |
@@ -71,15 +71,15 @@
 | Canal 26 | Noticias | `https://live-edge01.telecentro.net.ar/live/smil:c26.smil/playlist.m3u8` | oficial, posible bloqueo fuera de Argentina |
 | Canal 26 | Noticias | `https://live-edge01.telecentro.net.ar/live/c26.smil/playlist.m3u8` | oficial, posible bloqueo fuera de Argentina |
 | Canal 26 | Noticias | `https://live-edge01.telecentro.net.ar/live/26hd-720/playlist.m3u8` | oficial, posible bloqueo fuera de Argentina |
-| Crónica TV | Noticias | `https://g5.mc-slo.transport.edge-access.net/a14/ngrp:cronicatv_video1-100044_all/Playlist.m3u8?sense=true` |  |
 | Crónica TV | Noticias | `https://g1.vxral-hor.transport.edge-access.net/a14/ngrp:cronicatv_video1-100044_all/playlist.m3u8` |  |
+| Crónica TV | Noticias | `https://g5.mc-slo.transport.edge-access.net/a14/ngrp:cronicatv_video1-100044_all/Playlist.m3u8?sense=true` |  |
 | Crónica TV | Noticias | `https://live-edge01.telecentro.net.ar/live/smil:cronica.smil/playlist.m3u8` | oficial, posible bloqueo fuera de Argentina |
 | Crónica TV | Noticias | `https://live-edge01.telecentro.net.ar/live/cronica.smil/playlist.m3u8` | oficial, posible bloqueo fuera de Argentina |
 | El Trece | Aire | `http://livetrx01.vodgc.net/eltrecetv/index.m3u8` |  |
 | El Trece (1080p) | Aire | `https://livetrx01.vodgc.net/eltrecetv/index.m3u8` |  |
+| El trece | Aire | `https://live-01-02-eltrece.vodgc.net/eltrecetv/tracks-v3a1/mono.m3u8` |  |
 | La 100 | Radios | `https://playerservices.streamtheworld.com/api/livestream-redirect/FM999_56.mp3` |  |
 | La 100 | Radios | `https://playerservices.streamtheworld.com/api/livestream-redirect/FM999_56AAC.aac` |  |
-| La 100 | Radios | `http://buecrplb01.cienradios.com.ar/la100.aac` | oficial, posible bloqueo fuera de Argentina |
 | Los 40 | Radios | `https://radios.solumedia.com:6158/stream` |  |
 | Mega | Radios | `https://mega.stweb.tv/mega983/live/chunks.m3u8` |  |
 | Mega | Radios | `https://mega.stweb.tv/mega983/live/playlist.m3u8` |  |
@@ -114,8 +114,8 @@
 | Tierramia TV | Aire | `http://stream-gtlc.telecentro.net.ar/hls/tierramiahls/main.m3u8` |  |
 | Tierramía TV | Aire | `https://stream-gtlc.telecentro.net.ar/hls/tierramiahls/main.m3u8` |  |
 | TN | Noticias | `https://live-01-01-tn.vodgc.net/TN_DAI_Beta/index.m3u8` |  |
-| TV Pública | Aire | `https://g1.proy-slo.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8` |  |
 | TV Pública | Aire | `https://g2.vxral-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8` |  |
+| TV Pública | Aire | `https://g1.proy-slo.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8` |  |
 | TV Pública | Aire | `https://g3.proy-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8` |  |
 | TV Pública | Aire | `https://g5.mc-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8` |  |
 
@@ -137,10 +137,10 @@
 | DeporTV | HTTP Error 404: Not Found |
 | DeporTV | HTTP Error 404: Not Found |
 | DeporTV | HTTP Error 404: Not Found |
-| El Trece | URL can't contain control characters. '/eltrecetv/tracks-v4a1/n0\x10E\x06ێc\x17x |
-| El Trece | no es HLS:        An0E\mxge A;Z"VPqM.TL ;/\(oC T(-lܺqy +\x |
-| El trece | no es HLS:        n0E b'YĠ,Z V%VIը_ { }%d1^87nk}8]' fP٢4VsEs% |
+| El Trece | no es HLS:        j0}>#Z #? Z(5R6[M(\,p;-NlI MGZ5 S{]T4_P [ob΁2 |
+| El Trece | no es HLS:        An0E\-LYAY$A V[ +' FzceR-x3XUZ /c6/ Wm9c</? |
 | IP Noticias | <urlopen error [Errno -5] No address associated with hostname> |
+| La 100 | <urlopen error [Errno 113] No route to host> |
 | LN+ | <urlopen error [Errno -5] No address associated with hostname> |
 | Los 40 | HTTP Error 404: Not Found |
 | Radio Mitre | HTTP Error 404: Not Found |
