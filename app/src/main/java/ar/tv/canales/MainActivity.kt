@@ -5,6 +5,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.widget.GridLayout
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -176,6 +177,31 @@ class MainActivity : Activity() {
         }
     }
 
+    private var modoSeguro = false
+
+    /** Pantalla simple (sin nada de la app) con el motivo del cierre al arrancar. */
+    private fun pantallaDeError(t: String) {
+        val d = resources.displayMetrics.density
+        val texto = TextView(this).apply {
+            text = "Error la última vez que se abrió la app\n\n${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n\n$t"
+            textSize = 13f
+            setTextColor(0xFFFFFFFF.toInt())
+            setPadding((32 * d).toInt(), (24 * d).toInt(), (32 * d).toInt(), (24 * d).toInt())
+        }
+        val boton = android.widget.Button(this).apply {
+            text = "Abrir la app de nuevo"
+            setOnClickListener { recreate() }
+        }
+        val caja = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFF0E1621.toInt())
+            addView(boton)
+            addView(texto)
+        }
+        setContentView(android.widget.ScrollView(this).apply { setBackgroundColor(0xFF0E1621.toInt()); addView(caja) })
+        boton.requestFocus()
+    }
+
     /** Al abrir despues de un cierre: muestra el motivo una vez (asi no hace falta llegar al Admin para verlo). */
     private fun mostrarCierreAnterior() {
         val t = prefs.getString("cierre", null) ?: return
@@ -199,6 +225,15 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         anotarCierres()
+        // Modo seguro: si la vez anterior se cerro mientras arrancaba, en vez de volver a cerrarse muestra el motivo.
+        val cierre = prefs.getString("cierre", null)
+        if (prefs.getBoolean("arrancando", false) && cierre != null && prefs.getString("cierre_visto", null) != cierre) {
+            prefs.edit().putBoolean("arrancando", false).putString("cierre_visto", cierre).commit()
+            modoSeguro = true
+            pantallaDeError(cierre)
+            return
+        }
+        prefs.edit().putBoolean("arrancando", true).commit()
         mostrarCierreAnterior()
         setContentView(R.layout.activity_main)
         estado = findViewById(R.id.estado)
@@ -1395,6 +1430,7 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (modoSeguro) return super.dispatchKeyEvent(event)
         val abajo = event.action == KeyEvent.ACTION_DOWN
         if (registro.visibility == View.VISIBLE) {
             if (event.keyCode == KeyEvent.KEYCODE_BACK) { if (abajo) finish(); return true }
@@ -1445,6 +1481,7 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         super.onStop()
+        if (modoSeguro) return
         handler.removeCallbacks(ciclo)
         handler.removeCallbacks(senalLenta)
         handler.removeCallbacks(reconexion)
@@ -1457,6 +1494,9 @@ class MainActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        if (modoSeguro) return
+        // Si a los 8 s sigue abierta, el arranque salio bien
+        handler.postDelayed({ prefs.edit().putBoolean("arrancando", false).apply() }, 8_000)
         // Al volver a la app retoma el canal que estaba en la vista previa.
         if (actual != null && !bloqueado && avisoBloqueo.visibility != View.VISIBLE) reproducir()
         handler.post(ciclo)
@@ -1464,7 +1504,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
-        nube.shutdown()
+        if (!modoSeguro) nube.shutdown()
         super.onDestroy()
     }
 
