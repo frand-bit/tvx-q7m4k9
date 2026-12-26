@@ -2,7 +2,7 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape>
-            <gradient android:angle="300" android:startColor="#FF13243D" android:centerColor="#FF0B1524" android:endColor="#FF070C15" />
+            <gradient android:angle="315" android:startColor="#FF13243D" android:centerColor="#FF0B1524" android:endColor="#FF070C15" />
         </shape>
     </item>
     <!-- Brillo celeste arriba a la izquierda -->
