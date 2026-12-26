@@ -1,0 +1,21 @@
+name: Revisar compatibilidad (lint)
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/revisar-api.yml"]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Lint
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon lintDebug -Dlint.abortOnError=false || true
+          f=$(ls app/build/reports/lint-results-debug.txt 2>/dev/null || true)
+          if [ -n "$f" ]; then grep -E "Error|Warning: .*(NewApi|InlinedApi|Override|WrongConstant|ResourceType)" -A3 "$f" | head -200; echo; grep -E "^[0-9]+ errors" "$f"; else ls app/build/reports || true; fi
