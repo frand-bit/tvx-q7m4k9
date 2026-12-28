@@ -1129,7 +1129,7 @@ class MainActivity : Activity() {
                     PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> "el servidor del canal falló"
                     else -> error.errorCodeName
                 }
-                if (yaSono) seCorto() else probarSiguienteFuente()
+                if (yaSono) seCorto() else fallaInicial(error)
             }
 
             // Mientras suena algo la pantalla no se apaga (si se apaga, Android frena la app y se corta el audio)
@@ -1150,6 +1150,7 @@ class MainActivity : Activity() {
                         }
                         yaSono = true
                         reintentos = 0
+                        reintentoMismaFuente = false
                         motivoCorte = null
                         handler.removeCallbacks(trabado)
                         if (p.videoFormat == null) {
@@ -1174,6 +1175,7 @@ class MainActivity : Activity() {
 
     private var yaSono = false
     private var reintentos = 0
+    private var reintentoMismaFuente = false
     private var reconectando = false
     private var motivoCorte: String? = null
     private val reconexion = Runnable { reproducir(reintento = true) }
@@ -1225,7 +1227,7 @@ class MainActivity : Activity() {
         handler.removeCallbacks(senalBuena)
         reconectando = false
         yaSono = false
-        if (!reintento) reintentos = 0
+        if (!reintento) { reintentos = 0; reintentoMismaFuente = false }
         if (canal.fuentes.isEmpty()) { mostrarEstadoVideo("Canal sin señal"); return }
         if (fuente !in canal.fuentes.indices) fuente = 0
         val f = canal.fuentes[fuente]
@@ -1249,6 +1251,22 @@ class MainActivity : Activity() {
         vivo.visibility = View.GONE
         mostrarEstadoVideo(if (canal.fuentes.size > 1) "Conectando… (señal ${fuente + 1}/${canal.fuentes.size})" else "Conectando…")
         if (pantallaCompleta) mostrarInfo("${textoCanal()}\nConectando…", 0)
+    }
+
+    /**
+     * La fuente fallo antes de llegar a sonar. Ante 403 (o timeout / error de red) se reintenta UNA sola vez
+     * la misma fuente con los mismos headers (Referer + User-Agent); si vuelve a fallar, pasa al siguiente respaldo.
+     */
+    private fun fallaInicial(error: PlaybackException) {
+        val reintentable = error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ||       // incluye HTTP 403
+            error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
+            error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
+        if (reintentable && !reintentoMismaFuente) {
+            reintentoMismaFuente = true
+            reproducir(reintento = true)   // misma fuente, mismos headers
+        } else {
+            probarSiguienteFuente()
+        }
     }
 
     /** Si una señal falla, prueba la siguiente del mismo canal. */
