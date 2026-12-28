@@ -63,24 +63,26 @@ private object TelefeResolver {
         }
     }
 
-    fun resolverUrl(): String? = try {
-        val htmlPagina = httpGet(PAGE_URL, PAGE_URL)
-        val iframeRegex = Regex("""https://mdstrm\.com/live-stream/[^"'\\\s]*access_token=[^"'\\\s]*""")
-        val iframeUrl = iframeRegex.find(htmlPagina)?.value ?: return null
+    fun resolverUrl(): String? {
+        return try {
+            val htmlPagina = httpGet(PAGE_URL, PAGE_URL)
+            val iframeRegex = Regex("""https://mdstrm\.com/live-stream/[^"'\\\s]*access_token=[^"'\\\s]*""")
+            val iframeUrl = iframeRegex.find(htmlPagina)?.value ?: return null
 
-        val htmlIframe = httpGet(iframeUrl, "https://www.mitelefe.com/")
-        val optionsRegex = Regex("""window\.MDSTRM\.OPTIONS\s*=\s*(\{.*?\});""", RegexOption.DOT_MATCHES_ALL)
-        val jsonStr = optionsRegex.find(htmlIframe)?.groupValues?.get(1) ?: return null
-        val opts = JSONObject(jsonStr)
+            val htmlIframe = httpGet(iframeUrl, "https://www.mitelefe.com/")
+            val optionsRegex = Regex("""window\.MDSTRM\.OPTIONS\s*=\s*(\{.*?\});""", RegexOption.DOT_MATCHES_ALL)
+            val jsonStr = optionsRegex.find(htmlIframe)?.groupValues?.get(1) ?: return null
+            val opts = JSONObject(jsonStr)
 
-        val hls = opts.optJSONObject("src")?.optString("hls").orEmpty()
-        if (hls.isBlank()) return null
+            val hls = opts.optJSONObject("src")?.optString("hls").orEmpty()
+            if (hls.isBlank()) return null
 
-        val params = listOf("sid", "uid", "pid", "av")
-            .mapNotNull { k -> opts.optString(k).takeIf { it.isNotBlank() }?.let { "$k=$it" } }
-        if (params.isEmpty()) hls else "$hls${if (hls.contains("?")) "&" else "?"}${params.joinToString("&")}"
-    } catch (_: Exception) {
-        null
+            val params = listOf("sid", "uid", "pid", "av")
+                .mapNotNull { k -> opts.optString(k).takeIf { it.isNotBlank() }?.let { "$k=$it" } }
+            if (params.isEmpty()) hls else "$hls${if (hls.contains("?")) "&" else "?"}${params.joinToString("&")}"
+        } catch (_: Exception) {
+            null
+        }
     }
 }
 
