@@ -32,6 +32,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
@@ -63,6 +64,24 @@ private object TelefeResolver {
         }
     }
 
+    /** Devuelve el primer objeto {...} balanceado que aparece despues de [marcador]. */
+    private fun extraerObjeto(texto: String, marcador: String): String? {
+        val desde = texto.indexOf(marcador)
+        if (desde < 0) return null
+        val abre = texto.indexOf('{', desde)
+        if (abre < 0) return null
+        var nivel = 0
+        var i = abre
+        while (i < texto.length) {
+            when (texto[i]) {
+                '{' -> nivel++
+                '}' -> { nivel--; if (nivel == 0) return texto.substring(abre, i + 1) }
+            }
+            i++
+        }
+        return null
+    }
+
     fun resolverUrl(): String? {
         return try {
             val htmlPagina = httpGet(PAGE_URL, PAGE_URL)
@@ -70,8 +89,9 @@ private object TelefeResolver {
             val iframeUrl = iframeRegex.find(htmlPagina)?.value ?: return null
 
             val htmlIframe = httpGet(iframeUrl, "https://www.mitelefe.com/")
-            val optionsRegex = Regex("""window\.MDSTRM\.OPTIONS\s*=\s*(\{.*?\});""", RegexOption.DOT_MATCHES_ALL)
-            val jsonStr = optionsRegex.find(htmlIframe)?.groupValues?.get(1) ?: return null
+            // El objeto MDSTRM.OPTIONS tiene llaves anidadas (src{...}), asi que se extrae por balanceo de llaves:
+            // una regex no-greedy cortaria en la primera "}" y dejaria el JSON invalido.
+            val jsonStr = extraerObjeto(htmlIframe, "MDSTRM.OPTIONS") ?: return null
             val opts = JSONObject(jsonStr)
 
             val hls = opts.optJSONObject("src")?.optString("hls").orEmpty()
@@ -161,8 +181,8 @@ class MainActivity : Activity() {
     private var previaPendiente: Runnable? = null
     private var pin = ""
     private val senalLenta = Runnable {
-        val canal = actual?.canal
-        if (canal != null && fuente + 1 < canal.fuentes.size && player?.playbackState != Player.STATE_READY) probarSiguienteFuente()
+        // Señal lenta: si no llego a reproducir, se maneja como una falla (reintento acotado / respaldo).
+        if (player?.playbackState != Player.STATE_READY) fallar(null)
     }
     private val ocultarInfo = Runnable {
         barraInfo.animate().alpha(0f).translationY(40f).setDuration(250).withEndAction { barraInfo.visibility = View.GONE }.start()
@@ -542,7 +562,7 @@ class MainActivity : Activity() {
             player?.stop()
             botonAdminBloqueo.requestFocus()
         } else {
-            if (actual != null && !bloqueado) reproducir()
+            if (actual != null && !bloqueado) fuenteActual?.let { reproducir(it) }
             if (!bloqueado) enfocarUltimo()
         }
     }
@@ -1078,13 +1098,16 @@ class MainActivity : Activity() {
     private fun mostrar(item: Item) {
         val anterior = actual
         actual = item
-        val buena = prefs.getString("buena_" + item.nombre, null)
-        fuente = item.canal.fuentes.indexOfFirst { it.url == buena }.coerceAtLeast(0)
-        vueltas = 0
         prefs.edit().putString("ultimo", item.nombre).apply()
         refrescar(anterior)
         refrescar(item)
-        reproducir()
+        limpiarCacheTelefe()
+        // Principal = la señal que anduvo bien la ultima vez; el resto quedan de respaldo, en orden.
+        val buena = prefs.getString("buena_" + item.nombre, null)
+        val fuentes = item.canal.fuentes
+        val principal = fuentes.firstOrNull { it.url == buena } ?: fuentes.firstOrNull()
+        if (principal == null) { mostrarEstadoVideo("Canal sin señal"); return }
+        iniciarCanal(principal, fuentes.filter { it !== principal })
     }
 
     private fun asegurarPlayer(): ExoPlayer = player ?: ExoPlayer.Builder(this)
@@ -1101,13 +1124,15 @@ class MainActivity : Activity() {
                     if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
                         p.seekToDefaultPosition(); p.prepare(); return
                     }
-                    motivoCorte = when (error.errorCode) {
-                        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-                        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> "se cortó internet un momento"
-                        PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> "el servidor del canal falló"
+                    val codigo = codigoHttp(error)
+                    val motivo = when {
+                        codigo == 401 || codigo == 403 -> "acceso denegado ($codigo)"
+                        codigo == 404 || codigo == 410 -> "señal no encontrada ($codigo)"
+                        error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
+                            error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> "se cortó internet un momento"
                         else -> error.errorCodeName
                     }
-                    if (yaSono) seCorto() else fallaInicial(error)
+                    fallar(motivo)
                 }
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -1117,19 +1142,16 @@ class MainActivity : Activity() {
 
                 override fun onPlaybackStateChanged(state: Int) {
                     when (state) {
-                        Player.STATE_ENDED -> { motivoCorte = "la señal se cortó"; seCorto() }
+                        Player.STATE_ENDED -> fallar("la señal se cortó")  // en vivo nunca "termina"
                         Player.STATE_READY -> {
+                            // La fuente anda: recien aca se limpian los contadores de reintento.
                             handler.removeCallbacks(senalLenta)
-                            if (!yaSono) {
-                                inicioSonido = android.os.SystemClock.elapsedRealtime()
-                                handler.removeCallbacks(senalBuena)
-                                handler.postDelayed(senalBuena, 180_000)
-                            }
-                            yaSono = true
-                            reintentos = 0
-                            reintentoMismaFuente = false
-                            motivoCorte = null
                             handler.removeCallbacks(trabado)
+                            reintentosFuente = 0
+                            manejandoError = false
+                            motivoCorte = null
+                            handler.removeCallbacks(senalBuena)
+                            handler.postDelayed(senalBuena, 180_000)
                             if (p.videoFormat == null) {
                                 mostrarEstadoVideo("📻  ${actual?.nombre.orEmpty()}\nRadio en vivo")
                             } else {
@@ -1139,8 +1161,9 @@ class MainActivity : Activity() {
                             if (pantallaCompleta) mostrarInfo(textoCanal(), 3000)
                         }
                         Player.STATE_BUFFERING -> {
+                            // No se resetea reintentosFuente aca: solo en STATE_READY.
                             if (!p.isPlaying) mostrarEstadoVideo("Cargando…")
-                            if (yaSono) { handler.removeCallbacks(trabado); handler.postDelayed(trabado, 25_000) }
+                            handler.removeCallbacks(trabado); handler.postDelayed(trabado, 25_000)
                         }
                         else -> {}
                     }
@@ -1148,69 +1171,122 @@ class MainActivity : Activity() {
             })
         }
 
-    private var yaSono = false
-    private var reintentos = 0
-    private var reintentoMismaFuente = false
-    private var reconectando = false
+    // ---------- Estado de reproduccion y failover ----------
+    private var fuenteActual: Fuente? = null                 // fuente que se esta reproduciendo
+    private var respaldosActuales: List<Fuente> = emptyList() // principal + respaldos, en orden de prueba
+    private var indiceRespaldo = 0                            // cual de respaldosActuales se esta usando
+    private var reintentosFuente = 0                          // reintentos de la fuente actual
+    private val maxReintentosPorFuente = 2
+    private var manejandoError = false                       // evita reentrar en el manejo de error
     private var motivoCorte: String? = null
+
+    // Telefe: la URL real (con token) se resuelve una vez y se cachea por fuente.
     private var telefeResueltaPara: String? = null
     private var telefeUrlCache: String? = null
     private var resolviendoTelefe = false
-    private val reconexion = Runnable { reproducir(reintento = true) }
-    private val trabado = Runnable {
-        if (player?.playbackState == Player.STATE_BUFFERING) { motivoCorte = "la señal no llegaba"; seCorto() }
-    }
-    private var inicioSonido = 0L
-    private var vueltas = 0
 
+    private val trabado = Runnable {
+        if (player?.playbackState == Player.STATE_BUFFERING) fallar("la señal no llegaba")
+    }
+
+    /** La fuente anduvo 3 minutos seguidos: se recuerda para la proxima vez que se abra el canal. */
     private val senalBuena = Runnable {
         val item = actual ?: return@Runnable
-        item.canal.fuentes.getOrNull(fuente)?.let { prefs.edit().putString("buena_" + item.nombre, it.url).apply() }
-        vueltas = 0
+        fuenteActual?.let { prefs.edit().putString("buena_" + item.nombre, it.url).apply() }
     }
 
-    private fun seCorto() {
-        val canal = actual?.canal ?: return
-        val estable = android.os.SystemClock.elapsedRealtime() - inicioSonido > 120_000
-        if (estable || canal.fuentes.size == 1) { reconectar(); return }
-        handler.removeCallbacks(senalBuena)
-        val nombreActual = actual?.nombre ?: return
-        if (prefs.getString("buena_$nombreActual", null) == canal.fuentes.getOrNull(fuente)?.url) prefs.edit().remove("buena_$nombreActual").apply()
-        if (++vueltas > canal.fuentes.size * 2) { vueltas = 0; reconectar(); return }
-        fuente = (fuente + 1) % canal.fuentes.size
-        reproducir(reintento = true)
-    }
-
-    private fun reconectar() {
-        if (actual == null || reconectando) return
-        reconectando = true
-        if (reintentos >= 5) { probarSiguienteFuente(); return }
-        reintentos++
-        mostrarEstadoVideo("Reconectando…" + (motivoCorte?.let { "\n($it)" } ?: ""))
-        handler.postDelayed(reconexion, 1_000L * reintentos)
+    /** Busca un codigo HTTP (401/403/404/410, etc.) recorriendo la cadena de causas del error. */
+    private fun codigoHttp(error: Throwable?): Int? {
+        var e: Throwable? = error
+        while (e != null) {
+            if (e is HttpDataSource.InvalidResponseCodeException) return e.responseCode
+            e = e.cause
+        }
+        return null
     }
 
     private fun esFuenteTelefe(url: String) =
         url.contains("telefe://", ignoreCase = true) || url.contains("mitelefe.com", ignoreCase = true)
 
-    private fun reproducir(reintento: Boolean = false) {
-        val itemActual = actual ?: return
-        val canal = itemActual.canal
-        val p = asegurarPlayer()
-        handler.removeCallbacks(reconexion)
+    /** Olvida la URL de Telefe cacheada (p. ej. si el token vencio): la proxima vez se resuelve de nuevo. */
+    private fun limpiarCacheTelefe() {
+        telefeUrlCache = null
+        telefeResueltaPara = null
+    }
+
+    /** Cambio de canal a mano: resetea los contadores y arranca por la fuente principal. */
+    private fun iniciarCanal(principal: Fuente, respaldos: List<Fuente>) {
+        respaldosActuales = listOf(principal) + respaldos
+        indiceRespaldo = 0
+        reintentosFuente = 0
+        manejandoError = false
+        motivoCorte = null
+        reproducir(principal)
+    }
+
+    /**
+     * Una fuente fallo (error del player, 401/403/404/410, timeout, corte o demora).
+     * Reintenta la MISMA fuente con los mismos headers, con backoff, hasta maxReintentosPorFuente;
+     * agotados los reintentos, pasa al siguiente respaldo. No recrea el ExoPlayer ni entra en bucle.
+     */
+    private fun fallar(motivo: String?) {
+        if (manejandoError) return
+        manejandoError = true
+        motivo?.let { motivoCorte = it }
+        handler.removeCallbacks(senalLenta)
         handler.removeCallbacks(trabado)
         handler.removeCallbacks(senalBuena)
-        reconectando = false
-        yaSono = false
-        if (!reintento) { reintentos = 0; reintentoMismaFuente = false }
-        if (canal.fuentes.isEmpty()) { mostrarEstadoVideo("Canal sin señal"); return }
-        if (fuente !in canal.fuentes.indices) fuente = 0
-        val f = canal.fuentes[fuente]
+        if (reintentosFuente < maxReintentosPorFuente) {
+            reintentosFuente++
+            // Si la fuente es Telefe, el token pudo vencer: se re-resuelve en el reintento.
+            fuenteActual?.let { if (esFuenteTelefe(it.url)) limpiarCacheTelefe() }
+            mostrarEstadoVideo("Reconectando…" + (motivoCorte?.let { "\n($it)" } ?: ""))
+            val f = fuenteActual
+            handler.postDelayed({
+                manejandoError = false
+                if (f != null && f === fuenteActual) reproducir(f)   // misma fuente, mismos headers
+            }, 800L * reintentosFuente)
+        } else {
+            pasarARespaldo()
+        }
+    }
 
-        val urlFinal = if (esFuenteTelefe(f.url)) {
+    /** Agotados los reintentos de la fuente: pasa al siguiente respaldo; si no quedan, muestra el error. */
+    private fun pasarARespaldo() {
+        reintentosFuente = 0
+        limpiarCacheTelefe()
+        // La fuente que fallo deja de considerarse "buena".
+        val nom = actual?.nombre
+        if (nom != null && prefs.getString("buena_$nom", null) == fuenteActual?.url) prefs.edit().remove("buena_$nom").apply()
+        indiceRespaldo++
+        val siguiente = respaldosActuales.getOrNull(indiceRespaldo)
+        if (siguiente != null) {
+            manejandoError = false
+            reproducir(siguiente)
+        } else {
+            manejandoError = false
+            player?.stop()
+            vivo.visibility = View.GONE
+            mostrarEstadoVideo("Canal no disponible ahora" + (motivoCorte?.let { "\n($it)" } ?: ""))
+            if (pantallaCompleta) mostrarInfo("${actual?.nombre.orEmpty()}\nNo disponible ahora. Probá con ▲▼ otro canal.", 0)
+        }
+    }
+
+    private fun reproducir(f: Fuente) {
+        val itemActual = actual ?: return
+        val p = asegurarPlayer()
+        fuenteActual = f
+        fuente = itemActual.canal.fuentes.indexOf(f).coerceAtLeast(0)   // indice para la UI (textoCanal/otraSenal)
+        handler.removeCallbacks(senalLenta)
+        handler.removeCallbacks(trabado)
+        handler.removeCallbacks(senalBuena)
+
+        // Telefe: la fuente es telefe://vivo (o mitelefe.com); se resuelve a un HLS real con token y se cachea.
+        val urlReal = if (esFuenteTelefe(f.url)) {
             val clave = "${itemActual.nombre}|${f.url}"
-            if (telefeResueltaPara == clave && !telefeUrlCache.isNullOrBlank()) {
-                telefeUrlCache!!
+            val cache = if (telefeResueltaPara == clave) telefeUrlCache else null
+            if (!cache.isNullOrBlank()) {
+                cache
             } else {
                 if (!resolviendoTelefe) {
                     resolviendoTelefe = true
@@ -1220,13 +1296,13 @@ class MainActivity : Activity() {
                         val resuelta = TelefeResolver.resolverUrl()
                         runOnUiThread {
                             resolviendoTelefe = false
-                            if (actual !== itemActual || canal.fuentes.getOrNull(fuente) !== f) return@runOnUiThread
+                            if (actual !== itemActual || fuenteActual !== f) return@runOnUiThread   // cambio de canal/fuente
                             if (!resuelta.isNullOrBlank()) {
                                 telefeResueltaPara = clave
                                 telefeUrlCache = resuelta
-                                reproducir(reintento = true)
+                                reproducir(f)   // ahora toma del cache
                             } else {
-                                probarSiguienteFuente()
+                                fallar("no se pudo abrir Telefe")
                             }
                         }
                     }
@@ -1237,62 +1313,48 @@ class MainActivity : Activity() {
             f.url
         }
 
+        // Headers por fuente: User-Agent y, si existen, Referer (+ Origin derivado del Referer).
         val http = DefaultHttpDataSource.Factory()
             .setUserAgent(f.userAgent ?: UA_DEF)
             .setAllowCrossProtocolRedirects(true)
-            .setConnectTimeoutMs(10_000)
-            .setReadTimeoutMs(15_000)
+            .setConnectTimeoutMs(5_000)
+            .setReadTimeoutMs(8_000)
         val referer = f.referer ?: if (esFuenteTelefe(f.url)) "https://www.mitelefe.com/" else null
-        referer?.let { http.setDefaultRequestProperties(mapOf("Referer" to it)) }
+        val headers = HashMap<String, String>()
+        referer?.let { r -> headers["Referer"] = r; origenDe(r)?.let { o -> headers["Origin"] = o } }
+        if (headers.isNotEmpty()) http.setDefaultRequestProperties(headers)
 
-        val mediaItem = MediaItem.Builder().setUri(Uri.parse(urlFinal))
+        val item = MediaItem.Builder().setUri(Uri.parse(urlReal))
             .setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(20_000).build())
-        if (urlFinal.contains(".m3u8", ignoreCase = true)) mediaItem.setMimeType(MimeTypes.APPLICATION_M3U8)
+        if (urlReal.contains(".m3u8", ignoreCase = true)) item.setMimeType(MimeTypes.APPLICATION_M3U8)
 
         aplicarCalidad(p)
-        p.setMediaSource(DefaultMediaSourceFactory(http).createMediaSource(mediaItem.build()))
+        p.setMediaSource(DefaultMediaSourceFactory(http).createMediaSource(item.build()))
         p.prepare()
         p.playWhenReady = true
-        handler.removeCallbacks(senalLenta)
         handler.postDelayed(senalLenta, ESPERA_SENAL_MS)
         vivo.visibility = View.GONE
-        mostrarEstadoVideo(if (canal.fuentes.size > 1) "Conectando… (señal ${fuente + 1}/${canal.fuentes.size})" else "Conectando…")
+        val total = respaldosActuales.size
+        mostrarEstadoVideo(if (total > 1) "Conectando… (señal ${indiceRespaldo + 1}/$total)" else "Conectando…")
         if (pantallaCompleta) mostrarInfo("${textoCanal()}\nConectando…", 0)
     }
 
-    private fun fallaInicial(error: PlaybackException) {
-        telefeUrlCache = null
-        telefeResueltaPara = null
-        val reintentable = error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ||
-            error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
-            error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
-        if (reintentable && !reintentoMismaFuente) {
-            reintentoMismaFuente = true
-            reproducir(reintento = true)
-        } else {
-            probarSiguienteFuente()
-        }
+    /** Origin a partir del Referer (scheme://host), para los servidores que lo exigen. */
+    private fun origenDe(url: String): String? = try {
+        val u = Uri.parse(url)
+        if (u.scheme != null && u.host != null) "${u.scheme}://${u.host}" else null
+    } catch (e: Exception) {
+        null
     }
 
-    private fun probarSiguienteFuente() {
-        val canal = actual?.canal ?: return
-        telefeUrlCache = null
-        telefeResueltaPara = null
-        if (fuente + 1 < canal.fuentes.size) {
-            fuente++
-            reproducir()
-        } else {
-            vivo.visibility = View.GONE
-            mostrarEstadoVideo("Canal no disponible ahora")
-            if (pantallaCompleta) mostrarInfo("${canal.nombre}\nNo disponible ahora. Probá con ▲▼ otro canal.", 0)
-        }
-    }
-
+    /** ► : pasa a la siguiente señal del canal a mano (ciclico). */
     private fun otraSenal() {
-        val canal = actual?.canal ?: return
-        if (canal.fuentes.size < 2) return
-        fuente = (fuente + 1) % canal.fuentes.size
-        reproducir()
+        if (respaldosActuales.size < 2) return
+        reintentosFuente = 0
+        manejandoError = false
+        limpiarCacheTelefe()
+        indiceRespaldo = (indiceRespaldo + 1) % respaldosActuales.size
+        respaldosActuales.getOrNull(indiceRespaldo)?.let { reproducir(it) }
     }
 
     private fun textoCanal(): String {
@@ -1490,10 +1552,9 @@ class MainActivity : Activity() {
         if (modoSeguro) return
         handler.removeCallbacks(ciclo)
         handler.removeCallbacks(senalLenta)
-        handler.removeCallbacks(reconexion)
         handler.removeCallbacks(trabado)
         handler.removeCallbacks(senalBuena)
-        reconectando = false
+        manejandoError = false
         player?.release()
         player = null
     }
@@ -1502,7 +1563,7 @@ class MainActivity : Activity() {
         super.onStart()
         if (modoSeguro) return
         handler.postDelayed({ prefs.edit().putBoolean("arrancando", false).apply() }, 8_000)
-        if (actual != null && !bloqueado && avisoBloqueo.visibility != View.VISIBLE) reproducir()
+        if (actual != null && !bloqueado && avisoBloqueo.visibility != View.VISIBLE) fuenteActual?.let { reproducir(it) }
         handler.post(ciclo)
     }
 
