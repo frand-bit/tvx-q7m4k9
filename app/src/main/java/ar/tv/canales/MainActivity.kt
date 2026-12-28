@@ -21,6 +21,8 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import org.json.JSONArray
 import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.UUID
 import java.util.concurrent.Executors
 import androidx.media3.common.C
@@ -41,6 +43,47 @@ import androidx.recyclerview.widget.RecyclerView
 /** Un canal de la lista con su categoria. */
 class Item(val nombre: String, val categoria: String, val canal: Canal)
 
+private object TelefeResolver {
+    private const val PAGE_URL = "https://www.mitelefe.com/vivo"
+    private const val UA =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+
+    private fun httpGet(url: String, referer: String? = null): String {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 8000
+            readTimeout = 8000
+            setRequestProperty("User-Agent", UA)
+            if (!referer.isNullOrBlank()) setRequestProperty("Referer", referer)
+        }
+        return try {
+            conn.inputStream.bufferedReader().use { it.readText() }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    fun resolverUrl(): String? = try {
+        val htmlPagina = httpGet(PAGE_URL, PAGE_URL)
+        val iframeRegex = Regex("""https://mdstrm\.com/live-stream/[^"'\\\s]*access_token=[^"'\\\s]*""")
+        val iframeUrl = iframeRegex.find(htmlPagina)?.value ?: return null
+
+        val htmlIframe = httpGet(iframeUrl, "https://www.mitelefe.com/")
+        val optionsRegex = Regex("""window\.MDSTRM\.OPTIONS\s*=\s*(\{.*?\});""", RegexOption.DOT_MATCHES_ALL)
+        val jsonStr = optionsRegex.find(htmlIframe)?.groupValues?.get(1) ?: return null
+        val opts = JSONObject(jsonStr)
+
+        val hls = opts.optJSONObject("src")?.optString("hls").orEmpty()
+        if (hls.isBlank()) return null
+
+        val params = listOf("sid", "uid", "pid", "av")
+            .mapNotNull { k -> opts.optString(k).takeIf { it.isNotBlank() }?.let { "$k=$it" } }
+        if (params.isEmpty()) hls else "$hls${if (hls.contains("?")) "&" else "?"}${params.joinToString("&")}"
+    } catch (_: Exception) {
+        null
+    }
+}
+
 class MainActivity : Activity() {
 
     companion object {
@@ -55,18 +98,12 @@ class MainActivity : Activity() {
         private const val RADIOS = "Radios"
         private const val MIS = "Mis canales"
         private const val ADMIN = "⚙ Admin"
-        /** Categorias fijas; las que crea el admin se agregan antes de "Mis canales". */
         private val GRUPOS_BASE = listOf(AIRE, NOTICIAS, DEPORTES, MUSICA, RADIOS)
         private val ICONOS = listOf("⭐", "🎬", "⚽", "🏀", "📺", "🎵", "👶", "🍳", "🌎", "🔥", "📚", "🎮", "⛪", "🐾", "🚗", "💬")
         private const val CLAVE_ADMIN = "321"
         private var registroActivo = false
         private const val PIN = "1234"
-
-        /** Si una señal no arranca en este tiempo se prueba la siguiente del canal. */
         private const val ESPERA_SENAL_MS = 12_000L
-
-
-        /** Colores para el circulo con las iniciales de cada canal. */
         private val COLORES = intArrayOf(
             0xFF1F6FB2.toInt(), 0xFFD84343.toInt(), 0xFF2E9E6A.toInt(), 0xFFE08A1E.toInt(),
             0xFF7B4FC9.toInt(), 0xFF138C9C.toInt(), 0xFFC2417E.toInt(), 0xFF5A6B7E.toInt(),
@@ -84,7 +121,6 @@ class MainActivity : Activity() {
         }
     }
 
-    // Vistas
     private lateinit var estado: TextView
     private lateinit var listaCats: RecyclerView
     private lateinit var lista: RecyclerView
@@ -110,12 +146,11 @@ class MainActivity : Activity() {
     private lateinit var pinTitulo: TextView
     private lateinit var pinPuntos: TextView
 
-    // Estado
     private var player: ExoPlayer? = null
     private var todos: List<Item> = emptyList()
     private var visibles: List<Item> = emptyList()
     private var categoria = TODOS
-    private var actual: Item? = null       // el que se esta reproduciendo
+    private var actual: Item? = null
     private var fuente = 0
     private var pantallaCompleta = false
     private val favoritos = mutableSetOf<String>()
@@ -124,7 +159,6 @@ class MainActivity : Activity() {
     private var previaPendiente: Runnable? = null
     private var pin = ""
     private val senalLenta = Runnable {
-        // Señal lenta (ej. Canal 26): en vez de esperar, pasa a otra del mismo canal.
         val canal = actual?.canal
         if (canal != null && fuente + 1 < canal.fuentes.size && player?.playbackState != Player.STATE_READY) probarSiguienteFuente()
     }
@@ -132,12 +166,8 @@ class MainActivity : Activity() {
         barraInfo.animate().alpha(0f).translationY(40f).setDuration(250).withEndAction { barraInfo.visibility = View.GONE }.start()
     }
     private val prefs by lazy { getSharedPreferences("canales", MODE_PRIVATE) }
-
     private val adaptadorCats = AdaptadorCategorias()
 
-    // ---------- Categorias creadas por el admin ----------
-
-    /** Categorias creadas por el admin: nombre -> icono (orden de creacion). */
     private fun catsPropias(): List<Pair<String, String>> = try {
         val a = JSONArray(prefs.getString("cats", "[]"))
         (0 until a.length()).map { a.getJSONObject(it).let { o -> o.getString("n") to o.optString("i", "⭐") } }
@@ -149,7 +179,6 @@ class MainActivity : Activity() {
         prefs.edit().putString("cats", a.toString()).apply()
     }
 
-    /** Canal -> categoria elegida por el admin (pisa la que trae la lista). */
     private fun asignados(): Map<String, String> = try {
         val o = JSONObject(prefs.getString("asignados", "{}"))
         o.keys().asSequence().associateWith { o.getString(it) }
@@ -159,9 +188,6 @@ class MainActivity : Activity() {
         prefs.edit().putString("asignados", JSONObject(m).toString()).apply()
     }
 
-    // ---------- Registro de cierres ----------
-
-    /** Si la app se cierra sola, guarda el motivo; en la proxima sincronizacion queda en el panel de Dispositivos. */
     private fun anotarCierres() {
         if (registroActivo) return
         registroActivo = true
@@ -179,7 +205,6 @@ class MainActivity : Activity() {
 
     private var modoSeguro = false
 
-    /** Pantalla simple (sin nada de la app) con el motivo del cierre al arrancar. */
     private fun pantallaDeError(t: String) {
         val d = resources.displayMetrics.density
         val texto = TextView(this).apply {
@@ -202,7 +227,6 @@ class MainActivity : Activity() {
         boton.requestFocus()
     }
 
-    /** Al abrir despues de un cierre: muestra el motivo una vez (asi no hace falta llegar al Admin para verlo). */
     private fun mostrarCierreAnterior() {
         val t = prefs.getString("cierre", null) ?: return
         if (prefs.getString("cierre_visto", null) == t) return
@@ -217,15 +241,12 @@ class MainActivity : Activity() {
 
     private val grupos: List<String> get() = GRUPOS_BASE + catsPropias().map { it.first }.filter { it !in GRUPOS_BASE && it != MIS } + MIS
     private val categorias: List<String> get() = listOf(FAVORITOS, TODOS) + grupos + ADMIN
-
-    /** La categoria viene en group-title de la lista; si falta, va a Aire. */
     private fun categoria(grupo: String?) = grupo?.takeIf { it in grupos } ?: AIRE
     private val adaptador = AdaptadorCanales()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         anotarCierres()
-        // Modo seguro: si la vez anterior se cerro mientras arrancaba, en vez de volver a cerrarse muestra el motivo.
         val cierre = prefs.getString("cierre", null)
         if (prefs.getBoolean("arrancando", false) && cierre != null && prefs.getString("cierre_visto", null) != cierre) {
             prefs.edit().putBoolean("arrancando", false).putString("cierre_visto", cierre).commit()
@@ -252,11 +273,9 @@ class MainActivity : Activity() {
         logoPrevia = findViewById(R.id.logoPrevia)
         espera = findViewById(R.id.espera)
         cargando = findViewById(R.id.cargando)
-        // Bordes redondeados reales en la vista previa
         findViewById<View>(R.id.marco).clipToOutline = true
         bloqueo = findViewById(R.id.bloqueo)
         panel = findViewById(R.id.panel)
-        // Mientras esta el PIN, la lista de atras no puede tomar el foco.
         panel.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         pinTitulo = findViewById(R.id.pinTitulo)
         pinPuntos = findViewById(R.id.pinPuntos)
@@ -269,7 +288,6 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.botonRegistro).setOnClickListener { registrar() }
         nombreDispositivo.setOnEditorActionListener { _, _, _ -> registrar(); true }
         if (prefs.getString("nombre", null) == null) mostrarRegistro()
-        // El admin le saco el PIN a esta tele: entra directo
         if (prefs.getBoolean("sinPin", false)) {
             pinPendiente = false
             bloqueo.visibility = View.GONE
@@ -288,15 +306,12 @@ class MainActivity : Activity() {
         lista.itemAnimator = null
         mostrarEstadoVideo("Cargando canales…")
 
-        // La lista se va cargando mientras se escribe el PIN.
         Thread {
             val origen = Canales.cargar(applicationContext)
             val comp = Canales.cargarCompartida(applicationContext, prefs.getString("lista_compartida", null))
             runOnUiThread { alCargar(if (comp.isEmpty()) origen else "$origen · $comp") }
         }.start()
     }
-
-    // ---------- PIN ----------
 
     private var pinPendiente = true
     private val bloqueado get() = pinPendiente
@@ -358,12 +373,11 @@ class MainActivity : Activity() {
 
     private fun desbloquear() {
         pinPendiente = false
-        // Se desvanece la pantalla del PIN
         bloqueo.animate().alpha(0f).setDuration(300).withEndAction { bloqueo.visibility = View.GONE; bloqueo.alpha = 1f }.start()
         panel.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
         sincronizar()
         Actualizador.buscar(this)
-        enfocarUltimo()  // al enfocar el ultimo canal arranca solo en la vista previa
+        enfocarUltimo()
     }
 
     private fun enfocarUltimo() {
@@ -380,11 +394,9 @@ class MainActivity : Activity() {
         armarTodos()
         if (categoria == FAVORITOS && favoritos.isEmpty()) categoria = TODOS
         filtrar(categoria)
-        // Volver al ultimo canal visto (si ya se puso el PIN)
         if (!bloqueado) enfocarUltimo()
     }
 
-    /** Lista de la app = canales verificados - los borrados por el admin + los agregados por el admin. */
     private fun armarTodos() {
         val borrados = borrados()
         val asig = asignados().filterValues { it in grupos }
@@ -403,12 +415,7 @@ class MainActivity : Activity() {
             if (servidor() == null) " · $origenLista" else ""
     }
 
-    // ---------- Admin (clave 321): agregar y borrar canales ----------
-
     private var esAdmin = false
-
-    // ---------- Conexion entre teles ----------
-
     private val nube = Executors.newSingleThreadExecutor()
     private var dispositivos = JSONObject()
     private var enLinea = false
@@ -421,14 +428,10 @@ class MainActivity : Activity() {
         prefs.getString("servidor", null)?.takeIf { it.isNotBlank() } ?: Nube.SERVIDOR_DEF.takeIf { it.isNotBlank() }
 
     private fun borrados(): Set<String> = prefs.getStringSet("borrados", emptySet()).orEmpty()
-
-    /* Cambios del admin que todavia no se confirmaron en la base de datos (p. ej. la tele estaba sin internet).
-       Mientras esten pendientes, la sincronizacion no los pisa y los vuelve a mandar hasta que queden guardados. */
     private fun pend(clave: String): Set<String> = prefs.getStringSet(clave, emptySet()).orEmpty()
     private fun ponerPend(clave: String, n: String) = prefs.edit().putStringSet(clave, pend(clave) + n).apply()
     private fun sacarPend(clave: String, n: String) = prefs.edit().putStringSet(clave, pend(clave) - n).apply()
 
-    /** Manda un cambio al servidor (en orden, en segundo plano). */
     private fun subir(ruta: String, metodo: String, cuerpo: String? = null) {
         val url = servidor() ?: return
         nube.execute {
@@ -446,7 +449,6 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Cada 20 s: avisa que esta tele esta prendida (y que mira) y trae los canales y dispositivos. */
     private fun sincronizar() {
         val url = servidor() ?: return
         val nombre = prefs.getString("nombre", null) ?: return
@@ -465,7 +467,7 @@ class MainActivity : Activity() {
                 if (cierre != null) datos.put("cierre", cierre)
                 Nube.pedir(url, "dispositivos/$idDispositivo", "PATCH", datos.toString())
                 if (cierre != null) prefs.edit().putBoolean("cierre_pend", false).apply()
-                runOnUiThread { try { aplicarNube(raiz) } catch (e: Exception) { /* dato raro en la nube: se ignora */ } }
+                runOnUiThread { try { aplicarNube(raiz) } catch (e: Exception) {} }
             } catch (e: Exception) {
                 runOnUiThread { enLinea = false; armarTodos() }
             }
@@ -482,7 +484,6 @@ class MainActivity : Activity() {
         val b = raiz.optJSONObject("borrados") ?: JSONObject()
         val enNube = b.keys().asSequence().map { b.optString(it) }.toSet()
 
-        // Lo que esta tele cambio y la nube todavia no tiene: se conserva y se vuelve a mandar.
         val locales = propios()
         pend("pend_alta").forEach { n ->
             val l = locales.find { it.first == n }
@@ -510,7 +511,6 @@ class MainActivity : Activity() {
             recalcularVisibles()
             cuandoSePueda(lista) { adaptador.notifyDataSetChanged() }
         } else armarTodos()
-        // Categorias creadas y canales asignados (iguales en todas las teles)
         val co = raiz.optJSONObject("categorias") ?: JSONObject()
         val catsNube = co.keys().asSequence().mapNotNull { k -> co.optJSONObject(k)?.let { it.optString("n") to it.optString("i", "⭐") } }
             .filter { it.first.isNotEmpty() }.sortedBy { it.first.lowercase() }.toList()
@@ -666,7 +666,6 @@ class MainActivity : Activity() {
             }.show()
     }
 
-    /** El admin pone el link de la base Firebase; se pone el mismo en todas las teles. */
     private fun conectarTeles() {
         val url = campo("https://….firebaseio.com", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
         url.setText(servidor().orEmpty())
@@ -681,7 +680,6 @@ class MainActivity : Activity() {
                 }
                 prefs.edit().putString("servidor", u).apply()
                 if (u.isEmpty()) { enLinea = false; armarTodos(); return@setPositiveButton }
-                // Sube lo que ya habia en esta tele para no perderlo
                 val c = JSONObject()
                 propios().forEach { (n, l, g) -> c.put(Nube.clave(n), JSONObject().put("n", n).put("u", l).put("g", g)) }
                 if (c.length() > 0) subir("canales", "PATCH", c.toString())
@@ -767,8 +765,6 @@ class MainActivity : Activity() {
             }.show()
     }
 
-    // ---------- Categorias (admin) ----------
-
     private fun menuCategorias() {
         dialogo().setTitle("Categorías")
             .setItems(arrayOf(
@@ -839,7 +835,6 @@ class MainActivity : Activity() {
         }.setNegativeButton("Volver") { _, _ -> menuCategorias() }.show()
     }
 
-    /** Buscador: se escribe parte del nombre, se tildan los canales y se mandan a la categoria. */
     private fun ponerEnCategoria(cat: String) {
         val canales = todos.filter { it.categoria != cat }.map { it.nombre to it.categoria }.distinctBy { it.first }
             .sortedBy { it.first.lowercase() }
@@ -864,7 +859,6 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Lista con buscador y casillas. canales = (nombre, categoria actual). */
     private fun elegirCanales(titulo: String, canales: List<Pair<String, String>>, boton: String, alTerminar: (Set<String>) -> Unit) {
         val elegidos = linkedSetOf<String>()
         val d = resources.displayMetrics.density
@@ -901,7 +895,6 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancelar", null).show()
     }
 
-    /** Despues de cambiar categorias: rearma pestañas y lista. */
     private fun categoriasCambiaron(aviso: String?) {
         aviso?.let { Toast.makeText(this, it, Toast.LENGTH_LONG).show() }
         if (categoria !in categorias) categoria = TODOS
@@ -911,7 +904,6 @@ class MainActivity : Activity() {
         cuandoSePueda(lista) { adaptador.notifyDataSetChanged() }
     }
 
-    /** Canales que agrego el admin (a mano o con una lista .m3u): ver su link y copiarlo. */
     private fun verLinks() {
         val borrados = borrados()
         val canales = (propios().map { (n, u, g) -> Canal(n, g, listOf(Fuente(u, null, null))) } +
@@ -946,13 +938,13 @@ class MainActivity : Activity() {
 
     private fun agregarCanal() {
         val nombre = campo("Nombre del canal", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
-        val url = campo("Link (http… .m3u8)", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+        val url = campo("Link (http… .m3u8 o telefe://vivo)", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
         dialogo().setTitle("Agregar canal").setView(conMargen(nombre, url))
             .setPositiveButton("Siguiente") { _, _ ->
                 val n = nombre.text.toString().trim()
                 val u = url.text.toString().trim()
-                if (n.isEmpty() || !(u.startsWith("http://") || u.startsWith("https://"))) {
-                    Toast.makeText(this, "Falta el nombre o el link no empieza con http", Toast.LENGTH_LONG).show()
+                if (n.isEmpty() || !(u.startsWith("http://") || u.startsWith("https://") || u.startsWith("telefe://"))) {
+                    Toast.makeText(this, "Falta el nombre o el link no es válido", Toast.LENGTH_LONG).show()
                     return@setPositiveButton
                 }
                 dialogo().setTitle("¿En qué categoría va $n?").setItems(grupos.toTypedArray()) { _, g ->
@@ -988,11 +980,6 @@ class MainActivity : Activity() {
         }.show()
     }
 
-    /**
-     * Link a un archivo .m3u (por ejemplo un Gist de GitHub o cualquier link directo).
-     * Todas las teles que tengan el mismo link ven los mismos canales: se edita el archivo una vez
-     * y la proxima vez que se abra la app en cada tele aparecen los cambios.
-     */
     private fun listaCompartida() {
         val url = campo("Link a una lista .m3u", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
         url.setText(prefs.getString("lista_compartida", ""))
@@ -1022,14 +1009,11 @@ class MainActivity : Activity() {
         filtrar(categoria)
     }
 
-    // ---------- Lista y categorias ----------
-
     private fun refrescar(item: Item?) {
         val i = visibles.indexOf(item)
         if (i >= 0) cuandoSePueda(lista) { adaptador.notifyItemChanged(i) }
     }
 
-    /** RecyclerView no deja avisar cambios mientras acomoda o se desplaza: en ese caso se avisa en el proximo cuadro. */
     private fun cuandoSePueda(rv: RecyclerView, accion: () -> Unit) {
         if (rv.isComputingLayout) rv.post { cuandoSePueda(rv, accion) } else accion()
     }
@@ -1047,7 +1031,6 @@ class MainActivity : Activity() {
         categoria = cat
         prefs.edit().putString("categoria", cat).apply()
         recalcularVisibles()
-        // notifyItemChanged (y no DataSetChanged) para no perder el foco de la pestaña
         val ahora = categorias.indexOf(cat)
         cuandoSePueda(listaCats) {
             if (antes >= 0) adaptadorCats.notifyItemChanged(antes)
@@ -1063,7 +1046,6 @@ class MainActivity : Activity() {
         detalle.text = descripcion(item)
         pintarLogo(logoPrevia, item.nombre)
         logoPrevia.visibility = View.VISIBLE
-        // Espera un instante: si el usuario sigue bajando rapido no arranca cada canal.
         previaPendiente?.let { handler.removeCallbacks(it) }
         if (item === actual) return
         previaPendiente = Runnable { mostrar(item) }.also { handler.postDelayed(it, 450) }
@@ -1091,8 +1073,6 @@ class MainActivity : Activity() {
         if (categoria == FAVORITOS) filtrar(FAVORITOS) else refrescar(item)
     }
 
-    // ---------- Reproduccion ----------
-
     private fun mostrar(item: Item) {
         val anterior = actual
         actual = item
@@ -1106,97 +1086,87 @@ class MainActivity : Activity() {
     }
 
     private fun asegurarPlayer(): ExoPlayer = player ?: ExoPlayer.Builder(this)
-        // Guarda hasta 50 s por adelantado (minimo 20 s) para aguantar bajones del Wi-Fi sin cortar.
-        // Arranca con 2,5 s y, si se traba, espera juntar 6 s antes de seguir (asi no corta a cada rato).
-        // Tope de 24 MB: las teles tienen poca memoria y con canales HD 50 s podian llenarla y cerrar la app.
         .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(20_000, 50_000, 2_500, 6_000)
             .setTargetBufferBytes(24 * 1024 * 1024).setPrioritizeTimeOverSizeThresholds(false).build())
-        // Arranca suponiendo buena conexion (8 Mbps): asi no empieza en la calidad mas baja.
         .setBandwidthMeter(DefaultBandwidthMeter.Builder(this).setInitialBitrateEstimate(8_000_000L).build())
         .build().also { p ->
-        player = p
-        p.setWakeMode(C.WAKE_MODE_NETWORK)  // que el Wi-Fi no se duerma mientras suena
-        (if (pantallaCompleta) video else previa).player = p
-        aplicarCalidad(p)
-        p.addListener(object : Player.Listener {
-            override fun onPlayerError(error: PlaybackException) {
-                if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
-                    p.seekToDefaultPosition(); p.prepare(); return
-                }
-                motivoCorte = when (error.errorCode) {
-                    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-                    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> "se cortó internet un momento"
-                    PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> "el servidor del canal falló"
-                    else -> error.errorCodeName
-                }
-                if (yaSono) seCorto() else fallaInicial(error)
-            }
-
-            // Mientras suena algo la pantalla no se apaga (si se apaga, Android frena la app y se corta el audio)
-            override fun onIsPlayingChanged(isPlaying: Boolean) {
-                if (isPlaying) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            }
-
-            override fun onPlaybackStateChanged(state: Int) {
-                when (state) {
-                    Player.STATE_ENDED -> { motivoCorte = "la señal se cortó"; seCorto() }  // en vivo nunca "termina"
-                    Player.STATE_READY -> {
-                        handler.removeCallbacks(senalLenta)
-                        if (!yaSono) {
-                            inicioSonido = android.os.SystemClock.elapsedRealtime()
-                            handler.removeCallbacks(senalBuena)
-                            handler.postDelayed(senalBuena, 180_000)
-                        }
-                        yaSono = true
-                        reintentos = 0
-                        reintentoMismaFuente = false
-                        motivoCorte = null
-                        handler.removeCallbacks(trabado)
-                        if (p.videoFormat == null) {
-                            // Radio: no hay imagen, se muestra un cartel en vez de la pantalla negra
-                            mostrarEstadoVideo("📻  ${actual?.nombre.orEmpty()}\nRadio en vivo")
-                        } else {
-                            espera.animate().alpha(0f).setDuration(250).withEndAction { espera.visibility = View.GONE }.start()
-                        }
-                        vivo.visibility = View.VISIBLE
-                        if (pantallaCompleta) mostrarInfo(textoCanal(), 3000)
+            player = p
+            p.setWakeMode(C.WAKE_MODE_NETWORK)
+            (if (pantallaCompleta) video else previa).player = p
+            aplicarCalidad(p)
+            p.addListener(object : Player.Listener {
+                override fun onPlayerError(error: PlaybackException) {
+                    if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                        p.seekToDefaultPosition(); p.prepare(); return
                     }
-                    Player.STATE_BUFFERING -> {
-                        if (!p.isPlaying) mostrarEstadoVideo("Cargando…")
-                        // Si estaba sonando y queda trabado cargando, se reconecta
-                        if (yaSono) { handler.removeCallbacks(trabado); handler.postDelayed(trabado, 25_000) }
+                    motivoCorte = when (error.errorCode) {
+                        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+                        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> "se cortó internet un momento"
+                        PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> "el servidor del canal falló"
+                        else -> error.errorCodeName
                     }
-                    else -> {}
+                    if (yaSono) seCorto() else fallaInicial(error)
                 }
-            }
-        })
-    }
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (isPlaying) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+
+                override fun onPlaybackStateChanged(state: Int) {
+                    when (state) {
+                        Player.STATE_ENDED -> { motivoCorte = "la señal se cortó"; seCorto() }
+                        Player.STATE_READY -> {
+                            handler.removeCallbacks(senalLenta)
+                            if (!yaSono) {
+                                inicioSonido = android.os.SystemClock.elapsedRealtime()
+                                handler.removeCallbacks(senalBuena)
+                                handler.postDelayed(senalBuena, 180_000)
+                            }
+                            yaSono = true
+                            reintentos = 0
+                            reintentoMismaFuente = false
+                            motivoCorte = null
+                            handler.removeCallbacks(trabado)
+                            if (p.videoFormat == null) {
+                                mostrarEstadoVideo("📻  ${actual?.nombre.orEmpty()}\nRadio en vivo")
+                            } else {
+                                espera.animate().alpha(0f).setDuration(250).withEndAction { espera.visibility = View.GONE }.start()
+                            }
+                            vivo.visibility = View.VISIBLE
+                            if (pantallaCompleta) mostrarInfo(textoCanal(), 3000)
+                        }
+                        Player.STATE_BUFFERING -> {
+                            if (!p.isPlaying) mostrarEstadoVideo("Cargando…")
+                            if (yaSono) { handler.removeCallbacks(trabado); handler.postDelayed(trabado, 25_000) }
+                        }
+                        else -> {}
+                    }
+                }
+            })
+        }
 
     private var yaSono = false
     private var reintentos = 0
     private var reintentoMismaFuente = false
     private var reconectando = false
     private var motivoCorte: String? = null
+    private var telefeResueltaPara: String? = null
+    private var telefeUrlCache: String? = null
+    private var resolviendoTelefe = false
     private val reconexion = Runnable { reproducir(reintento = true) }
     private val trabado = Runnable {
         if (player?.playbackState == Player.STATE_BUFFERING) { motivoCorte = "la señal no llegaba"; seCorto() }
     }
-
     private var inicioSonido = 0L
     private var vueltas = 0
 
-    /** La señal anduvo 3 minutos seguidos: se recuerda para la proxima vez que se abra el canal. */
     private val senalBuena = Runnable {
         val item = actual ?: return@Runnable
         item.canal.fuentes.getOrNull(fuente)?.let { prefs.edit().putString("buena_" + item.nombre, it.url).apply() }
         vueltas = 0
     }
 
-    /**
-     * Se corto algo que ya estaba sonando. Si la señal venia andando bien hace rato (mas de 2 min) fue un corte
-     * pasajero: se reconecta a la misma. Si se corta seguido, se pasa a la siguiente señal del canal (dando la vuelta).
-     */
     private fun seCorto() {
         val canal = actual?.canal ?: return
         val estable = android.os.SystemClock.elapsedRealtime() - inicioSonido > 120_000
@@ -1209,7 +1179,6 @@ class MainActivity : Activity() {
         reproducir(reintento = true)
     }
 
-    /** Vuelve a conectar la misma señal (hasta 5 veces seguidas); si no se recupera, pasa a la siguiente. */
     private fun reconectar() {
         if (actual == null || reconectando) return
         reconectando = true
@@ -1219,8 +1188,12 @@ class MainActivity : Activity() {
         handler.postDelayed(reconexion, 1_000L * reintentos)
     }
 
+    private fun esFuenteTelefe(url: String) =
+        url.contains("telefe://", ignoreCase = true) || url.contains("mitelefe.com", ignoreCase = true)
+
     private fun reproducir(reintento: Boolean = false) {
-        val canal = actual?.canal ?: return
+        val itemActual = actual ?: return
+        val canal = itemActual.canal
         val p = asegurarPlayer()
         handler.removeCallbacks(reconexion)
         handler.removeCallbacks(trabado)
@@ -1231,19 +1204,51 @@ class MainActivity : Activity() {
         if (canal.fuentes.isEmpty()) { mostrarEstadoVideo("Canal sin señal"); return }
         if (fuente !in canal.fuentes.indices) fuente = 0
         val f = canal.fuentes[fuente]
+
+        val urlFinal = if (esFuenteTelefe(f.url)) {
+            val clave = "${itemActual.nombre}|${f.url}"
+            if (telefeResueltaPara == clave && !telefeUrlCache.isNullOrBlank()) {
+                telefeUrlCache!!
+            } else {
+                if (!resolviendoTelefe) {
+                    resolviendoTelefe = true
+                    vivo.visibility = View.GONE
+                    mostrarEstadoVideo("Resolviendo Telefe…")
+                    nube.execute {
+                        val resuelta = TelefeResolver.resolverUrl()
+                        runOnUiThread {
+                            resolviendoTelefe = false
+                            if (actual !== itemActual || canal.fuentes.getOrNull(fuente) !== f) return@runOnUiThread
+                            if (!resuelta.isNullOrBlank()) {
+                                telefeResueltaPara = clave
+                                telefeUrlCache = resuelta
+                                reproducir(reintento = true)
+                            } else {
+                                probarSiguienteFuente()
+                            }
+                        }
+                    }
+                }
+                return
+            }
+        } else {
+            f.url
+        }
+
         val http = DefaultHttpDataSource.Factory()
             .setUserAgent(f.userAgent ?: UA_DEF)
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(10_000)
             .setReadTimeoutMs(15_000)
-        f.referer?.let { http.setDefaultRequestProperties(mapOf("Referer" to it)) }
+        val referer = f.referer ?: if (esFuenteTelefe(f.url)) "https://www.mitelefe.com/" else null
+        referer?.let { http.setDefaultRequestProperties(mapOf("Referer" to it)) }
 
-        val item = MediaItem.Builder().setUri(Uri.parse(f.url))
+        val mediaItem = MediaItem.Builder().setUri(Uri.parse(urlFinal))
             .setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(20_000).build())
-        if (f.url.contains(".m3u8", ignoreCase = true)) item.setMimeType(MimeTypes.APPLICATION_M3U8)
+        if (urlFinal.contains(".m3u8", ignoreCase = true)) mediaItem.setMimeType(MimeTypes.APPLICATION_M3U8)
 
         aplicarCalidad(p)
-        p.setMediaSource(DefaultMediaSourceFactory(http).createMediaSource(item.build()))
+        p.setMediaSource(DefaultMediaSourceFactory(http).createMediaSource(mediaItem.build()))
         p.prepare()
         p.playWhenReady = true
         handler.removeCallbacks(senalLenta)
@@ -1253,25 +1258,24 @@ class MainActivity : Activity() {
         if (pantallaCompleta) mostrarInfo("${textoCanal()}\nConectando…", 0)
     }
 
-    /**
-     * La fuente fallo antes de llegar a sonar. Ante 403 (o timeout / error de red) se reintenta UNA sola vez
-     * la misma fuente con los mismos headers (Referer + User-Agent); si vuelve a fallar, pasa al siguiente respaldo.
-     */
     private fun fallaInicial(error: PlaybackException) {
-        val reintentable = error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ||       // incluye HTTP 403
+        telefeUrlCache = null
+        telefeResueltaPara = null
+        val reintentable = error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ||
             error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
             error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
         if (reintentable && !reintentoMismaFuente) {
             reintentoMismaFuente = true
-            reproducir(reintento = true)   // misma fuente, mismos headers
+            reproducir(reintento = true)
         } else {
             probarSiguienteFuente()
         }
     }
 
-    /** Si una señal falla, prueba la siguiente del mismo canal. */
     private fun probarSiguienteFuente() {
         val canal = actual?.canal ?: return
+        telefeUrlCache = null
+        telefeResueltaPara = null
         if (fuente + 1 < canal.fuentes.size) {
             fuente++
             reproducir()
@@ -1299,9 +1303,6 @@ class MainActivity : Activity() {
             "\nCalidad: " + (calidadFija ?: if (calidadMaxima) "máxima" else "automática") + "   (◄ para cambiar)"
     }
 
-    // ---------- Logos ----------
-
-    /** Color propio para los canales conocidos; el resto, uno fijo segun el nombre. */
     private val COLOR_CANAL = mapOf(
         "tn" to 0xFF1E5FB4.toInt(), "a24" to 0xFFE0532A.toInt(), "cronica" to 0xFFD32F2F.toInt(),
         "canal 26" to 0xFF2952A3.toInt(), "+perfil" to 0xFFC62828.toInt(), "america" to 0xFFB71C1C.toInt(),
@@ -1317,7 +1318,6 @@ class MainActivity : Activity() {
         return COLORES[base.hashCode().mod(COLORES.size)]
     }
 
-    /** Circulo con degradado y las iniciales del canal. */
     private fun pintarLogo(v: TextView, nombre: String) {
         val c = colorDe(nombre)
         v.text = iniciales(nombre)
@@ -1332,21 +1332,16 @@ class MainActivity : Activity() {
         return (0xFF shl 24) or (m(c shr 16 and 0xFF) shl 16) or (m(c shr 8 and 0xFF) shl 8) or m(c and 0xFF)
     }
 
-    /** Agranda un poco lo que tiene el foco (estilo TV). */
     private fun zoom(v: View, foco: Boolean, escala: Float = 1.04f) {
         v.animate().scaleX(if (foco) escala else 1f).scaleY(if (foco) escala else 1f)
             .translationZ(if (foco) 8f else 0f).setDuration(150).start()
     }
 
-    // ---------- Calidad ----------
-
-    /** Maxima: siempre la mejor resolucion que ofrece la señal. Automatica: se adapta a la conexion. */
     private var calidadMaxima: Boolean
-        // Por defecto automatica: con "maxima" forzada, si la conexion baja se traba en vez de bajar la calidad.
         get() = prefs.getBoolean("calidad_maxima_v2", false)
         set(v) { prefs.edit().putBoolean("calidad_maxima_v2", v).apply() }
 
-    private var calidadFija: String? = null  // "720p" si el usuario eligio una a mano
+    private var calidadFija: String? = null
 
     private fun aplicarCalidad(p: ExoPlayer) {
         calidadFija = null
@@ -1356,7 +1351,6 @@ class MainActivity : Activity() {
             .build()
     }
 
-    /** Calidades (alto en pixeles) que ofrece la señal que se esta viendo. */
     private fun calidades(p: ExoPlayer): List<Triple<androidx.media3.common.Tracks.Group, Int, Int>> =
         p.currentTracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
             .flatMap { g -> (0 until g.length).filter { g.isTrackSupported(it) }.map { Triple(g, it, g.getTrackFormat(it).height) } }
@@ -1364,7 +1358,6 @@ class MainActivity : Activity() {
             .distinctBy { it.third }
             .sortedByDescending { it.third }
 
-    /** ◄ en pantalla completa: elegir la calidad entre las que de verdad tiene la señal. */
     private fun cambiarCalidad() {
         val p = player ?: return
         val lista = calidades(p)
@@ -1404,8 +1397,6 @@ class MainActivity : Activity() {
         }
     }
 
-    // ---------- Pantalla completa ----------
-
     private fun entrarPantallaCompleta() {
         if (pantallaCompleta || actual == null) return
         pantallaCompleta = true
@@ -1419,7 +1410,6 @@ class MainActivity : Activity() {
         pantallaCompleta = false
         player?.let { PlayerView.switchTargetView(it, video, previa) }
         completa.visibility = View.GONE
-        // Devolver el foco al canal que se estaba viendo
         val pos = visibles.indexOf(actual)
         if (pos >= 0) {
             lista.scrollToPosition(pos)
@@ -1427,7 +1417,6 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Zapping: canal siguiente / anterior de la categoria actual. */
     private fun cambiarCanal(delta: Int) {
         if (visibles.isEmpty()) return
         val i = visibles.indexOf(actual)
@@ -1459,7 +1448,6 @@ class MainActivity : Activity() {
             return super.dispatchKeyEvent(event)
         }
         if (bloqueado) {
-            // Tambien se puede escribir el PIN con los numeros del control remoto.
             val k = event.keyCode
             when {
                 k in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> { if (abajo) teclaPin((k - KeyEvent.KEYCODE_0).toString()); return true }
@@ -1480,12 +1468,10 @@ class MainActivity : Activity() {
             }
             return super.dispatchKeyEvent(event)
         }
-        // Atajo: el boton ≡ (menu / ajustes) del control abre el Admin sin recorrer las pestañas.
         if (event.keyCode == KeyEvent.KEYCODE_MENU || event.keyCode == KeyEvent.KEYCODE_SETTINGS) {
             if (abajo && event.repeatCount == 0) { if (esAdmin) menuAdmin() else pedirAdmin() }
             return true
         }
-        // En la lista, ► cambia la señal del canal que se ve en la vista previa.
         if (event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && lista.hasFocus()) {
             if (abajo) otraSenal()
             return true
@@ -1513,9 +1499,7 @@ class MainActivity : Activity() {
     override fun onStart() {
         super.onStart()
         if (modoSeguro) return
-        // Si a los 8 s sigue abierta, el arranque salio bien
         handler.postDelayed({ prefs.edit().putBoolean("arrancando", false).apply() }, 8_000)
-        // Al volver a la app retoma el canal que estaba en la vista previa.
         if (actual != null && !bloqueado && avisoBloqueo.visibility != View.VISIBLE) reproducir()
         handler.post(ciclo)
     }
@@ -1525,8 +1509,6 @@ class MainActivity : Activity() {
         if (!modoSeguro) nube.shutdown()
         super.onDestroy()
     }
-
-    // ---------- Adaptadores ----------
 
     private inner class AdaptadorCategorias : RecyclerView.Adapter<AdaptadorCategorias.VH>() {
         inner class VH(val t: TextView) : RecyclerView.ViewHolder(t)
@@ -1551,11 +1533,9 @@ class MainActivity : Activity() {
             }
             h.t.isSelected = cat == categoria
             h.t.setTextColor(if (h.t.isFocused) 0xFF0A111D.toInt() else 0xFFF2F5F8.toInt())
-            // Como pestañas: al pasar por encima ya se filtra la lista.
             h.t.setOnFocusChangeListener { v, foco ->
                 zoom(v, foco, 1.06f)
                 (v as TextView).setTextColor(if (foco) 0xFF0A111D.toInt() else 0xFFF2F5F8.toInt())
-                // Se deja para despues del layout: cambiar la lista en medio del movimiento del foco cerraba la app
                 if (foco && cat != categoria && cat != ADMIN) listaCats.post { if (cat != categoria && v.hasFocus()) filtrar(cat) }
             }
             h.t.setOnClickListener {
