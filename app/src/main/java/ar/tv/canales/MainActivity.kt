@@ -263,6 +263,8 @@ class MainActivity : Activity() {
     private lateinit var video: PlayerView
     private lateinit var webTelefe: WebView
     private var enWebTelefe = false
+    private lateinit var webAnio: WebView
+    private var enWebAnio = false
     private lateinit var info: TextView
     private lateinit var barraInfo: View
     private lateinit var logoInfo: TextView
@@ -404,7 +406,8 @@ class MainActivity : Activity() {
     }
 
     private val grupos: List<String> get() = GRUPOS_BASE + catsPropias().map { it.first }.filter { it !in GRUPOS_BASE && it != MIS } + MIS
-    private val categorias: List<String> get() = listOf(FAVORITOS, TODOS) + grupos + ADMIN
+    // Admin ya no se muestra como pestaña: se entra con una combinación secreta de teclas (ver claveSecreta).
+    private val categorias: List<String> get() = listOf(FAVORITOS, TODOS) + grupos
     private fun categoria(grupo: String?) = grupo?.takeIf { it in grupos } ?: AIRE
     private val adaptador = AdaptadorCanales()
 
@@ -438,6 +441,7 @@ class MainActivity : Activity() {
         completa = findViewById(R.id.completa)
         video = findViewById(R.id.video)
         configurarWebTelefe()
+        configurarWebAnio()
         info = findViewById(R.id.info)
         barraInfo = findViewById(R.id.barraInfo)
         logoInfo = findViewById(R.id.logoInfo)
@@ -940,7 +944,8 @@ class MainActivity : Activity() {
             .setItems(arrayOf(
                 "➕  Agregar canal", "🗑  Borrar canal", "📋  Ver canales con links", "🗂  Categorías", "↺  Restaurar canales borrados",
                 "📺  Dispositivos", "🌐  Conectar teles (servidor)", "🔗  Lista compartida (.m3u)",
-                "⬆  Buscar actualización (versión ${BuildConfig.VERSION_NAME})", "🔧  Diagnóstico Telefe", "Salir del modo admin",
+                "⬆  Buscar actualización (versión ${BuildConfig.VERSION_NAME})", "🔧  Diagnóstico Telefe",
+                "🎉  Feliz Año Nuevo", "Salir del modo admin",
             )) { _, i ->
                 when (i) {
                     0 -> agregarCanal()
@@ -957,7 +962,8 @@ class MainActivity : Activity() {
                     7 -> listaCompartida()
                     8 -> Actualizador.buscar(this, avisarSiNoHay = true)
                     9 -> diagnosticoTelefe()
-                    10 -> { esAdmin = false; armarTodos() }
+                    10 -> abrirAnioNuevo()
+                    11 -> { esAdmin = false; armarTodos() }
                 }
             }.show()
     }
@@ -1581,7 +1587,7 @@ class MainActivity : Activity() {
         v.background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(aclarar(c), c),
-        ).apply { shape = GradientDrawable.OVAL }
+        ).apply { shape = GradientDrawable.RECTANGLE; cornerRadius = resources.displayMetrics.density * 13f }
     }
 
     private fun aclarar(c: Int): Int {
@@ -1744,6 +1750,68 @@ class MainActivity : Activity() {
         mostrar(visibles[(i + delta).mod(visibles.size)])
     }
 
+    // ---------- Modo "Feliz Año Nuevo" ----------
+    // Muestra una animación a pantalla completa (fuegos artificiales + cuenta regresiva al año nuevo;
+    // a las 12 en punto arranca el brindis). Corre desde los assets de la app (file:///android_asset/nye.html).
+    @android.annotation.SuppressLint("SetJavaScriptEnabled")
+    private fun configurarWebAnio() {
+        webAnio = findViewById(R.id.webAnio)
+        webAnio.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = true
+            allowContentAccess = true
+        }
+        webAnio.setBackgroundColor(0xFF070B16.toInt())
+        webAnio.webChromeClient = WebChromeClient()
+    }
+
+    private fun abrirAnioNuevo() {
+        enWebAnio = true
+        player?.playWhenReady = false
+        webAnio.visibility = View.VISIBLE
+        webAnio.loadUrl("file:///android_asset/nye.html")
+        webAnio.requestFocus()
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun cerrarAnioNuevo() {
+        enWebAnio = false
+        webAnio.loadUrl("about:blank")
+        webAnio.visibility = View.GONE
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val pos = visibles.indexOf(actual).coerceAtLeast(0)
+        lista.scrollToPosition(pos)
+        lista.post { lista.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus() }
+    }
+
+    // ---------- Acceso admin por combinación secreta de teclas ----------
+    // Desde la pantalla principal: ARRIBA, ARRIBA, ABAJO, ABAJO, IZQUIERDA, DERECHA (seguidas, en ~4 seg).
+    private val claveSecreta = intArrayOf(
+        KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_UP,
+        KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN,
+        KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,
+    )
+    private val secuencia = ArrayDeque<Int>()
+    private var secuenciaMs = 0L
+
+    private fun registrarSecreto(k: Int) {
+        val ahora = System.currentTimeMillis()
+        if (ahora - secuenciaMs > 4000) secuencia.clear()
+        secuenciaMs = ahora
+        secuencia.addLast(k)
+        while (secuencia.size > claveSecreta.size) secuencia.removeFirst()
+        if (secuencia.size == claveSecreta.size && claveSecreta.indices.all { secuencia.elementAt(it) == claveSecreta[it] }) {
+            secuencia.clear()
+            entrarAdmin()
+        }
+    }
+
+    private fun entrarAdmin() {
+        if (!esAdmin) { esAdmin = true; armarTodos() }
+        menuAdmin()
+    }
+
     private fun mostrarInfo(texto: String, ms: Long) {
         handler.removeCallbacks(ocultarInfo)
         info.text = texto
@@ -1762,6 +1830,13 @@ class MainActivity : Activity() {
         if (enWebTelefe) {
             if (event.keyCode == KeyEvent.KEYCODE_BACK) {
                 if (event.action == KeyEvent.ACTION_DOWN) cerrarTelefeWeb()
+                return true
+            }
+            return super.dispatchKeyEvent(event)
+        }
+        if (enWebAnio) {
+            if (event.keyCode == KeyEvent.KEYCODE_BACK) {
+                if (event.action == KeyEvent.ACTION_DOWN) cerrarAnioNuevo()
                 return true
             }
             return super.dispatchKeyEvent(event)
@@ -1796,6 +1871,11 @@ class MainActivity : Activity() {
             }
             return super.dispatchKeyEvent(event)
         }
+        // Registro de la combinación secreta de admin (no consume la tecla: la navegación sigue normal).
+        if (abajo && (event.keyCode == KeyEvent.KEYCODE_DPAD_UP || event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
+                event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
+            registrarSecreto(event.keyCode)
+        }
         if (event.keyCode == KeyEvent.KEYCODE_MENU || event.keyCode == KeyEvent.KEYCODE_SETTINGS) {
             if (abajo && event.repeatCount == 0) { if (esAdmin) menuAdmin() else pedirAdmin() }
             return true
@@ -1815,6 +1895,7 @@ class MainActivity : Activity() {
         super.onStop()
         if (modoSeguro) return
         if (enWebTelefe) cerrarTelefeWeb()
+        if (enWebAnio) cerrarAnioNuevo()
         handler.removeCallbacks(ciclo)
         handler.removeCallbacks(senalLenta)
         handler.removeCallbacks(trabado)
@@ -1895,7 +1976,7 @@ class MainActivity : Activity() {
             pintarLogo(h.logo, item.nombre)
             if (!h.itemView.isFocused) { h.itemView.scaleX = 1f; h.itemView.scaleY = 1f; h.itemView.translationZ = 0f }
             h.detalle.text = if (item === actual) "● En vivo ahora" else item.categoria
-            h.detalle.setTextColor(if (item === actual) 0xFF74ACDF.toInt() else 0xFF9AA8B8.toInt())
+            h.detalle.setTextColor(if (item === actual) 0xFF6FB2E8.toInt() else 0xFF8294AE.toInt())
             h.estrella.visibility = if (item.nombre in favoritos) View.VISIBLE else View.GONE
             h.itemView.isActivated = item === actual
 

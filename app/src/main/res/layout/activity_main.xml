@@ -23,11 +23,16 @@
             android:orientation="horizontal">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="☀"
-                android:textColor="@color/sol"
-                android:textSize="30sp" />
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:background="@drawable/monograma"
+                android:fontFamily="sans-serif-black"
+                android:gravity="center"
+                android:letterSpacing="0.02"
+                android:text="FD"
+                android:textColor="#FF07101E"
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -345,11 +350,15 @@
             android:paddingBottom="30dp">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="☀"
-                android:textColor="@color/sol"
-                android:textSize="44sp" />
+                android:layout_width="62dp"
+                android:layout_height="62dp"
+                android:background="@drawable/monograma"
+                android:fontFamily="sans-serif-black"
+                android:gravity="center"
+                android:text="FD"
+                android:textColor="#FF07101E"
+                android:textSize="23sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -453,11 +462,15 @@
             android:paddingBottom="34dp">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="☀"
-                android:textColor="@color/sol"
-                android:textSize="48sp" />
+                android:layout_width="68dp"
+                android:layout_height="68dp"
+                android:background="@drawable/monograma"
+                android:fontFamily="sans-serif-black"
+                android:gravity="center"
+                android:text="FD"
+                android:textColor="#FF07101E"
+                android:textSize="25sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -515,5 +528,13 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#FF000000"
+        android:visibility="gone" />
+
+    <!-- Animación de Año Nuevo (modo Feliz Año Nuevo) -->
+    <WebView
+        android:id="@+id/webAnio"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#FF070B16"
         android:visibility="gone" />
 </FrameLayout>

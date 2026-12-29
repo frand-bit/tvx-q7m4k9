@@ -3,27 +3,27 @@
         <item name="android:windowBackground">@color/fondo</item>
         <item name="android:colorAccent">@color/celeste</item>
     </style>
-    <color name="fondo">#FF0A111D</color>
-    <color name="tarjeta">#FF141F31</color>
-    <color name="tarjeta2">#FF1C2A42</color>
-    <color name="borde">#FF26364F</color>
-    <color name="celeste">#FF74ACDF</color>
-    <color name="texto">#FFF2F5F8</color>
-    <color name="sol">#FFF6B40E</color>
-    <color name="tenue">#FF8C9AB0</color>
-    <color name="rojo">#FFE53935</color>
+    <color name="fondo">#FF060A13</color>
+    <color name="tarjeta">#FF0D1624</color>
+    <color name="tarjeta2">#FF14263F</color>
+    <color name="borde">#FF1E2A42</color>
+    <color name="celeste">#FF6FB2E8</color>
+    <color name="texto">#FFEEF3FA</color>
+    <color name="sol">#FFE9C877</color>
+    <color name="tenue">#FF8294AE</color>
+    <color name="rojo">#FFFF4D5E</color>
 
-    <!-- Botoncito con el nombre de una tecla del control -->
+    <!-- Tecla del control (ej. OK) en las ayudas de abajo: pastilla celeste con texto oscuro -->
     <style name="Tecla">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginEnd">6dp</item>
+        <item name="android:layout_marginEnd">7dp</item>
         <item name="android:background">@drawable/chip</item>
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">8dp</item>
-        <item name="android:paddingTop">2dp</item>
-        <item name="android:paddingBottom">2dp</item>
-        <item name="android:textColor">@color/texto</item>
+        <item name="android:paddingStart">9dp</item>
+        <item name="android:paddingEnd">9dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:textColor">#FF07101E</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
     </style>
