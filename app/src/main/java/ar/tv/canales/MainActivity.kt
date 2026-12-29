@@ -76,7 +76,9 @@ private object TelefeResolver {
             }
         }
         return try {
-            conn.inputStream.bufferedReader().use { it.readText() }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else (conn.errorStream ?: conn.inputStream)
+            stream.bufferedReader().use { it.readText() }
         } finally {
             conn.disconnect()
         }
@@ -113,9 +115,9 @@ private object TelefeResolver {
         sb.append("id: ").append(id).append("\n")
         val embed = try {
             httpGet("https://mdstrm.com/live-stream/$id", "https://www.mitelefe.com/")
-        } catch (e: Exception) { sb.append("embed: ERROR ").append(e.message); return sb.toString() }
+        } catch (e: Exception) { sb.append("embed: EXCEPCION ").append(e.message); return sb.toString() }
         val opts = extraerObjeto(embed, "MDSTRM.OPTIONS")
-        sb.append("OPTIONS: ").append(opts?.take(1200) ?: "(no encontrado)").append("\n")
+        sb.append("OPTIONS: ").append(opts?.take(1500) ?: ("(no encontrado) cuerpo: " + embed.take(600))).append("\n")
         sb.append("resuelta: ").append(resolverUrl())
         return sb.toString()
     }
