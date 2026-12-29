@@ -33,6 +33,9 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
+import java.net.CookieHandler
+import java.net.CookieManager
+import java.net.CookiePolicy
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
@@ -254,6 +257,11 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         anotarCierres()
+        // mdstrm (Telefe) entrega cookies de sesion (MDSTRMSID) que hacen falta para los segmentos del HLS.
+        // Un CookieManager global las comparte entre el resolver y el reproductor.
+        if (CookieHandler.getDefault() == null) {
+            CookieHandler.setDefault(CookieManager(null, CookiePolicy.ACCEPT_ALL))
+        }
         val cierre = prefs.getString("cierre", null)
         if (prefs.getBoolean("arrancando", false) && cierre != null && prefs.getString("cierre_visto", null) != cierre) {
             prefs.edit().putBoolean("arrancando", false).putString("cierre_visto", cierre).commit()
