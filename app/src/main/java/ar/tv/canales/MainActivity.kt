@@ -1686,21 +1686,44 @@ class MainActivity : Activity() {
             useWideViewPort = true
         }
         webTelefe.webChromeClient = WebChromeClient()
-        webTelefe.webViewClient = WebViewClient()
+        webTelefe.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                if (url != null && url.contains("mitelefe.com")) view?.evaluateJavascript(JS_TELEFE, null)
+            }
+        }
     }
+
+    // Abre la pestaña "Mira Telefe en vivo" y agranda el player del propio sitio a pantalla completa.
+    private val JS_TELEFE = """
+        (function(){
+          try{
+            var tabs=document.querySelectorAll('a[data-action*=changeTab]');
+            for(var i=0;i<tabs.length;i++){ if(/en vivo/i.test(tabs[i].textContent)) tabs[i].click(); }
+            if(!document.getElementById('telefeCss')){
+              var st=document.createElement('style'); st.id='telefeCss';
+              st.innerHTML='html,body{margin:0!important;background:#000!important;overflow:hidden!important}'+
+                'header,nav,footer,ins,[class*=banner],[class*=advert],[id*=google_ads],[data-slot-position]{display:none!important}'+
+                '[data-controller=video-player]{position:fixed!important;inset:0!important;margin:0!important;padding:0!important;max-width:none!important;width:100vw!important;height:100vh!important;z-index:99999!important;background:#000!important}'+
+                '[data-controller=video-player]>header,[data-controller=video-player] ul.nav{display:none!important}'+
+                '[data-video-player-target=video]{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important}'+
+                '[data-video-player-target=video] iframe,[data-controller=video-player] iframe{width:100vw!important;height:100vh!important;border:0!important}';
+              document.head.appendChild(st);
+            }
+          }catch(e){}
+        })();
+    """.trimIndent()
 
     /** Abre el player oficial de Telefe a pantalla completa en el WebView (manda el Referer de mitelefe). */
     private fun abrirTelefeWeb() {
         enWebTelefe = true
         player?.playWhenReady = false
-        mostrarEstadoVideo("📺  Abriendo Telefe…")
-        nube.execute {
-            val url = TelefeResolver.embedUrl()
-            runOnUiThread {
-                webTelefe.visibility = View.VISIBLE
-                webTelefe.loadUrl(url, mapOf("Referer" to "https://www.mitelefe.com/"))
-                webTelefe.requestFocus()
-            }
+        // Se carga la pagina real de Telefe (la que funciona en el navegador); su propio JS genera el token.
+        webTelefe.visibility = View.VISIBLE
+        webTelefe.loadUrl("https://www.mitelefe.com/vivo")
+        webTelefe.requestFocus()
+        // Reintenta la inyeccion unas veces por si el player tarda en montarse.
+        for (ms in listOf(2500L, 4500L, 7000L)) {
+            handler.postDelayed({ if (enWebTelefe) webTelefe.evaluateJavascript(JS_TELEFE, null) }, ms)
         }
     }
 
