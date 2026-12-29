@@ -36,6 +36,11 @@ import androidx.media3.datasource.HttpDataSource
 import java.net.CookieHandler
 import java.net.CookieManager
 import java.net.CookiePolicy
+import java.security.KeyStore
+import java.security.cert.CertificateFactory
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManagerFactory
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
@@ -260,6 +265,38 @@ class MainActivity : Activity() {
         prefs.edit().putString("asignados", JSONObject(m).toString()).apply()
     }
 
+    /**
+     * Android viejo no tiene algunas CA raiz nuevas (p. ej. ISRG Root X1): da
+     * "Trust anchor for certification path not found" al conectar a mitelefe/mdstrm y otros.
+     * Se confia en las CA del sistema MAS un set moderno incluido en la app (sigue validando, no apaga TLS).
+     * Afecta a todas las conexiones HTTPS (resolver, ExoPlayer y actualizador) por usar HttpsURLConnection.
+     */
+    private fun instalarCertificados() {
+        try {
+            val ks = KeyStore.getInstance(KeyStore.getDefaultType()).apply { load(null, null) }
+            var i = 0
+            // CA del sistema
+            try {
+                val sys = KeyStore.getInstance("AndroidCAStore").apply { load(null) }
+                for (alias in sys.aliases()) {
+                    sys.getCertificate(alias)?.let { ks.setCertificateEntry("s" + (i++), it) }
+                }
+            } catch (_: Exception) {}
+            // CA modernas incluidas en la app
+            val cf = CertificateFactory.getInstance("X.509")
+            resources.openRawResource(R.raw.cacerts).use { input ->
+                for (c in cf.generateCertificates(input)) ks.setCertificateEntry("x" + (i++), c)
+            }
+            val tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+            tmf.init(ks)
+            val ctx = SSLContext.getInstance("TLS")
+            ctx.init(null, tmf.trustManagers, null)
+            HttpsURLConnection.setDefaultSSLSocketFactory(ctx.socketFactory)
+        } catch (_: Exception) {
+            // Si algo falla, se sigue con la confianza por defecto del sistema.
+        }
+    }
+
     private fun anotarCierres() {
         if (registroActivo) return
         registroActivo = true
@@ -319,6 +356,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         anotarCierres()
+        instalarCertificados()
         // mdstrm (Telefe) entrega cookies de sesion (MDSTRMSID) que hacen falta para los segmentos del HLS.
         // Un CookieManager global las comparte entre el resolver y el reproductor.
         if (CookieHandler.getDefault() == null) {
