@@ -949,8 +949,11 @@ class MainActivity : Activity() {
         dialogo().setTitle("Agregar canal").setView(conMargen(nombre, url))
             .setPositiveButton("Siguiente") { _, _ ->
                 val n = nombre.text.toString().trim()
-                val u = url.text.toString().trim()
-                if (n.isEmpty() || !(u.startsWith("http://") || u.startsWith("https://") || u.startsWith("telefe://"))) {
+                val crudo = url.text.toString().trim()
+                val esHttp = crudo.startsWith("http://") || crudo.startsWith("https://")
+                // Telefe se escribe telefe://vivo; se acepta cualquier variante y se normaliza.
+                val u = if (!esHttp && esFuenteTelefe(crudo)) "telefe://vivo" else crudo
+                if (n.isEmpty() || !(esHttp || u == "telefe://vivo")) {
                     Toast.makeText(this, "Falta el nombre o el link no es válido", Toast.LENGTH_LONG).show()
                     return@setPositiveButton
                 }
@@ -1190,8 +1193,13 @@ class MainActivity : Activity() {
         return null
     }
 
-    private fun esFuenteTelefe(url: String) =
-        url.contains("telefe://", ignoreCase = true) || url.contains("mitelefe.com", ignoreCase = true)
+    private fun esFuenteTelefe(url: String): Boolean {
+        val u = url.trim().lowercase()
+        // Si es http(s), solo cuenta como Telefe si apunta a mitelefe.com.
+        if (u.startsWith("http://") || u.startsWith("https://")) return u.contains("mitelefe.com")
+        // Cualquier otro "esquema" con telefe: telefe://vivo, telefe//:vivo, telefe:vivo, incluso "telefe".
+        return u.contains("telefe")
+    }
 
     /** Olvida la URL de Telefe cacheada (p. ej. si el token vencio): la proxima vez se resuelve de nuevo. */
     private fun limpiarCacheTelefe() {
