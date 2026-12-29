@@ -148,14 +148,17 @@ private object TelefeResolver {
         } catch (e: Exception) { sb.append("pagina: ERROR ").append(e.message).append("\n"); null } ?: ID_FALLBACK
         sb.append("id: ").append(id).append("\n")
         try { httpGet("https://mdstrm.com/live-stream/$id", REF) } catch (_: Exception) {}
-        sb.append("access: ").append(pedirAcceso(id).take(300)).append("\n")
-        val embed = try {
-            httpGet("https://mdstrm.com/live-stream/$id", REF)
-        } catch (e: Exception) { sb.append("embed: EXCEPCION ").append(e.message); return sb.toString() }
-        val opts = extraerObjeto(embed, "MDSTRM.OPTIONS")
-        sb.append("OPTIONS: ").append(opts?.take(900) ?: ("(no encontrado) cuerpo: " + embed.take(400))).append("\n")
-        val hls = hlsDelEmbed(embed)
-        sb.append("src.hls: ").append(hls ?: "(no hay)").append("\n")
+        var hls: String? = null
+        for (intento in 1..6) {
+            val acc = pedirAcceso(id)
+            Thread.sleep(1500)
+            val embed = try { httpGet("https://mdstrm.com/live-stream/$id", REF) } catch (e: Exception) { "EXC ${e.message}" }
+            val allowed = Regex(""""allowed":(true|false)""").find(embed)?.groupValues?.get(1) ?: "?"
+            hls = hlsDelEmbed(embed)
+            val accData = Regex(""""playout":(true|false)""").find(acc)?.groupValues?.get(1) ?: acc.take(40)
+            sb.append("intento $intento: allowed=$allowed playout=$accData hls=${if (hls != null) "SI" else "no"}\n")
+            if (hls != null) break
+        }
         sb.append("playlist directa -> ").append(probar("https://mdstrm.com/live-stream-playlist/$id.m3u8")).append("\n")
         if (hls != null) sb.append("src.hls -> ").append(probar(hls)).append("\n")
         return sb.toString()
