@@ -87,10 +87,45 @@ private object TelefeResolver {
         } catch (_: Exception) {
             null
         } ?: ID_FALLBACK
-        // "Primar" la sesion de mdstrm: cargar el embed guarda las cookies (MDSTRMSID) que despues
-        // necesitan la playlist y los segmentos del HLS. El navegador hace lo mismo al abrir el iframe.
-        try { httpGet("https://mdstrm.com/live-stream/$id", "https://www.mitelefe.com/") } catch (_: Exception) {}
-        return "https://mdstrm.com/live-stream-playlist/$id.m3u8"
+        // El embed, cargado desde Argentina con el Referer, trae window.MDSTRM.OPTIONS con allowed:true
+        // y la URL HLS YA AUTORIZADA (con token) en src.hls. La "pelada" live-stream-playlist da 401.
+        // Cargar el embed ademas guarda las cookies de sesion (MDSTRMSID) en el CookieManager global.
+        val autorizada = try {
+            hlsDelEmbed(httpGet("https://mdstrm.com/live-stream/$id", "https://www.mitelefe.com/"))
+        } catch (_: Exception) {
+            null
+        }
+        // Respaldo: la playlist directa (sirve si el servidor no exige token para este evento).
+        return autorizada ?: "https://mdstrm.com/live-stream-playlist/$id.m3u8"
+    }
+
+    /** Saca la URL HLS autorizada de window.MDSTRM.OPTIONS (src.hls + params de sesion sid/uid/pid/av). */
+    private fun hlsDelEmbed(html: String): String? {
+        val obj = extraerObjeto(html, "MDSTRM.OPTIONS") ?: return null
+        val o = try { JSONObject(obj) } catch (_: Exception) { return null }
+        val hls = o.optJSONObject("src")?.optString("hls").orEmpty()   // JSONObject ya desescapa \/ -> /
+        if (hls.isBlank()) return null
+        val params = listOf("sid", "uid", "pid", "av")
+            .mapNotNull { k -> o.optString(k).takeIf { it.isNotBlank() }?.let { "$k=$it" } }
+        return if (params.isEmpty()) hls else hls + (if (hls.contains("?")) "&" else "?") + params.joinToString("&")
+    }
+
+    /** Primer objeto {...} balanceado despues de [marcador] (OPTIONS tiene llaves anidadas en src). */
+    private fun extraerObjeto(texto: String, marcador: String): String? {
+        val desde = texto.indexOf(marcador)
+        if (desde < 0) return null
+        val abre = texto.indexOf('{', desde)
+        if (abre < 0) return null
+        var nivel = 0
+        var i = abre
+        while (i < texto.length) {
+            when (texto[i]) {
+                '{' -> nivel++
+                '}' -> { nivel--; if (nivel == 0) return texto.substring(abre, i + 1) }
+            }
+            i++
+        }
+        return null
     }
 
     /** Id del live-stream, priorizando el tab cuyo texto dice "en vivo" (no el de "Senti el verano"). */
