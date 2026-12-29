@@ -99,6 +99,22 @@ private object TelefeResolver {
         return autorizada ?: "https://mdstrm.com/live-stream-playlist/$id.m3u8"
     }
 
+    /** Reporte de diagnostico: id, OPTIONS crudo del embed y URL resuelta. Para copiar y revisar. */
+    fun diagnostico(): String {
+        val sb = StringBuilder()
+        val id = try {
+            idDelVivo(httpGet(PAGE_URL, "https://www.mitelefe.com/"))
+        } catch (e: Exception) { sb.append("pagina: ERROR ").append(e.message).append("\n"); null } ?: ID_FALLBACK
+        sb.append("id: ").append(id).append("\n")
+        val embed = try {
+            httpGet("https://mdstrm.com/live-stream/$id", "https://www.mitelefe.com/")
+        } catch (e: Exception) { sb.append("embed: ERROR ").append(e.message); return sb.toString() }
+        val opts = extraerObjeto(embed, "MDSTRM.OPTIONS")
+        sb.append("OPTIONS: ").append(opts?.take(1200) ?: "(no encontrado)").append("\n")
+        sb.append("resuelta: ").append(resolverUrl())
+        return sb.toString()
+    }
+
     /** Saca la URL HLS autorizada de window.MDSTRM.OPTIONS (src.hls + params de sesion sid/uid/pid/av). */
     private fun hlsDelEmbed(html: String): String? {
         val obj = extraerObjeto(html, "MDSTRM.OPTIONS") ?: return null
@@ -800,12 +816,37 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancelar", null).show()
     }
 
+    /** Trae el OPTIONS de Telefe desde esta conexion (Argentina) y lo muestra para copiar. */
+    private fun diagnosticoTelefe() {
+        mostrarEstadoVideo("Diagnosticando Telefe…")
+        nube.execute {
+            val texto = TelefeResolver.diagnostico()
+            runOnUiThread {
+                val tv = TextView(this).apply {
+                    text = texto
+                    setTextIsSelectable(true)
+                    setPadding(40, 30, 40, 30)
+                    setTextColor(0xFFF2F5F8.toInt())
+                    textSize = 12f
+                }
+                val scroll = android.widget.ScrollView(this).apply { addView(tv) }
+                dialogo().setTitle("Diagnóstico Telefe").setView(scroll)
+                    .setPositiveButton("Copiar") { _, _ ->
+                        (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                            .setPrimaryClip(android.content.ClipData.newPlainText("telefe", texto))
+                        Toast.makeText(this, "Copiado", Toast.LENGTH_SHORT).show()
+                    }
+                    .setNegativeButton("Cerrar", null).show()
+            }
+        }
+    }
+
     private fun menuAdmin() {
         dialogo().setTitle("Administrador")
             .setItems(arrayOf(
                 "➕  Agregar canal", "🗑  Borrar canal", "📋  Ver canales con links", "🗂  Categorías", "↺  Restaurar canales borrados",
                 "📺  Dispositivos", "🌐  Conectar teles (servidor)", "🔗  Lista compartida (.m3u)",
-                "⬆  Buscar actualización (versión ${BuildConfig.VERSION_NAME})", "Salir del modo admin",
+                "⬆  Buscar actualización (versión ${BuildConfig.VERSION_NAME})", "🔧  Diagnóstico Telefe", "Salir del modo admin",
             )) { _, i ->
                 when (i) {
                     0 -> agregarCanal()
@@ -821,7 +862,8 @@ class MainActivity : Activity() {
                     6 -> conectarTeles()
                     7 -> listaCompartida()
                     8 -> Actualizador.buscar(this, avisarSiNoHay = true)
-                    9 -> { esAdmin = false; armarTodos() }
+                    9 -> diagnosticoTelefe()
+                    10 -> { esAdmin = false; armarTodos() }
                 }
             }.show()
     }
