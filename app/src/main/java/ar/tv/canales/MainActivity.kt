@@ -61,7 +61,7 @@ private object TelefeResolver {
     private const val UA =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
-    private fun httpGet(url: String, referer: String? = null): String {
+    private fun httpGet(url: String, referer: String? = null, xhr: Boolean = false): String {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             instanceFollowRedirects = true          // /vivo -> /telefe-en-vivo
@@ -70,6 +70,7 @@ private object TelefeResolver {
             setRequestProperty("User-Agent", UA)
             setRequestProperty("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
             setRequestProperty("Accept-Language", "es-AR,es;q=0.9")
+            if (xhr) setRequestProperty("X-Requested-With", "XMLHttpRequest")
             if (!referer.isNullOrBlank()) {
                 setRequestProperty("Referer", referer)
                 setRequestProperty("Origin", "https://www.mitelefe.com")
@@ -88,22 +89,38 @@ private object TelefeResolver {
     // (p. ej. la tele recibe un desafio de Cloudflare o falla la TLS): el id casi nunca cambia.
     private const val ID_FALLBACK = "6a024684fd4ca6a938f3a118"
 
+    private const val REF = "https://www.mitelefe.com/"
+
     fun resolverUrl(): String {
         val id = try {
-            idDelVivo(httpGet(PAGE_URL, "https://www.mitelefe.com/"))
+            idDelVivo(httpGet(PAGE_URL, REF))
         } catch (_: Exception) {
             null
         } ?: ID_FALLBACK
-        // El embed, cargado desde Argentina con el Referer, trae window.MDSTRM.OPTIONS con allowed:true
-        // y la URL HLS YA AUTORIZADA (con token) en src.hls. La "pelada" live-stream-playlist da 401.
-        // Cargar el embed ademas guarda las cookies de sesion (MDSTRMSID) en el CookieManager global.
+        // Flujo del player de mdstrm (de screen_reload.js):
+        //  1) cargar el embed: abre la sesion y guarda cookies (MDSTRMSID) en el CookieManager global.
+        //  2) pedir acceso a /api/live-stream/<id>/access con el referrer: otorga el permiso a esta sesion.
+        //  3) releer el embed: ahora viene allowed:true con src.hls (la URL HLS ya autorizada).
+        try { httpGet("https://mdstrm.com/live-stream/$id", REF) } catch (_: Exception) {}
+        pedirAcceso(id)
         val autorizada = try {
-            hlsDelEmbed(httpGet("https://mdstrm.com/live-stream/$id", "https://www.mitelefe.com/"))
+            hlsDelEmbed(httpGet("https://mdstrm.com/live-stream/$id", REF))
         } catch (_: Exception) {
             null
         }
-        // Respaldo: la playlist directa (sirve si el servidor no exige token para este evento).
+        // Respaldo: la playlist directa (si el acceso ya quedo atado a la cookie, suele alcanzar).
         return autorizada ?: "https://mdstrm.com/live-stream-playlist/$id.m3u8"
+    }
+
+    /** Pide el acceso del evento para esta sesion (geo + referrer). Queda atado a la cookie MDSTRMSID. */
+    private fun pedirAcceso(id: String): String {
+        val ms = System.currentTimeMillis() / 60000 * 60000
+        val g = java.net.URLEncoder.encode(REF, "UTF-8")
+        return try {
+            httpGet("https://mdstrm.com/api/live-stream/$id/access?_=$ms&G=$g", REF, xhr = true)
+        } catch (e: Exception) {
+            "EXCEPCION ${e.message}"
+        }
     }
 
     /** Reporte de diagnostico: id, OPTIONS crudo del embed y URL resuelta. Para copiar y revisar. */
@@ -113,8 +130,10 @@ private object TelefeResolver {
             idDelVivo(httpGet(PAGE_URL, "https://www.mitelefe.com/"))
         } catch (e: Exception) { sb.append("pagina: ERROR ").append(e.message).append("\n"); null } ?: ID_FALLBACK
         sb.append("id: ").append(id).append("\n")
+        try { httpGet("https://mdstrm.com/live-stream/$id", REF) } catch (_: Exception) {}
+        sb.append("access: ").append(pedirAcceso(id).take(300)).append("\n")
         val embed = try {
-            httpGet("https://mdstrm.com/live-stream/$id", "https://www.mitelefe.com/")
+            httpGet("https://mdstrm.com/live-stream/$id", REF)
         } catch (e: Exception) { sb.append("embed: EXCEPCION ").append(e.message); return sb.toString() }
         val opts = extraerObjeto(embed, "MDSTRM.OPTIONS")
         sb.append("OPTIONS: ").append(opts?.take(1500) ?: ("(no encontrado) cuerpo: " + embed.take(600))).append("\n")
