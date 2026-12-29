@@ -63,7 +63,12 @@ private object TelefeResolver {
             connectTimeout = 8000
             readTimeout = 8000
             setRequestProperty("User-Agent", UA)
-            if (!referer.isNullOrBlank()) setRequestProperty("Referer", referer)
+            setRequestProperty("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+            setRequestProperty("Accept-Language", "es-AR,es;q=0.9")
+            if (!referer.isNullOrBlank()) {
+                setRequestProperty("Referer", referer)
+                setRequestProperty("Origin", "https://www.mitelefe.com")
+            }
         }
         return try {
             conn.inputStream.bufferedReader().use { it.readText() }
@@ -72,14 +77,20 @@ private object TelefeResolver {
         }
     }
 
-    fun resolverUrl(): String? {
-        return try {
-            val html = httpGet(PAGE_URL, "https://www.mitelefe.com/")
-            val id = idDelVivo(html) ?: return null
-            "https://mdstrm.com/live-stream-playlist/$id.m3u8"
+    // Id del evento en vivo de Telefe (verificado). Se usa como respaldo si no se puede leer la pagina
+    // (p. ej. la tele recibe un desafio de Cloudflare o falla la TLS): el id casi nunca cambia.
+    private const val ID_FALLBACK = "6a024684fd4ca6a938f3a118"
+
+    fun resolverUrl(): String {
+        val id = try {
+            idDelVivo(httpGet(PAGE_URL, "https://www.mitelefe.com/"))
         } catch (_: Exception) {
             null
-        }
+        } ?: ID_FALLBACK
+        // "Primar" la sesion de mdstrm: cargar el embed guarda las cookies (MDSTRMSID) que despues
+        // necesitan la playlist y los segmentos del HLS. El navegador hace lo mismo al abrir el iframe.
+        try { httpGet("https://mdstrm.com/live-stream/$id", "https://www.mitelefe.com/") } catch (_: Exception) {}
+        return "https://mdstrm.com/live-stream-playlist/$id.m3u8"
     }
 
     /** Id del live-stream, priorizando el tab cuyo texto dice "en vivo" (no el de "Senti el verano"). */
