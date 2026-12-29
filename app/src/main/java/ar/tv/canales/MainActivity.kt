@@ -112,6 +112,23 @@ private object TelefeResolver {
         return autorizada ?: "https://mdstrm.com/live-stream-playlist/$id.m3u8"
     }
 
+    /** GET de diagnostico: devuelve "HTTP <codigo>: <primeros chars>" sin tirar excepcion por el estado. */
+    private fun probar(url: String): String {
+        return try {
+            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 8000; readTimeout = 8000
+                setRequestProperty("User-Agent", UA)
+                setRequestProperty("Referer", REF)
+                setRequestProperty("Origin", "https://www.mitelefe.com")
+            }
+            val code = conn.responseCode
+            val body = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
+            conn.disconnect()
+            "HTTP $code: ${body.take(140)}"
+        } catch (e: Exception) { "EXCEPCION ${e.message}" }
+    }
+
     /** Pide el acceso del evento para esta sesion (geo + referrer). Queda atado a la cookie MDSTRMSID. */
     private fun pedirAcceso(id: String): String {
         val ms = System.currentTimeMillis() / 60000 * 60000
@@ -136,8 +153,11 @@ private object TelefeResolver {
             httpGet("https://mdstrm.com/live-stream/$id", REF)
         } catch (e: Exception) { sb.append("embed: EXCEPCION ").append(e.message); return sb.toString() }
         val opts = extraerObjeto(embed, "MDSTRM.OPTIONS")
-        sb.append("OPTIONS: ").append(opts?.take(1500) ?: ("(no encontrado) cuerpo: " + embed.take(600))).append("\n")
-        sb.append("resuelta: ").append(resolverUrl())
+        sb.append("OPTIONS: ").append(opts?.take(900) ?: ("(no encontrado) cuerpo: " + embed.take(400))).append("\n")
+        val hls = hlsDelEmbed(embed)
+        sb.append("src.hls: ").append(hls ?: "(no hay)").append("\n")
+        sb.append("playlist directa -> ").append(probar("https://mdstrm.com/live-stream-playlist/$id.m3u8")).append("\n")
+        if (hls != null) sb.append("src.hls -> ").append(probar(hls)).append("\n")
         return sb.toString()
     }
 
