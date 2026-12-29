@@ -41,6 +41,9 @@ import java.security.cert.CertificateFactory
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManagerFactory
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.webkit.WebChromeClient
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
@@ -90,6 +93,12 @@ private object TelefeResolver {
     private const val ID_FALLBACK = "6a024684fd4ca6a938f3a118"
 
     private const val REF = "https://www.mitelefe.com/"
+
+    /** URL del embed del player oficial, para abrir en un WebView (resuelve el id, con respaldo). */
+    fun embedUrl(): String {
+        val id = try { idDelVivo(httpGet(PAGE_URL, REF)) } catch (_: Exception) { null } ?: ID_FALLBACK
+        return "https://mdstrm.com/live-stream/$id"
+    }
 
     fun resolverUrl(): String {
         val id = try {
@@ -252,6 +261,8 @@ class MainActivity : Activity() {
     private lateinit var detalle: TextView
     private lateinit var completa: View
     private lateinit var video: PlayerView
+    private lateinit var webTelefe: WebView
+    private var enWebTelefe = false
     private lateinit var info: TextView
     private lateinit var barraInfo: View
     private lateinit var logoInfo: TextView
@@ -426,6 +437,7 @@ class MainActivity : Activity() {
         detalle = findViewById(R.id.detalle)
         completa = findViewById(R.id.completa)
         video = findViewById(R.id.video)
+        configurarWebTelefe()
         info = findViewById(R.id.info)
         barraInfo = findViewById(R.id.barraInfo)
         logoInfo = findViewById(R.id.logoInfo)
@@ -1445,6 +1457,16 @@ class MainActivity : Activity() {
 
     private fun reproducir(f: Fuente) {
         val itemActual = actual ?: return
+        // Telefe no se puede reproducir con el reproductor nativo (token de sesion del navegador):
+        // se abre su player oficial en un WebView al apretar OK (ver entrarPantallaCompleta).
+        if (esFuenteTelefe(f.url)) {
+            fuenteActual = f
+            handler.removeCallbacks(senalLenta); handler.removeCallbacks(trabado)
+            player?.playWhenReady = false
+            vivo.visibility = View.GONE
+            mostrarEstadoVideo("📺  Telefe en vivo\nApretá OK para verlo")
+            return
+        }
         val p = asegurarPlayer()
         fuenteActual = f
         fuente = itemActual.canal.fuentes.indexOf(f).coerceAtLeast(0)   // indice para la UI (textoCanal/otraSenal)
@@ -1634,6 +1656,7 @@ class MainActivity : Activity() {
 
     private fun entrarPantallaCompleta() {
         if (pantallaCompleta || actual == null) return
+        if (esFuenteTelefe(fuenteActual?.url ?: "")) { abrirTelefeWeb(); return }
         pantallaCompleta = true
         completa.visibility = View.VISIBLE
         player?.let { PlayerView.switchTargetView(it, previa, video) }
@@ -1645,6 +1668,46 @@ class MainActivity : Activity() {
         pantallaCompleta = false
         player?.let { PlayerView.switchTargetView(it, video, previa) }
         completa.visibility = View.GONE
+        val pos = visibles.indexOf(actual)
+        if (pos >= 0) {
+            lista.scrollToPosition(pos)
+            lista.post { lista.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus() }
+        }
+    }
+
+    @android.annotation.SuppressLint("SetJavaScriptEnabled")
+    private fun configurarWebTelefe() {
+        webTelefe = findViewById(R.id.webTelefe)
+        webTelefe.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false   // autoplay
+            loadWithOverviewMode = true
+            useWideViewPort = true
+        }
+        webTelefe.webChromeClient = WebChromeClient()
+        webTelefe.webViewClient = WebViewClient()
+    }
+
+    /** Abre el player oficial de Telefe a pantalla completa en el WebView (manda el Referer de mitelefe). */
+    private fun abrirTelefeWeb() {
+        enWebTelefe = true
+        player?.playWhenReady = false
+        mostrarEstadoVideo("📺  Abriendo Telefe…")
+        nube.execute {
+            val url = TelefeResolver.embedUrl()
+            runOnUiThread {
+                webTelefe.visibility = View.VISIBLE
+                webTelefe.loadUrl(url, mapOf("Referer" to "https://www.mitelefe.com/"))
+                webTelefe.requestFocus()
+            }
+        }
+    }
+
+    private fun cerrarTelefeWeb() {
+        enWebTelefe = false
+        webTelefe.loadUrl("about:blank")
+        webTelefe.visibility = View.GONE
         val pos = visibles.indexOf(actual)
         if (pos >= 0) {
             lista.scrollToPosition(pos)
@@ -1673,6 +1736,13 @@ class MainActivity : Activity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (modoSeguro) return super.dispatchKeyEvent(event)
+        if (enWebTelefe) {
+            if (event.keyCode == KeyEvent.KEYCODE_BACK) {
+                if (event.action == KeyEvent.ACTION_DOWN) cerrarTelefeWeb()
+                return true
+            }
+            return super.dispatchKeyEvent(event)
+        }
         val abajo = event.action == KeyEvent.ACTION_DOWN
         if (registro.visibility == View.VISIBLE) {
             if (event.keyCode == KeyEvent.KEYCODE_BACK) { if (abajo) finish(); return true }
@@ -1721,6 +1791,7 @@ class MainActivity : Activity() {
     override fun onStop() {
         super.onStop()
         if (modoSeguro) return
+        if (enWebTelefe) cerrarTelefeWeb()
         handler.removeCallbacks(ciclo)
         handler.removeCallbacks(senalLenta)
         handler.removeCallbacks(trabado)

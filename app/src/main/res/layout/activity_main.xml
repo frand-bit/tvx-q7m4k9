@@ -508,4 +508,12 @@
                 android:textSize="18sp" />
         </LinearLayout>
     </FrameLayout>
+
+    <!-- Telefe se reproduce con el player oficial dentro de este WebView (consigue el token solo) -->
+    <WebView
+        android:id="@+id/webTelefe"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#FF000000"
+        android:visibility="gone" />
 </FrameLayout>
