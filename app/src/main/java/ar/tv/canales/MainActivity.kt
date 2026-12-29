@@ -45,6 +45,10 @@ import androidx.recyclerview.widget.RecyclerView
 class Item(val nombre: String, val categoria: String, val canal: Canal)
 
 private object TelefeResolver {
+    // /vivo redirige a /telefe-en-vivo. Esa pagina tiene tabs: "Senti el verano" (un embed de streams)
+    // y "Mira Telefe en vivo", que trae data-player-url="https://mdstrm.com/live-stream/<id>".
+    // De ese id sale la playlist HLS directa (sin token; el acceso es por IP/geo de Argentina):
+    //   https://mdstrm.com/live-stream-playlist/<id>.m3u8
     private const val PAGE_URL = "https://www.mitelefe.com/vivo"
     private const val UA =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -52,6 +56,7 @@ private object TelefeResolver {
     private fun httpGet(url: String, referer: String? = null): String {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
+            instanceFollowRedirects = true          // /vivo -> /telefe-en-vivo
             connectTimeout = 8000
             readTimeout = 8000
             setRequestProperty("User-Agent", UA)
@@ -64,48 +69,28 @@ private object TelefeResolver {
         }
     }
 
-    /** Devuelve el primer objeto {...} balanceado que aparece despues de [marcador]. */
-    private fun extraerObjeto(texto: String, marcador: String): String? {
-        val desde = texto.indexOf(marcador)
-        if (desde < 0) return null
-        val abre = texto.indexOf('{', desde)
-        if (abre < 0) return null
-        var nivel = 0
-        var i = abre
-        while (i < texto.length) {
-            when (texto[i]) {
-                '{' -> nivel++
-                '}' -> { nivel--; if (nivel == 0) return texto.substring(abre, i + 1) }
-            }
-            i++
-        }
-        return null
-    }
-
     fun resolverUrl(): String? {
         return try {
-            val htmlPagina = httpGet(PAGE_URL, PAGE_URL)
-            val iframeRegex = Regex("""https://mdstrm\.com/live-stream/[^"'\\\s]*access_token=[^"'\\\s]*""")
-            val iframeUrl = iframeRegex.find(htmlPagina)?.value ?: return null
-
-            val htmlIframe = httpGet(iframeUrl, "https://www.mitelefe.com/")
-            // El objeto MDSTRM.OPTIONS tiene llaves anidadas (src{...}), asi que se extrae por balanceo de llaves:
-            // una regex no-greedy cortaria en la primera "}" y dejaria el JSON invalido.
-            val jsonStr = extraerObjeto(htmlIframe, "MDSTRM.OPTIONS") ?: return null
-            val opts = JSONObject(jsonStr)
-
-            val hls = opts.optJSONObject("src")?.optString("hls").orEmpty()
-            if (hls.isBlank()) return null
-
-            val params = listOf("sid", "uid", "pid", "av")
-                .mapNotNull { k -> opts.optString(k).takeIf { it.isNotBlank() }?.let { "$k=$it" } }
-            if (params.isEmpty()) hls else "$hls${if (hls.contains("?")) "&" else "?"}${params.joinToString("&")}"
+            val html = httpGet(PAGE_URL, "https://www.mitelefe.com/")
+            val id = idDelVivo(html) ?: return null
+            "https://mdstrm.com/live-stream-playlist/$id.m3u8"
         } catch (_: Exception) {
             null
         }
     }
-}
 
+    /** Id del live-stream, priorizando el tab cuyo texto dice "en vivo" (no el de "Senti el verano"). */
+    private fun idDelVivo(html: String): String? {
+        val re = Regex("""data-player-url="https://mdstrm\.com/live-stream/([a-f0-9]+)"""", RegexOption.IGNORE_CASE)
+        val matches = re.findAll(html).toList()
+        if (matches.isEmpty()) return null
+        val envivo = matches.firstOrNull {
+            val fin = (it.range.last + 1).coerceAtMost(html.length)
+            html.substring(fin, (fin + 300).coerceAtMost(html.length)).contains("en vivo", ignoreCase = true)
+        }
+        return (envivo ?: matches.first()).groupValues[1]
+    }
+}
 class MainActivity : Activity() {
 
     companion object {
