@@ -1803,13 +1803,10 @@ class MainActivity : Activity() {
         while (secuencia.size > claveSecreta.size) secuencia.removeFirst()
         if (secuencia.size == claveSecreta.size && claveSecreta.indices.all { secuencia.elementAt(it) == claveSecreta[it] }) {
             secuencia.clear()
-            entrarAdmin()
+            // La combinación es la entrada; pedirAdmin pide la clave 321 la primera vez de la sesión
+            // y después entra directo (como estaba antes).
+            pedirAdmin()
         }
-    }
-
-    private fun entrarAdmin() {
-        if (!esAdmin) { esAdmin = true; armarTodos() }
-        menuAdmin()
     }
 
     private fun mostrarInfo(texto: String, ms: Long) {
@@ -1875,10 +1872,6 @@ class MainActivity : Activity() {
         if (abajo && (event.keyCode == KeyEvent.KEYCODE_DPAD_UP || event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
                 event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
             registrarSecreto(event.keyCode)
-        }
-        if (event.keyCode == KeyEvent.KEYCODE_MENU || event.keyCode == KeyEvent.KEYCODE_SETTINGS) {
-            if (abajo && event.repeatCount == 0) { if (esAdmin) menuAdmin() else pedirAdmin() }
-            return true
         }
         if (event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && lista.hasFocus()) {
             if (abajo) otraSenal()
